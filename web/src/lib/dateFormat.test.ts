@@ -1,6 +1,6 @@
 // Formatting API (OpenSpec date-time-preferences, design D2): every preference
 // combination, the spec examples, and `system` matching the old toLocale* calls.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   describeDue, formatDate, formatDateHeading, formatHour, formatInstant, formatShort, formatTime, resolveDateTime, setDateLocale, setDateTime,
   systemDateTime, weekDays, weekStartOf, weekday, type SystemDateTime,
@@ -42,6 +42,7 @@ describe('resolveDateTime (2.1)', () => {
 })
 
 describe('formatDate and formatTime (2.2)', () => {
+  beforeEach(() => setDateLocale('en-US'))
   const DM = r({ date_format: 'day-month' })
   const MD = r({ date_format: 'month-day' })
   const ISO = r({ date_format: 'iso' })
@@ -74,6 +75,13 @@ describe('formatDate and formatTime (2.2)', () => {
     expect(formatTime('15:00', r({}))).toBe('15:00')
     expect(formatHour(9, r({ time_format: '12h' }))).toBe('9 AM')
     expect(formatHour(13, r({ time_format: '24h' }))).toBe('13:00')
+  })
+  it('writes Korean weekday names and puts the day period first', () => {
+    setDateLocale('ko-KR')
+    expect(systemDateTime().order).toBe('YMD')
+    expect(formatDate('2026-11-03', 'full', r({}), TODAY)).toBe('11월 3일 화요일')
+    expect(formatTime('15:00', r({ time_format: '12h' }))).toBe('오후 3:00')
+    expect(formatHour(9, r({ time_format: '12h' }))).toBe('오전 9')
   })
   it('formats instants: timestamps follow the format, the reminder list reads Tue 3 Nov, 09:00', () => {
     const at = new Date(2026, 10, 3, 9, 0).getTime()

@@ -9,6 +9,7 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
+	"golang.org/x/text/unicode/norm"
 )
 
 // dateCtx mirrors DateContext in web/src/lib/nlp/dates.ts.
@@ -647,6 +648,16 @@ func fullDateAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, boo
 }
 
 func monthDayAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, bool) {
+	if v.Code == "ko" {
+		month := koreanMonthRE.FindStringSubmatch(koreanToken(tokens, j))
+		day := koreanDayRE.FindStringSubmatch(koreanToken(tokens, j+1))
+		if month != nil && day != nil {
+			m, _ := strconv.Atoi(month[1])
+			d, _ := strconv.Atoi(day[1])
+			date := resolveMonthDay(ctx.today, 0, m, d)
+			return date, 2, date != ""
+		}
+	}
 	if d1 := dayNumber(tok(tokens, j)); d1 > 0 {
 		k := j + 1
 		k += phraseAt(tokens, k, v.OfWords)
@@ -679,6 +690,10 @@ func monthDayAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, boo
 }
 
 var (
+	koreanMonthRE = regexp.MustCompile(`^(\d{1,2})월$`)
+	koreanDayRE   = regexp.MustCompile(`^(\d{1,2})일$`)
+	koreanHourRE  = regexp.MustCompile(`^(\d{1,2})시$`)
+	koreanMinRE   = regexp.MustCompile(`^(\d{1,2})분$`)
 	isoRE = regexp.MustCompile(`^(\d{4})-(\d{1,2})-(\d{1,2})$`)
 	// numericRE stands in for the JS /^(\d{1,2})([/.-])(\d{1,2})(?:\2(\d{2}|\d{4}))?\.?$/:
 	// RE2 has no back-reference, so the separators are compared below.
@@ -871,10 +886,47 @@ func to24(h int, pm bool) int {
 	return h
 }
 
+func koreanToken(tokens []token, j int) string {
+	if t := tok(tokens, j); t != nil {
+		return norm.NFC.String(t.norm)
+	}
+	return ""
+}
+
+func koreanClockAt(tokens []token, j int, v *Vocab) (string, int, bool) {
+	offset, pm, period := meridiem(tokens, j, v)
+	hour := koreanHourRE.FindStringSubmatch(koreanToken(tokens, j+offset))
+	if hour == nil {
+		return "", 0, false
+	}
+	h, _ := strconv.Atoi(hour[1])
+	n, m := offset+1, 0
+	next := koreanToken(tokens, j+n)
+	if next == "반" {
+		n++
+		m = 30
+	} else if minute := koreanMinRE.FindStringSubmatch(next); minute != nil {
+		n++
+		m, _ = strconv.Atoi(minute[1])
+	}
+	if m > 59 || h > 23 || (period && (h < 1 || h > 12)) {
+		return "", 0, false
+	}
+	if period {
+		h = to24(h, pm)
+	}
+	return clock(h, m), n, true
+}
+
 func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string, int, bool) {
 	t := tok(tokens, j)
 	if t == nil {
 		return "", 0, false
+	}
+	if v.Code == "ko" {
+		if time, n, ok := koreanClockAt(tokens, j, v); ok {
+			return time, n, true
+		}
 	}
 	if t, n, ok := halfAt(tokens, j, v, afterAt); ok {
 		return t, n, true

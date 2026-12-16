@@ -514,6 +514,14 @@ function inPeriodAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: Dat
 }
 
 function monthDayAt(tokens: readonly Token[], j: number, v: Vocabulary, ctx: DateContext): { date: string; n: number } | null {
+  if (v.code === 'ko') {
+    const month = /^(\d{1,2})월$/.exec(koreanToken(tokens[j]))
+    const day = /^(\d{1,2})일$/.exec(koreanToken(tokens[j + 1]))
+    if (month && day) {
+      const date = resolveMonthDay(ctx.today, 0, Number(month[1]), Number(day[1]))
+      return date ? { date, n: 2 } : null
+    }
+  }
   // D [of] MONTH [YEAR]
   const d1 = dayNumber(tokens[j])
   if (d1) {
@@ -690,9 +698,30 @@ function to24(h: number, pm: boolean): number {
   return pm ? h + 12 : h
 }
 
+function koreanToken(token: Token | undefined): string {
+  return token && !token.quoted ? token.norm.normalize('NFC') : ''
+}
+
+function koreanClockAt(tokens: readonly Token[], j: number, v: Vocabulary): { time: string; n: number } | null {
+  const period = meridiem(tokens, j, v)
+  const offset = period?.n ?? 0
+  const hours = /^(\d{1,2})시$/.exec(koreanToken(tokens[j + offset]))
+  if (!hours) return null
+  const h = Number(hours[1])
+  const next = koreanToken(tokens[j + offset + 1])
+  const minutes = /^(\d{1,2})분$/.exec(next)
+  const m = next === '반' ? 30 : Number(minutes?.[1] ?? 0)
+  if (m > 59 || (period ? h < 1 || h > 12 : h > 23)) return null
+  return { time: clock(period ? to24(h, period.pm) : h, m), n: offset + 1 + Number(Boolean(minutes) || next === '반') }
+}
+
 function clockAt(tokens: readonly Token[], j: number, v: Vocabulary, o: { afterAt: boolean; hourSuffix: boolean }): { time: string; n: number } | null {
   const t = tokens[j]
   if (!t || t.quoted) return null
+  if (v.code === 'ko') {
+    const korean = koreanClockAt(tokens, j, v)
+    if (korean) return korean
+  }
   const half = halfAt(tokens, j, v, o.afterAt)
   if (half) return half
   const s = t.norm

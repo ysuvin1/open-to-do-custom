@@ -124,7 +124,7 @@ export function vocabularyFields(text) {
   const body = /: Vocabulary = \{([\s\S]*)\n\}/.exec(text)?.[1] ?? ''
   const fields = {}
   let depth = 0, name = null
-  for (const raw of body.split('\n')) {
+  for (const raw of body.split(/\r?\n/)) {
     const line = raw.replace(/\/\/.*$/, '')
     const m = depth === 0 ? /^ {2}(\w+):\s?(.*)$/.exec(line) : null
     if (m) fields[name = m[1]] = m[2]

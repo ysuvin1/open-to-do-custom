@@ -24,9 +24,10 @@ const declarations = (body) => [...body.matchAll(/--ot-[\w-]+:\s*[^;]+;/g)].map(
 
 /** The three --ot-* blocks of index.css (light, dark by preference, dark by attribute) as a standalone stylesheet. */
 export function tokensCss(indexCss, version) {
-  const light = declarations(block(indexCss, ':root, [data-theme="light"] {'))
-  const darkMedia = declarations(block(indexCss, '@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"])'))
-  const darkAttr = declarations(block(indexCss, ':root[data-theme="dark"], [data-theme="dark"] {'))
+  const css = indexCss.replaceAll('\r\n', '\n')
+  const light = declarations(block(css, ':root, [data-theme="light"] {'))
+  const darkMedia = declarations(block(css, '@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"])'))
+  const darkAttr = declarations(block(css, ':root[data-theme="dark"], [data-theme="dark"] {'))
   const lines = (ds, indent) => ds.map((d) => `${indent}${d}`).join('\n')
   return `/* OpenTodo colour tokens ${version}, generated from web/src/index.css (site bundle layout v${LAYOUT}).
    Light by default; dark follows the system preference unless [data-theme="light"]

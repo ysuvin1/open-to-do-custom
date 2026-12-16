@@ -89,7 +89,7 @@ export function extract(root = repo) {
   const found = []
   for (const f of walk(join(root, 'web/src')).filter(isSource)) {
     const text = readFileSync(f, 'utf8')
-    if (f.endsWith('web/src/lib/shortcuts.ts')) found.push(...shortcutMessages(f, text))
+    if (rel(f, root) === 'web/src/lib/shortcuts.ts') found.push(...shortcutMessages(f, text))
     found.push(...messagesIn(f, text))
   }
   const sw = join(root, 'web/src/push-sw.js')
@@ -99,7 +99,7 @@ export function extract(root = repo) {
   const map = new Map()
   for (const m of found) {
     const files = map.get(m.id) ?? new Set()
-    files.add(rel(m.file))
+    files.add(rel(m.file, root))
     map.set(m.id, files)
   }
   return new Map([...map.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([id, files]) => [id, [...files].sort()]))

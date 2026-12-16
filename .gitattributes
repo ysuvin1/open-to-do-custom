@@ -1,0 +1,6 @@
+templates/** text=auto eol=lf
+web/src/generated/*.json text eol=lf
+internal/importer/nlpvocab.json text eol=lf
+internal/quickadd/vocab.json text eol=lf
+internal/rules/testdata/starters.json text eol=lf
+internal/templatelib/library.json text eol=lf

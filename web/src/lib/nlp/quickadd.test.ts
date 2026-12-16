@@ -186,7 +186,8 @@ describe('quick-add settings', () => {
   it('resolves languages from the override or the browser', () => {
     expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['de-AT', 'en'])).toEqual(['de', 'en'])
     expect(resolveLanguages({ ...DEFAULT_QUICK_ADD_SETTINGS, languages: ['pt'] }, ['de'])).toEqual(['pt', 'en'])
-    expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['ko'])).toEqual(['en'])
+    expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['ko-KR'])).toEqual(['ko', 'en'])
+    expect(resolveLanguages(DEFAULT_QUICK_ADD_SETTINGS, ['ja-JP'])).toEqual(['en'])
     // An explicit empty list means English only, not "follow the browser".
     expect(resolveLanguages({ ...DEFAULT_QUICK_ADD_SETTINGS, languages: [] }, ['de'])).toEqual(['en'])
   })

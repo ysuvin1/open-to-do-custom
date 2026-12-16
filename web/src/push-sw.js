@@ -48,6 +48,7 @@
     pl: { reminder: 'Przypomnienie', today: 'Dziś', tomorrow: 'Jutro', tiny: '{tiny} wystarczy', generic: 'Masz przypomnienie', done: 'Zrobione', snooze: 'Odłóż o 10 min', dismiss: 'Zamknij', test: 'Powiadomienie testowe: powiadomienia push działają na tym urządzeniu.', assigned: '{name} przypisał(a) ci zadanie', completed: '{name} ukończył(a) zadanie', reopened: '{name} ponownie otworzył(a) zadanie', someone: 'Ktoś', mentioned: 'Wzmianki', unblocked: 'Gotowe do rozpoczęcia', page: 'Odpowiedzi na stronach zadań', routine: 'Komunikaty rutyn' },
     ja: { reminder: 'リマインダー', today: '今日', tomorrow: '明日', tiny: '{tiny}で十分', generic: 'リマインダーがあります', done: '完了', snooze: '10分後に再通知', dismiss: '閉じる', test: 'テスト通知：この端末でプッシュが動作しています。', assigned: '{name} があなたにタスクを割り当てました', completed: '{name} がタスクを完了しました', reopened: '{name} がタスクを再開しました', someone: '誰か', mentioned: 'メンション', unblocked: '開始可能', page: 'タスクのページへの返信', routine: 'ルーティンのお知らせ' },
     ar: { reminder: 'تذكير', today: 'اليوم', tomorrow: 'غدًا', tiny: '{tiny} يكفي', generic: 'لديك تذكير', done: 'منجزة', snooze: 'تأجيل 10 د', dismiss: 'إخفاء', test: 'إشعار اختبار: الإشعارات الفورية تعمل على هذا الجهاز.', assigned: 'كلّفك {name} بمهمة', completed: 'أكمل {name} مهمة', reopened: 'أعاد {name} فتح مهمة', someone: 'شخص ما', mentioned: 'الإشارات', unblocked: 'جاهزة للبدء', page: 'ردود صفحة المهمة', routine: 'تنبيهات الروتين' },
+    ko: { reminder: '알림', today: '오늘', tomorrow: '내일', tiny: '{tiny}(으)로 충분해요', generic: '확인할 알림이 있습니다', done: '완료', snooze: '10분 후 다시 알림', dismiss: '닫기', test: '테스트 알림입니다. 이 기기에서 푸시 알림이 작동합니다.', assigned: '{name} 님이 회원님에게 할 일을 배정했습니다', completed: '{name} 님이 할 일을 완료했습니다', reopened: '{name} 님이 할 일을 다시 열었습니다', someone: '누군가', mentioned: '멘션', unblocked: '시작할 수 있는 할 일', page: '할 일 페이지 답글', routine: '루틴 안내' },
   }
   self.__opentodoText = OWN_TEXT
   const TEXT = {}
@@ -308,8 +309,10 @@
     if (t && p.time_format === '24h') time = `${pad(Number(t[1]))}:${t[2]}`
     if (t && p.time_format === '12h') {
       const h = Number(t[1])
-      const period = new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12' }).formatToParts(new Date(2026, 0, 1, h)).find((x) => x.type === 'dayPeriod')
-      time = `${h % 12 === 0 ? 12 : h % 12}:${t[2]} ${period ? period.value : h < 12 ? 'AM' : 'PM'}`
+      const formatter = new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12' })
+      const period = formatter.formatToParts(new Date(2026, 0, 1, h)).find((x) => x.type === 'dayPeriod')?.value ?? (h < 12 ? 'AM' : 'PM')
+      const clock = `${h % 12 || 12}:${t[2]}`
+      time = /^ko(?:-|$)/i.test(formatter.resolvedOptions().locale) ? `${period} ${clock}` : `${clock} ${period}`
     }
     return `${date} ${time}`
   }

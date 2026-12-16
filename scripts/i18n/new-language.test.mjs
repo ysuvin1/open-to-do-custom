@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { test } from 'node:test'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +29,7 @@ function snapshot(root, dir = root, out = {}) {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n)
     if (statSync(p).isDirectory()) snapshot(root, p, out)
-    else out[p.slice(root.length)] = readFileSync(p, 'utf8')
+    else out[`/${relative(root, p).split(sep).join('/')}`] = readFileSync(p, 'utf8')
   }
   return out
 }
@@ -80,9 +80,9 @@ test('the vocabulary stub has every field of English, empty, and type-checks', (
     assert.match(stub, /\n {2}dayWords: \{\},\n/)
     assert.match(stub, /\n {2}units: \{ minute: \[\], hour: \[\]/)
     assert.doesNotMatch(stub, /'(today|tomorrow|monday|january)'/)
-    const tsc = join(repo, 'web/node_modules/.bin/tsc')
+    const tsc = join(repo, 'web/node_modules/typescript/bin/tsc')
     if (existsSync(tsc)) {
-      const out = spawnSync(tsc, ['--noEmit', '--strict', '--skipLibCheck', join(root, 'web/src/lib/nlp/vocab/sv.ts')], { encoding: 'utf8' })
+      const out = spawnSync(process.execPath, [tsc, '--noEmit', '--strict', '--skipLibCheck', join(root, 'web/src/lib/nlp/vocab/sv.ts')], { encoding: 'utf8' })
       assert.equal(out.status, 0, out.stdout + out.stderr)
     }
   } finally {

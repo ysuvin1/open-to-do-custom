@@ -22,7 +22,7 @@ export function parseRoadmap(text) {
   const out = []
   let inPlan = false
   let current = null
-  for (const line of text.split('\n')) {
+  for (const line of text.split(/\r?\n/)) {
     const h2 = /^## (.*)$/.exec(line)
     if (h2) { inPlan = /^milestones$/i.test(h2[1].trim()); current = null; continue }
     if (!inPlan) continue

@@ -54,6 +54,20 @@ describe('Language panel', () => {
     await view.unmount()
   })
 
+  it('picking 한국어 persists the preference and loads the Korean catalog', async () => {
+    const view = await render(<LanguageProvider><Tree /></LanguageProvider>)
+    await panelShown(view)
+    const select = view.container.querySelector('#language-select') as HTMLSelectElement
+    expect(select.querySelector('option[value=ko]')?.textContent).toBe('한국어')
+    await choose(select, 'ko')
+    await waitFor(async () => (await db.userPrefs.get(USER_PREFS_ID))?.language === 'ko', 'the preference stored')
+    await translated(view)
+    expect(currentLanguage()).toBe('ko')
+    expect(document.documentElement.lang).toBe('ko')
+    expect(view.container.querySelector('h1')?.textContent).toBe('받은 편지함')
+    await view.unmount()
+  })
+
   it('a language chosen on another device arrives by sync and applies', async () => {
     const view = await render(<LanguageProvider><Tree /></LanguageProvider>)
     await panelShown(view)
@@ -77,7 +91,7 @@ describe('Language panel', () => {
   it('System names the language it resolves to, and every language in its own name', async () => {
     const view = await render(<LanguageView value="system" system="English" onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
-    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština'])
+    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', '한국어'])
     await view.unmount()
   })
 
@@ -87,7 +101,7 @@ describe('Language panel', () => {
     const view = await render(<LanguageView value="system" system={system} onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
     expect(options[0]).toBe('System (简体中文)')
-    expect(options).toHaveLength(15)
+    expect(options).toHaveLength(16)
     await view.unmount()
   })
 
@@ -97,7 +111,7 @@ describe('Language panel', () => {
   it('a community language is listed after the maintained ones', async () => {
     const view = await render(<LanguageView value="system" system="English" languages={WITH_RUSSIAN} onChange={vi.fn()} />)
     const options = [...view.container.querySelectorAll('#language-select option')].map((o) => o.textContent)
-    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština'])
+    expect(options).toEqual(['System (English)', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Português', '简体中文', 'Nederlands', 'Türkçe', 'Polski', 'Русский', '日本語', 'العربية', 'Čeština', '한국어'])
     expect(view.container.querySelector('[data-language-community]')).toBeNull()
     await view.unmount()
   })

@@ -1,0 +1,7 @@
+{{.Inviter}} 님이 OpenTodo에 초대했습니다
+
+{{.Inviter}} 님이 {{.Email}} 주소를 {{.Origin}}의 OpenTodo 서버에 초대했습니다. 계정을 만들려면 아래 링크를 여세요.
+
+{{.Link}}
+
+링크는 {{.Expiry}} 후 만료됩니다. {{.Inviter}} 님을 모른다면 이 메일을 무시하세요.

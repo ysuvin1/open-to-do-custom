@@ -581,7 +581,13 @@ export function formatTime(hhmm: string, p: ResolvedDateTime = current): string 
   if (!m || p.time === 'system') return hhmm
   const h = Number(m[1])
   if (p.time === '24h') return `${pad(h)}:${m[2]}`
-  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${dayPeriod(h)}`
+  return formatTwelveHour(h, `:${m[2]}`)
+}
+
+function formatTwelveHour(hour: number, suffix = ''): string {
+  const time = `${hour % 12 || 12}${suffix}`
+  const period = dayPeriod(hour)
+  return /^ko(?:-|$)/i.test(fmt({ hour: 'numeric' }).resolvedOptions().locale) ? `${period} ${time}` : `${time} ${period}`
 }
 
 /** "AM"/"PM" as the date locale writes them ("a. m."/"p. m." in Spanish). */
@@ -600,12 +606,12 @@ export function formatClock(ms: number, seconds: boolean, p: ResolvedDateTime = 
   const h = d.getHours()
   const rest = `${pad(d.getMinutes())}${seconds ? `:${pad(d.getSeconds())}` : ''}`
   if (p.time === '24h') return `${pad(h)}:${rest}`
-  return `${h % 12 === 0 ? 12 : h % 12}:${rest} ${dayPeriod(h)}`
+  return formatTwelveHour(h, `:${rest}`)
 }
 
 /** An hour of the day (0–23) for grid labels: `9 AM` on a 12-hour clock, else `09:00`. */
 export function formatHour(hour: number, p: ResolvedDateTime = current): string {
-  if (p.time === '12h') return `${hour % 12 === 0 ? 12 : hour % 12} ${dayPeriod(hour)}`
+  if (p.time === '12h') return formatTwelveHour(hour)
   return `${pad(hour)}:00`
 }
 

@@ -104,6 +104,7 @@ Every listed language has a reviewer who reads each catalog change. A language w
 | 日本語 | `ja` | community, machine draft | wanted: a native speaker, see [issue #884](https://github.com/OpenTodoApp/OpenTodo/issues/884) |
 | العربية | `ar` | community, machine draft, right to left | wanted: open a [Translation issue](https://github.com/OpenTodoApp/OpenTodo/issues/new?template=translation.yml) to review it |
 | Čeština | `cs` | community, reviewed by a native speaker | hlinaCZ |
+| 한국어 | `ko` | community, local build | native review pending |
 
 ## Writing a quick-add vocabulary
 
