@@ -4,7 +4,7 @@
 // again, and sets TestFlight's "What to test". The REST API only, with the team's API key: a JWT
 // signed with node:crypto (ES256). No dependency, no Mac needed for anything but the build.
 //
-//   node scripts/release/appstore.mjs register                      the three bundle IDs and App Groups
+//   node scripts/release/appstore.mjs register                      every bundle ID and App Groups
 //   node scripts/release/appstore.mjs version <git-describe>        v1.2.0 → "1.2.0 10200"
 //   node scripts/release/appstore.mjs build-number <version> [n]    the next free build number
 //   node scripts/release/appstore.mjs app-id                        the app record's id
@@ -46,8 +46,11 @@ export const BUNDLE_IDS = [
   { identifier: 'app.open-todo.ios', name: 'OpenTodo' },
   { identifier: 'app.open-todo.ios.widget', name: 'OpenTodo Widget' },
   { identifier: 'app.open-todo.ios.share', name: 'OpenTodo Share' },
+  // The Apple Watch app and its complication (watch-companion-ios), inside the iPhone app.
+  { identifier: 'app.open-todo.ios.watchkitapp', name: 'OpenTodo Watch' },
+  { identifier: 'app.open-todo.ios.watchkitapp.widget', name: 'OpenTodo Watch Widget' },
 ]
-/** What the entitlements of the three targets need (the .entitlements files in mobile/ios). */
+/** What the entitlements of every target need (the .entitlements files in mobile/ios). */
 export const CAPABILITIES = ['APP_GROUPS']
 export const WHAT_TO_TEST_LIMIT = 4000
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -162,7 +165,7 @@ function takenMessage(identifier, detail) {
 }
 
 /**
- * Registers the three bundle IDs where missing and turns on what their entitlements need. Safe to
+ * Registers the bundle IDs where missing and turns on what their entitlements need. Safe to
  * run again: what exists is left alone. Returns one row per bundle ID and whether the app record exists.
  */
 export async function register(call, { team = '', log = defaultLog } = {}) {
@@ -205,7 +208,7 @@ export function registerReport({ rows, app }) {
   const lines = rows.map((r) => `${r.identifier}: ${r.state} (App Groups on)`)
   lines.push(
     `${APP_GROUP}: the API can neither create an App Group nor assign one. Once, at developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → App Groups, ` +
-      `register ${APP_GROUP}, then open each of the three identifiers above, App Groups → Configure, tick it and save. The TestFlight job stops and says so while a profile lacks it.`,
+      `register ${APP_GROUP}, then open each of the identifiers above, App Groups → Configure, tick it and save. The TestFlight job stops and says so while a profile lacks it.`,
   )
   lines.push(
     app
@@ -529,7 +532,9 @@ export function dryRun(call, log = defaultLog) {
 
 /** App Store "What's New": the version's CHANGELOG.md section as plain text, released facts only. */
 export function whatsNew(changelog, version) {
-  return releaseNotes(changelog, version, WHATS_NEW_LIMIT)
+  // Apple refuses What's New with anything that reads as markup (`/f/<token>` in 1.18.0: 409
+  // INVALID_CHARACTERS), so angle brackets become the single guillemets that read the same.
+  return releaseNotes(changelog, version, WHATS_NEW_LIMIT).replaceAll('<', '‹').replaceAll('>', '›')
 }
 
 const items = (call, sub) => call('reading the submission\'s items', 'GET', `/v1/reviewSubmissions/${sub.id}/items?include=appStoreVersion&limit=200`).then((r) => r.data ?? [])

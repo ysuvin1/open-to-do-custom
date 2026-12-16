@@ -610,9 +610,9 @@ export const api = {
   // Calendar feeds (OpenSpec calendar-feeds).
   calendarFeedsSwitch: ownerSwitch('calendar-feeds'),
   calendarSubscriptions: () => request<{ subscriptions: CalendarSubscription[] }>('GET', '/api/v1/calendar-feeds/subscriptions'),
-  createCalendarSubscription: (body: { url: string; name?: string; color?: string }) =>
+  createCalendarSubscription: (body: { url: string; name?: string; color?: string; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('POST', '/api/v1/calendar-feeds/subscriptions', body),
-  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean }) =>
+  updateCalendarSubscription: (id: string, body: { url?: string; name?: string; color?: string; enabled?: boolean; workspaceId?: string | null }) =>
     request<{ subscription: CalendarSubscription }>('PATCH', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`, body),
   deleteCalendarSubscription: (id: string) => request<void>('DELETE', `/api/v1/calendar-feeds/subscriptions/${encodeURIComponent(id)}`),
   refreshCalendarSubscription: (id: string) =>
@@ -628,6 +628,7 @@ export const api = {
     request<{ event: CalendarEvent; replaces: string }>('POST', `${eventPath(connectionId, eventId)}/undo`),
   calendarFeed: () => request<{ feed: CalendarFeed | null }>('GET', '/api/v1/calendar-feeds/feed'),
   rotateCalendarFeed: () => request<{ feed: CalendarFeed; url: string }>('POST', '/api/v1/calendar-feeds/feed'),
+  setCalendarFeedHabits: (includeHabits: boolean) => request<{ feed: CalendarFeed }>('PATCH', '/api/v1/calendar-feeds/feed', { includeHabits }),
   revokeCalendarFeed: () => request<void>('DELETE', '/api/v1/calendar-feeds/feed'),
   // Calendar sync (OpenSpec change calendar-two-way): connections are server data, never ops.
   calendarSyncSwitch: ownerSwitch<{ enabled: boolean; google: boolean; microsoft?: boolean; max_connections: number }, { enabled: boolean }>('calendar-sync'),
@@ -730,8 +731,8 @@ export const api = {
   speechSettings: () => request<SpeechSettings>('GET', '/api/v1/settings/stt'),
   updateSpeechSettings: (input: SpeechSettingsInput) => request<SpeechSettings>('PUT', '/api/v1/settings/stt', input),
   testSpeechSettings: (draft: SpeechSettingsInput) => request<{ ok: boolean; text?: string; error?: string }>('POST', '/api/v1/settings/stt/test', draft),
-  transcribe: (phrase: Blob, language: string, seconds: number) =>
-    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}`, phrase, 40_000),
+  transcribe: (phrase: Blob, language: string, seconds: number, via: 'server' | 'own' = 'server') =>
+    sendRaw<{ text: string }>('POST', `/api/v1/voice/transcribe?language=${encodeURIComponent(language)}&seconds=${Math.ceil(seconds)}${via === 'own' ? '&via=own' : ''}`, phrase, via === 'own' ? 90_000 : 40_000),
 
   // Import runs on the server (docs/import.md): preview is a dry run, start returns a running job.
   previewImport: (file: Blob, filename: string, options: ImportOptions) =>

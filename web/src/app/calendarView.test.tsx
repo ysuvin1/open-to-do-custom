@@ -184,6 +184,23 @@ describe('calendar events', () => {
     vi.restoreAllMocks()
     await r.unmount()
   })
+
+  it('names a calendar sync account that stopped syncing, linking to its settings (issue 3044)', async () => {
+    await seed()
+    const since = new Date(2026, 9, 14, 9, 5).getTime()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncState: 'failed', syncedAt: since })
+    const r = await render(<CalendarView mode="day" />)
+    await waitFor(() => r.container.querySelector('[data-calendars-status="sync"]') !== null)
+    const line = r.container.querySelector('[data-calendars-status="sync"]')!
+    expect(line.textContent).toBe('Fastmail hasn’t synced since 09:05')
+    expect(line.getAttribute('href')).toBe('/settings/integrations/calendars')
+    await r.unmount()
+    await db.calendarSubscriptions.put({ ...sub, managed: true, connectionId: 'c1', connectionName: 'Fastmail', syncedAt: since })
+    const ok = await render(<CalendarView mode="day" />)
+    await waitFor(() => ok.container.querySelector('[data-event="ev1"]') !== null)
+    expect(ok.container.querySelector('[data-calendars-status="sync"]')).toBeNull()
+    await ok.unmount()
+  })
 })
 
 describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () => {
@@ -211,6 +228,40 @@ describe('Week on a phone (ux-overhaul, time-blocking "Week on a phone")', () =>
     expect(timed.className).toContain('ring-accent')
     await key(timed, 'Enter')
     await waitFor(() => location.pathname.startsWith('/task/'))
+    await r.unmount()
+  })
+})
+
+describe('Week as a time grid on a phone (#2724)', () => {
+  const original = window.matchMedia
+  afterEach(() => { window.matchMedia = original })
+  const touch = (el: Element, type: 'touchstart' | 'touchend', x: number, y: number) => {
+    const ev = new Event(type, { bubbles: true }) as Event & Record<string, unknown>
+    const point = [{ clientX: x, clientY: y }]
+    Object.assign(ev, type === 'touchstart' ? { touches: point, changedTouches: point } : { touches: [], changedTouches: point })
+    el.dispatchEvent(ev)
+  }
+  it('shows three days from the anchor as a time grid, and a swipe moves three days', async () => {
+    window.matchMedia = ((q: string) => ({
+      matches: minWidthPx(q) <= 390, media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as typeof window.matchMedia
+    await setMeta('calendar.grid', { phoneWeekGrid: true })
+    const timed = await createTask({ title: 'Timed one', due: { date: '2026-10-15', time: '09:30' }, estimate_minutes: 30 })
+    const r = await render(<CalendarView mode="week" />)
+    await waitFor(() => r.container.querySelector(`[data-block="${timed}"]`) !== null, 'the block in the grid')
+    expect([...r.container.querySelectorAll<HTMLElement>('[data-drop-day]')].map((c) => c.dataset.dropDay)).toEqual(['2026-10-14', '2026-10-15', '2026-10-16'])
+    expect(r.container.querySelector('[data-week-agenda]')).toBeNull()
+    expect(r.container.querySelector('[aria-label="Next days"]')).toBeTruthy()
+    const scroller = r.container.querySelector('[data-calendar-scroller]')!
+    // Mostly vertical: a scroll, not a swipe.
+    touch(scroller, 'touchstart', 300, 300)
+    touch(scroller, 'touchend', 220, 100)
+    await flush()
+    expect(location.pathname).not.toContain('2026-10-17')
+    touch(scroller, 'touchstart', 300, 300)
+    touch(scroller, 'touchend', 150, 310)
+    await waitFor(() => location.pathname.includes('2026-10-17'), 'three days on')
     await r.unmount()
   })
 })

@@ -58,6 +58,9 @@ describe('AssistantsView', () => {
     expect(button(html, 'Copy URL')).toBeTruthy()
     expect(radios(html)).toEqual([{ scope: 'read', attrs: expect.stringContaining('checked=""') }])
     expect(button(html, 'Create token')?.attrs).toContain('ui-btn--primary')
+    // Which apps take the token and which sign in with OAuth, and where the tokens are (issue 2933).
+    expect(html).toContain('ChatGPT, claude.ai and Gemini sign in with OAuth')
+    expect(button(html, 'Your tokens')).toBeTruthy()
     expect(html).toContain('>Claude Desktop<')
     expect(html).toContain('>Claude Code<')
     expect(html).toContain('>Other MCP clients<')
@@ -117,10 +120,10 @@ describe('AssistantsView', () => {
     expect(html).toContain('will not be shown again')
     expect(button(html, 'Copy')).toBeTruthy()
     expect(button(html, 'Done')).toBeTruthy()
-    expect(html).toContain('Bearer ot_assistant123')
+    expect(html).toContain('&quot;OPENTODO_TOKEN&quot;: &quot;ot_assistant123&quot;')
     const plain = renderSteps({ status: { enabled: true, endpoint } })
     expect(plain).not.toContain('ot_')
-    expect(plain).toContain('Bearer &lt;your token&gt;')
+    expect(plain).toContain('&quot;OPENTODO_TOKEN&quot;: &quot;&lt;your token&gt;&quot;')
     expect(renderSteps({ copied: 'endpoint', status: { enabled: true, endpoint } })).toContain('Copied')
   })
 })
@@ -168,7 +171,14 @@ describe('AssistantsView: assistant writes (mcp-write-tools)', () => {
 
   it('gives Claude Code a command line with the endpoint and the token', () => {
     expect(clientSnippet('code', endpoint, 'ot_x')).toBe(`claude mcp add --transport http opentodo ${endpoint} --header "Authorization: Bearer ot_x"`)
-    expect(clientSnippet('desktop', endpoint, null)).toBe(connectionSnippet(endpoint, null))
+    expect(clientSnippet('other', endpoint, null)).toBe(connectionSnippet(endpoint, null))
+  })
+
+  // claude_desktop_config.json skips an entry with a URL and no command (#2745).
+  it('gives Claude Desktop the ot mcp bridge with the server and the token', () => {
+    const entry = JSON.parse(clientSnippet('desktop', endpoint, 'ot_x')).mcpServers.opentodo
+    expect(entry).toEqual({ command: 'ot', args: ['mcp'], env: { OPENTODO_URL: endpoint.replace(/\/mcp$/, ''), OPENTODO_TOKEN: 'ot_x' } })
+    expect(entry.env.OPENTODO_URL.endsWith('/mcp')).toBe(false)
   })
 })
 
