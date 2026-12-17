@@ -6,6 +6,46 @@ All notable changes to OpenTodo are documented here. The format follows [Keep a 
 
 Changes since the last release are in [changelog.d/](changelog.d/README.md), one file per change; `make release-prepare` moves them here when a release is cut.
 
+## [1.23.0] - 2026-12-17
+
+**Calma: a calmer, simpler OpenTodo on phones and tablets.** The phone gets a quiet tab bar of four icons, Projects as cards, one Habits row on Today, a week that stays in view on Upcoming and a task page that shows only what you use. Touch tablets get a floating rail and a task panel that floats over the list. The new default themes, Luce in light mode and Notte in dark mode, come to the web, the desktop, iOS, Android and the Apple Watch.
+
+### Changed
+
+- **New default themes, Luce and Notte.** Light mode has a near-white page and ink text; dark mode has night blue surfaces and a brighter emerald. They apply on the web, the desktop, iOS, Android and the Apple Watch, and custom accents are derived again for the new colours.
+- **A calmer tab bar on phones.** It now shows four icons, Inbox, Today, Upcoming and Projects, with the current one in the accent; Search moved to the top-left of each tab screen.
+- **Projects on a phone are cards.** Each project shows how much is done, a progress bar in its colour and its next task; Notes, Habits and Calendar sit below as tiles while they are on.
+- **Habits fit on a phone's Today.** Instead of small cards that cut long names, Today shows one Habits row with how many are kept ("1 of 3"); it opens Habits, where every name shows in full.
+- **Upcoming's week stays in view on a phone.** The seven days are calm circles that stay at the top while you scroll; tap one to jump to it, or see "Nothing planned".
+- **A calmer task page on a phone.** Date, Reminder and Project are always there to tap; everything else waits behind "Add details", and Clear removes a detail again, Priority included.
+- **A calmer tablet.** On a touch tablet a floating rail with the four tabs replaces the sidebar, which opens from its menu, and a task floats over the list; a tap outside closes it. A mouse or trackpad keeps the sidebar.
+- **The native apps match.** With Native screens on, iPhone and Android show the same four icons ending with Projects, Today's Habits row and Upcoming's pinned week; Android tablets and iPad use the floating rail, the sidebar as a drawer and the floating task panel. With an older server the bar keeps Search.
+
+### Fixed
+
+- A task's right-click menu in the Inbox or a project no longer grows by Add task below, Add subtask and Move up or down a moment after it opens.
+
+## [1.22.2] - 2026-12-16
+
+**The Apple Watch app reaches TestFlight and the App Store.** 1.22.1's iPhone build was refused because the watch app had no icon; this release adds it. Also new: a full-page setup on the first sign-in, a right-click menu on tasks in the calendar, Review next to Inbox and Today in the sidebar, and sub-projects from the CLI.
+
+### Added
+
+- **Right-click a task in the calendar for its actions menu.** In Day, Week, Month and Plan a right-click on a task opens the same menu as in a list (Complete, Date, Move to project, Move to Trash…); a done or skipped occurrence offers Reopen.
+- **Sub-projects from the CLI.** `ot project add --parent <project>` creates a sub-project, and `ot project edit --parent <project>` moves a project under another one (`--parent none` moves it to the top level).
+- **A design guide and proposals in the workbench, for contributors.** Storybook gains a Guide (the design system, the interface guide, new pages on [design patterns](docs/design-patterns.md) and [design decisions](docs/design-decisions.md)) and a Proposals section where a new screen is drawn and chosen before it is built; `make proposal-shots NAME=<change>` photographs a proposal at desktop and phone width in both themes. The workbench built from `main` is published on the repository's GitHub Pages site. Nothing changes in the app.
+- **Review can sit next to Inbox and Today.** Settings → Appearance → Sidebar destinations has a Review switch; promoted, Review keeps its due dot and can be reordered like the other destinations.
+
+### Changed
+
+- **A new first visit.** The first time you sign in, a full-page setup welcomes you, asks how you work and what OpenTodo is for (Personal life, Work, Studying, Home and family, or just the basics), turns on the features that start needs, and ends on **It's all set** with ways to support the project. Every step can be changed or skipped, and **Open setup** in Settings → Account → How you work opens it again. Adding a first task and choosing light or dark are no longer part of it: the Inbox's quick add and Settings → Appearance do those.
+
+### Fixed
+
+- **The Apple Watch app has its icon.** The watch app shipped without one, so App Store Connect refused the iPhone build that carries it; the watch now uses the app's icon.
+- **The iPhone app asks about a complete link too.** Open on Safari's banner on a `/task/<id>?complete` page now asks **Complete task** in the app, as the browser does, instead of only opening the task.
+- **A date-only task dropped anywhere on a day's head in Day and Week moves to that day.** Dropping it beside the Unscheduled lane, on the day's name or its all-day strip did nothing before; it now lands in the lane and keeps no time.
+
 ## [1.22.1] - 2026-12-15
 
 **An Apple Watch app** brings Today to your wrist: complete a task with a tap, add one by dictation, and see your next task in a complication. On iPhone, **Siri** completes, reschedules and finds tasks, and the **iPad** gets native screens with a sidebar and a task pane. **New accounts start simple**, with tasks, lists and the calendar; the start guide and a quiet button in the sidebar show what else OpenTodo can do. Also new: the app in **Swedish**, **group by assignee**, a start date in quick add, a link that completes a task from an NFC tag, and photos from the Android camera. There was no public 1.22.0: it was tagged, stopped by a failed check, and folded into this release.
@@ -2759,7 +2799,9 @@ Other known limitations: CalDAV does not translate alarms into reminders (alarms
 | `0023_e2ee.sql` | `encryption_keys` (the wrapped key record) |
 | `0024_caldav_orphans.sql` | nothing new: removes `caldav_resources` rows of tasks that were already purged |
 
-[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...HEAD
+[Unreleased]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.23.0...HEAD
+[1.23.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.2...v1.23.0
+[1.22.2]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.21.1...v1.22.1
 [1.21.1]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.20.0...v1.21.1
 [1.20.0]: https://github.com/OpenTodoApp/OpenTodo/compare/v1.18.0...v1.20.0
