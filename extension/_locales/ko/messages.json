@@ -1,35 +1,39 @@
 {
   "extName": {
     "message": "OpenTodo Capture",
-    "description": "TODO translate. The extension name in the browser’s extension list."
+    "description": "The extension name in the browser’s extension list."
   },
   "extDescription": {
-    "message": "Add the page, a link, an image, a mail or selected text to your own OpenTodo server. It talks only to the server you enter.",
-    "description": "TODO translate. The description in the browser’s extension list."
+    "message": "페이지, 링크, 이미지, 메일 또는 선택한 텍스트를 내 OpenTodo 서버에 추가합니다. 입력한 서버와만 통신합니다.",
+    "description": "The description in the browser’s extension list."
   },
   "actionTitle": {
-    "message": "Add to OpenTodo",
-    "description": "TODO translate. Toolbar button tooltip and the page context-menu entry."
+    "message": "OpenTodo에 추가",
+    "description": "Toolbar button tooltip and the page context-menu entry."
   },
   "commandDescription": {
-    "message": "Add the current page to OpenTodo",
-    "description": "TODO translate. Keyboard shortcut description in the browser’s shortcut settings."
+    "message": "현재 페이지를 OpenTodo에 추가",
+    "description": "Keyboard shortcut description in the browser’s shortcut settings."
   },
   "menuScreenshot": {
-    "message": "Add screenshot to OpenTodo",
-    "description": "TODO translate. Context-menu entry that captures a screenshot."
+    "message": "스크린샷을 OpenTodo에 추가",
+    "description": "Context-menu entry that captures a screenshot."
+  },
+  "menuClip": {
+    "message": "OpenTodo 노트로 스크랩",
+    "description": "Context-menu entry that clips the page or the selected text into a note."
   },
   "optionsTitle": {
-    "message": "OpenTodo Capture settings",
-    "description": "TODO translate. Options page title."
+    "message": "OpenTodo Capture 설정",
+    "description": "Options page title."
   },
   "optionsIntro": {
-    "message": "Enter the address of your OpenTodo server. The extension stores only this address and, in Quick save mode, the token you paste below; it talks to no other address.",
-    "description": "TODO translate. Options page introduction."
+    "message": "OpenTodo 서버 주소를 입력하세요. 확장 프로그램은 이 주소와, 빠른 저장 모드에서는 아래에 붙여넣은 토큰만 저장하며 다른 주소와는 통신하지 않습니다.",
+    "description": "Options page introduction."
   },
   "pendingNote": {
-    "message": "Set your server to continue adding \"$TITLE$\".",
-    "description": "TODO translate. Shown on first run; $TITLE$ is the page being captured.",
+    "message": "\"$TITLE$\"을(를) 계속 추가하려면 서버를 설정하세요.",
+    "description": "Shown on first run; $TITLE$ is the page being captured.",
     "placeholders": {
       "title": {
         "content": "$1",
@@ -38,28 +42,28 @@
     }
   },
   "thisPage": {
-    "message": "this page",
-    "description": "TODO translate. Fallback for a page without title or address."
+    "message": "이 페이지",
+    "description": "Fallback for a page without title or address."
   },
   "serverLabel": {
-    "message": "Server URL",
-    "description": "TODO translate. Label of the server address field."
+    "message": "서버 URL",
+    "description": "Label of the server address field."
   },
   "save": {
-    "message": "Save",
-    "description": "TODO translate. Save button."
+    "message": "저장",
+    "description": "Save button."
   },
   "screenshotsHeading": {
-    "message": "Screenshots",
-    "description": "TODO translate. Heading of the screenshots part."
+    "message": "스크린샷",
+    "description": "Heading of the screenshots part."
   },
   "screenshotsIntro": {
-    "message": "\"Add screenshot to OpenTodo\" captures the visible part of a page and hands the image to your server's capture popup, where nothing is saved until you press Save. Handing it over needs access to your server's address, and only that address; the browser asks when you save it.",
-    "description": "TODO translate. Explains screenshot capture."
+    "message": "\"스크린샷을 OpenTodo에 추가\"는 페이지에서 보이는 부분을 캡처해 서버의 캡처 팝업으로 넘깁니다. 저장을 누르기 전에는 아무것도 저장되지 않습니다. 이미지를 넘기려면 서버 주소에 대한 접근 권한이 필요하며, 그 주소에만 접근합니다. 주소를 저장할 때 브라우저가 권한을 묻습니다.",
+    "description": "Explains screenshot capture."
   },
   "screenshotsAllowed": {
-    "message": "Screenshots: allowed for $ORIGIN$.",
-    "description": "TODO translate. $ORIGIN$ is the server address.",
+    "message": "스크린샷: $ORIGIN$에 허용됨.",
+    "description": "$ORIGIN$ is the server address.",
     "placeholders": {
       "origin": {
         "content": "$1",
@@ -68,20 +72,20 @@
     }
   },
   "screenshotsNotAllowed": {
-    "message": "Screenshots: not allowed yet. The extension needs access to your server only to hand a screenshot to the capture popup.",
-    "description": "TODO translate. Screenshot access not granted yet."
+    "message": "스크린샷: 아직 허용되지 않았습니다. 확장 프로그램은 스크린샷을 캡처 팝업으로 넘길 때만 서버에 접근합니다.",
+    "description": "Screenshot access not granted yet."
   },
   "allowScreenshots": {
-    "message": "Allow screenshots",
-    "description": "TODO translate. Button that asks for access to the server address."
+    "message": "스크린샷 허용",
+    "description": "Button that asks for access to the server address."
   },
   "invalidAddress": {
-    "message": "Enter an http:// or https:// address, for example https://todo.example.com",
-    "description": "TODO translate. Error for an address that is not http(s)."
+    "message": "http:// 또는 https:// 주소를 입력하세요. 예: https://todo.example.com",
+    "description": "Error for an address that is not http(s)."
   },
   "saved": {
-    "message": "Saved. Captures go to $ORIGIN$.",
-    "description": "TODO translate. $ORIGIN$ is the server address.",
+    "message": "저장했습니다. 캡처는 $ORIGIN$(으)로 전송됩니다.",
+    "description": "$ORIGIN$ is the server address.",
     "placeholders": {
       "origin": {
         "content": "$1",
@@ -90,28 +94,28 @@
     }
   },
   "popupLine": {
-    "message": "Task",
-    "description": "TODO translate. Label of the quick-add line in the popup."
+    "message": "할 일",
+    "description": "Label of the quick-add line in the popup."
   },
   "popupProject": {
-    "message": "Project",
-    "description": "TODO translate. Label of the project picker."
+    "message": "프로젝트",
+    "description": "Label of the project picker."
   },
   "popupInbox": {
-    "message": "Inbox",
-    "description": "TODO translate. The project picker’s choice for no project."
+    "message": "받은 편지함",
+    "description": "The project picker’s choice for no project."
   },
   "popupLabels": {
-    "message": "Labels",
-    "description": "TODO translate. Label of the label picker."
+    "message": "라벨",
+    "description": "Label of the label picker."
   },
   "popupAddLabel": {
-    "message": "Add a label",
-    "description": "TODO translate. First entry of the label picker."
+    "message": "라벨 추가",
+    "description": "First entry of the label picker."
   },
   "popupRemoveLabel": {
-    "message": "Remove label $NAME$",
-    "description": "TODO translate. Accessible name of the button that removes a label; $NAME$ is the label.",
+    "message": "$NAME$ 라벨 제거",
+    "description": "Accessible name of the button that removes a label; $NAME$ is the label.",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -120,52 +124,52 @@
     }
   },
   "popupOrigin": {
-    "message": "From",
-    "description": "TODO translate. Label of the task’s origin (the page it comes from)."
+    "message": "출처",
+    "description": "Label of the task’s origin (the page it comes from)."
   },
   "popupRemoveOrigin": {
-    "message": "Remove the link",
-    "description": "TODO translate. Accessible name of the button that removes the page link."
+    "message": "링크 제거",
+    "description": "Accessible name of the button that removes the page link."
   },
   "popupOptions": {
-    "message": "Settings",
-    "description": "TODO translate. Link from the popup to the options page."
+    "message": "설정",
+    "description": "Link from the popup to the options page."
   },
   "popupOpenCapture": {
-    "message": "Open capture screen",
-    "description": "TODO translate. Button that opens the server’s capture screen instead."
+    "message": "캡처 화면 열기",
+    "description": "Button that opens the server’s capture screen instead."
   },
   "popupSaving": {
-    "message": "Saving…",
-    "description": "TODO translate. Status while the task is being saved."
+    "message": "저장 중…",
+    "description": "Status while the task is being saved."
   },
   "popupSaved": {
-    "message": "Saved",
-    "description": "TODO translate. Status once the task was saved."
+    "message": "저장됨",
+    "description": "Status once the task was saved."
   },
   "popupOpenTask": {
-    "message": "Open the task",
-    "description": "TODO translate. Link to the saved task."
+    "message": "할 일 열기",
+    "description": "Link to the saved task."
   },
   "popupUnreachable": {
-    "message": "The server could not be reached. Your text is still here.",
-    "description": "TODO translate. The server did not answer a save."
+    "message": "서버에 연결할 수 없습니다. 입력한 텍스트는 그대로 남아 있습니다.",
+    "description": "The server did not answer a save."
   },
   "popupTokenRefused": {
-    "message": "The token no longer works. Check it in the settings.",
-    "description": "TODO translate. The token was refused by the server."
+    "message": "토큰이 더 이상 작동하지 않습니다. 설정에서 확인하세요.",
+    "description": "The token was refused by the server."
   },
   "popupEncrypted": {
-    "message": "This account is end-to-end encrypted: save from the capture screen, which encrypts on your device.",
-    "description": "TODO translate. Quick save on an end-to-end encrypted account."
+    "message": "이 계정은 종단 간 암호화를 사용합니다. 기기에서 암호화하는 캡처 화면에서 저장하세요.",
+    "description": "Quick save on an end-to-end encrypted account."
   },
   "popupRateLimited": {
-    "message": "Too many requests. Try again in a minute.",
-    "description": "TODO translate. Too many requests."
+    "message": "요청이 너무 많습니다. 1분 후에 다시 시도하세요.",
+    "description": "Too many requests."
   },
   "popupFailed": {
-    "message": "The task could not be saved: $MESSAGE$",
-    "description": "TODO translate. A save failed; $MESSAGE$ is the server’s reason.",
+    "message": "할 일을 저장하지 못했습니다: $MESSAGE$",
+    "description": "A save failed; $MESSAGE$ is the server’s reason.",
     "placeholders": {
       "message": {
         "content": "$1",
@@ -174,60 +178,60 @@
     }
   },
   "popupNoServer": {
-    "message": "Set your server address in the settings first; Save takes you there.",
-    "description": "TODO translate. The popup before a server address is set."
+    "message": "먼저 설정에서 서버 주소를 지정하세요. 저장을 누르면 설정으로 이동합니다.",
+    "description": "The popup before a server address is set."
   },
   "modeHeading": {
-    "message": "How Save works",
-    "description": "TODO translate. Options page heading of the save modes."
+    "message": "저장 방식",
+    "description": "Options page heading of the save modes."
   },
   "modeCapture": {
-    "message": "Capture screen",
-    "description": "TODO translate. The Capture screen mode."
+    "message": "캡처 화면",
+    "description": "The Capture screen mode."
   },
   "modeCaptureHelp": {
-    "message": "Save opens your server’s capture screen, where you check the task and save it. The extension holds no token and sends nothing itself.",
-    "description": "TODO translate. What the Capture screen mode does."
+    "message": "저장을 누르면 서버의 캡처 화면이 열리고, 그곳에서 할 일을 확인한 뒤 저장합니다. 확장 프로그램은 토큰을 보관하지 않으며 직접 아무것도 보내지 않습니다.",
+    "description": "What the Capture screen mode does."
   },
   "modeQuick": {
-    "message": "Quick save",
-    "description": "TODO translate. The Quick save mode."
+    "message": "빠른 저장",
+    "description": "The Quick save mode."
   },
   "modeQuickHelp": {
-    "message": "Save creates the task at once through your server’s API, with the token below. The extension sends the line, the selected text and the page address to your server, and to no one else.",
-    "description": "TODO translate. What the Quick save mode does."
+    "message": "저장을 누르면 아래 토큰으로 서버 API를 통해 할 일을 바로 만듭니다. 확장 프로그램은 입력한 줄, 선택한 텍스트, 페이지 주소를 내 서버로만 보내고 다른 곳에는 보내지 않습니다.",
+    "description": "What the Quick save mode does."
   },
   "modeNeedsToken": {
-    "message": "Quick save needs a full-access token: until then Save opens the capture screen.",
-    "description": "TODO translate. Quick save chosen without a token that can save."
+    "message": "빠른 저장에는 전체 권한 토큰이 필요합니다. 토큰이 없는 동안에는 저장을 누르면 캡처 화면이 열립니다.",
+    "description": "Quick save chosen without a token that can save."
   },
   "tokenLabel": {
-    "message": "API token",
-    "description": "TODO translate. Label of the token field."
+    "message": "API 토큰",
+    "description": "Label of the token field."
   },
   "tokenHelp": {
-    "message": "Create a full-access token in OpenTodo under Settings, Integrations, API tokens, and name it after this browser so you can revoke it on its own. It stays on this device: browsers never synchronise it.",
-    "description": "TODO translate. Help under the token field."
+    "message": "OpenTodo의 설정 → 연동 → API 토큰에서 전체 권한 토큰을 만들고, 따로 폐기할 수 있도록 이 브라우저 이름을 붙이세요. 토큰은 이 기기에만 남으며 브라우저 동기화로 전송되지 않습니다.",
+    "description": "Help under the token field."
   },
   "tokenSave": {
-    "message": "Check and save token",
-    "description": "TODO translate. Button that checks and saves the token."
+    "message": "토큰 확인 후 저장",
+    "description": "Button that checks and saves the token."
   },
   "tokenForget": {
-    "message": "Forget token",
-    "description": "TODO translate. Button that removes the token."
+    "message": "토큰 삭제",
+    "description": "Button that removes the token."
   },
   "tokenForgotten": {
-    "message": "The token was removed from this browser.",
-    "description": "TODO translate. Status after the token was removed."
+    "message": "이 브라우저에서 토큰을 삭제했습니다.",
+    "description": "Status after the token was removed."
   },
   "tokenChecking": {
-    "message": "Checking the token…",
-    "description": "TODO translate. Status while the token is checked."
+    "message": "토큰 확인 중…",
+    "description": "Status while the token is checked."
   },
   "tokenOk": {
-    "message": "Token of $NAME$ ($SCOPE$): Quick save is ready.",
-    "description": "TODO translate. The token works; $NAME$ is the account, $SCOPE$ its scope.",
+    "message": "$NAME$의 토큰($SCOPE$): 빠른 저장을 사용할 수 있습니다.",
+    "description": "The token works; $NAME$ is the account, $SCOPE$ its scope.",
     "placeholders": {
       "name": {
         "content": "$1",
@@ -240,16 +244,16 @@
     }
   },
   "tokenRead": {
-    "message": "This read-only token can preview a line but not save: Save keeps opening the capture screen.",
-    "description": "TODO translate. A read token was given."
+    "message": "이 읽기 전용 토큰은 미리보기만 할 수 있고 저장은 할 수 없습니다. 저장을 누르면 계속 캡처 화면이 열립니다.",
+    "description": "A read token was given."
   },
   "tokenAgent": {
-    "message": "This token is for AI assistants and cannot save here; create a full-access token instead.",
-    "description": "TODO translate. An AI assistant token was given."
+    "message": "이 토큰은 AI 어시스턴트용이라 여기서 저장할 수 없습니다. 전체 권한 토큰을 만드세요.",
+    "description": "An AI assistant token was given."
   },
   "tokenRejected": {
-    "message": "The server refused the token: $MESSAGE$",
-    "description": "TODO translate. The server refused the token; $MESSAGE$ is its reason.",
+    "message": "서버가 토큰을 거부했습니다: $MESSAGE$",
+    "description": "The server refused the token; $MESSAGE$ is its reason.",
     "placeholders": {
       "message": {
         "content": "$1",
@@ -258,19 +262,19 @@
     }
   },
   "tokenUnreachable": {
-    "message": "The server could not be reached.",
-    "description": "TODO translate. The server did not answer the token check."
+    "message": "서버에 연결할 수 없습니다.",
+    "description": "The server did not answer the token check."
   },
   "tokenNoServer": {
-    "message": "Save the server address first.",
-    "description": "TODO translate. A token was given before a server address."
+    "message": "먼저 서버 주소를 저장하세요.",
+    "description": "A token was given before a server address."
   },
   "tokenHttp": {
-    "message": "Tokens travel only over https. Use an https address (or localhost); the capture screen keeps working.",
-    "description": "TODO translate. A token for a plain http address."
+    "message": "토큰은 https로만 전송됩니다. https 주소(또는 localhost)를 사용하세요. 캡처 화면은 계속 사용할 수 있습니다.",
+    "description": "A token for a plain http address."
   },
   "tokenAccess": {
-    "message": "Quick save needs access to your server’s address; the browser did not grant it.",
-    "description": "TODO translate. The browser did not grant access to the server address."
+    "message": "빠른 저장에는 서버 주소에 대한 접근 권한이 필요한데, 브라우저가 허용하지 않았습니다.",
+    "description": "The browser did not grant access to the server address."
   }
 }

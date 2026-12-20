@@ -9,6 +9,7 @@ export const ko: Vocabulary = {
   before: [],
   deadlineWords: ['마감'],
   byWords: [],
+  startOnWords: [],
   somedayWords: ['언젠가'],
   sectorPhrases: { 'this-week': [], 'next-week': [], 'this-month': [], 'next-month': [], 'this-quarter': [], 'next-quarter': [] },
   eveningWords: [],

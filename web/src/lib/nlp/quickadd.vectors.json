@@ -15311,118 +15311,18 @@
    }
   },
   {
-   "name": "Korean relative date and afternoon time",
-   "line": "회의 내일 오후 3시",
+   "name": "start before a date and a time sets the start (quick-add-start)",
+   "line": "Write report start friday 9am",
    "ctx": {
-    "today": "2026-10-09",
+    "today": "2026-10-14",
     "now": "10:00",
     "languages": [
-     "ko"
+     "en"
     ],
     "projects": []
    },
    "expect": {
-    "title": "회의",
-    "due": {
-     "date": "2026-10-10",
-     "time": "15:00"
-    },
-    "projectId": null,
-    "labels": [],
-    "priority": null,
-    "estimateMinutes": null,
-    "spentMinutes": null,
-    "recurrence": null,
-    "reminders": []
-   }
-  },
-  {
-   "name": "Korean weekday and half hour",
-   "line": "산책 월요일 오전 7시 반",
-   "ctx": {
-    "today": "2026-10-09",
-    "now": "10:00",
-    "languages": [
-     "ko"
-    ],
-    "projects": []
-   },
-   "expect": {
-    "title": "산책",
-    "due": {
-     "date": "2026-10-12",
-     "time": "07:30"
-    },
-    "projectId": null,
-    "labels": [],
-    "priority": null,
-    "estimateMinutes": null,
-    "spentMinutes": null,
-    "recurrence": null,
-    "reminders": []
-   }
-  },
-  {
-   "name": "Korean month and day",
-   "line": "검진 11월 4일",
-   "ctx": {
-    "today": "2026-10-09",
-    "now": "10:00",
-    "languages": [
-     "ko"
-    ],
-    "projects": []
-   },
-   "expect": {
-    "title": "검진",
-    "due": {
-     "date": "2026-11-04"
-    },
-    "projectId": null,
-    "labels": [],
-    "priority": null,
-    "estimateMinutes": null,
-    "spentMinutes": null,
-    "recurrence": null,
-    "reminders": []
-   }
-  },
-  {
-   "name": "Korean quoted day stays literal",
-   "line": "\"내일\" 회의",
-   "ctx": {
-    "today": "2026-10-09",
-    "now": "10:00",
-    "languages": [
-     "ko"
-    ],
-    "projects": []
-   },
-   "expect": {
-    "title": "내일 회의",
-    "due": null,
-    "projectId": null,
-    "labels": [],
-    "priority": null,
-    "estimateMinutes": null,
-    "spentMinutes": null,
-    "recurrence": null,
-    "reminders": []
-   }
-  },
-  {
-   "name": "Korean absolute deadline",
-   "line": "신청 마감 11월 4일",
-   "ctx": {
-    "today": "2026-10-09",
-    "now": "10:00",
-    "languages": [
-     "ko"
-    ],
-    "projects": []
-   },
-   "expect": {
-    "title": "신청",
+    "title": "Write report",
     "due": null,
     "projectId": null,
     "labels": [],
@@ -15431,50 +15331,75 @@
     "spentMinutes": null,
     "recurrence": null,
     "reminders": [],
-    "deadline": "2026-11-04"
+    "startDate": "2026-10-16",
+    "startTime": "09:00"
    }
   },
   {
-   "name": "Korean daily repeat",
-   "line": "운동 매일",
+   "name": "start before a date alone",
+   "line": "Write report starts on friday",
    "ctx": {
-    "today": "2026-10-09",
+    "today": "2026-10-14",
     "now": "10:00",
     "languages": [
-     "ko"
+     "en"
     ],
     "projects": []
    },
    "expect": {
-    "title": "운동",
-    "due": {
-     "date": "2026-10-09"
-    },
+    "title": "Write report",
+    "due": null,
     "projectId": null,
     "labels": [],
     "priority": null,
     "estimateMinutes": null,
     "spentMinutes": null,
-    "recurrence": "every day",
-    "reminders": []
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
    }
   },
   {
-   "name": "Korean reminder offset",
-   "line": "회의 내일 오후 3시 알림 30 분 전",
+   "name": "start before a time alone starts today",
+   "line": "Write report start at 9am",
    "ctx": {
-    "today": "2026-10-09",
+    "today": "2026-10-14",
     "now": "10:00",
     "languages": [
-     "ko"
+     "en"
     ],
     "projects": []
    },
    "expect": {
-    "title": "회의",
+    "title": "Write report",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-14",
+    "startTime": "09:00"
+   }
+  },
+  {
+   "name": "start with a due date and a deadline",
+   "line": "Essay start monday due friday deadline 20 october",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Essay",
     "due": {
-     "date": "2026-10-10",
-     "time": "15:00"
+     "date": "2026-10-16"
     },
     "projectId": null,
     "labels": [],
@@ -15482,12 +15407,167 @@
     "estimateMinutes": null,
     "spentMinutes": null,
     "recurrence": null,
-    "reminders": [
-     {
-      "kind": "offset",
-      "minutes": -30
-     }
-    ]
+    "reminders": [],
+    "startDate": "2026-10-19",
+    "startTime": "",
+    "deadline": "2026-10-20"
+   }
+  },
+  {
+   "name": "start without a date stays in the title",
+   "line": "Start the essay tomorrow",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Start the essay",
+    "due": {
+     "date": "2026-10-15"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "only the first start phrase counts",
+   "line": "Plan start friday start monday",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Plan start",
+    "due": {
+     "date": "2026-10-19"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "a dated start is not parked",
+   "line": "Plan start friday someday",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Plan someday",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": "",
+    "someday": false
+   }
+  },
+  {
+   "name": "German start word",
+   "line": "Bericht Beginn Freitag 9 Uhr",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "de"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Bericht",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": "09:00"
+   }
+  },
+  {
+   "name": "Spanish start word",
+   "line": "Informe inicio viernes",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "es"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Informe",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "startDate": "2026-10-16",
+    "startTime": ""
+   }
+  },
+  {
+   "name": "a rule's start phrase is unchanged",
+   "line": "Water plants every monday starting november 2",
+   "ctx": {
+    "today": "2026-10-14",
+    "now": "10:00",
+    "languages": [
+     "en"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "Water plants",
+    "due": {
+     "date": "2026-11-02"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every monday",
+    "reminders": [],
+    "startDate": "",
+    "startTime": ""
    }
   },
   {
@@ -15915,6 +15995,186 @@
     "spentMinutes": null,
     "recurrence": null,
     "reminders": []
+   }
+  },
+  {
+   "name": "Korean relative date and afternoon time",
+   "line": "회의 내일 오후 3시",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "회의",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Korean weekday and half hour",
+   "line": "산책 월요일 오전 7시 반",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "산책",
+    "due": {
+     "date": "2026-10-12",
+     "time": "07:30"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Korean month and day",
+   "line": "검진 11월 4일",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "검진",
+    "due": {
+     "date": "2026-11-04"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Korean quoted day stays literal",
+   "line": "\"내일\" 회의",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "내일 회의",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": []
+   }
+  },
+  {
+   "name": "Korean absolute deadline",
+   "line": "신청 마감 11월 4일",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "신청",
+    "due": null,
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [],
+    "deadline": "2026-11-04"
+   }
+  },
+  {
+   "name": "Korean daily repeat",
+   "line": "운동 매일",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "운동",
+    "due": {
+     "date": "2026-10-09"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": "every day",
+    "reminders": []
+   }
+  },
+  {
+   "name": "Korean reminder offset",
+   "line": "회의 내일 오후 3시 알림 30 분 전",
+   "ctx": {
+    "today": "2026-10-09",
+    "now": "10:00",
+    "languages": [
+     "ko"
+    ],
+    "projects": []
+   },
+   "expect": {
+    "title": "회의",
+    "due": {
+     "date": "2026-10-10",
+     "time": "15:00"
+    },
+    "projectId": null,
+    "labels": [],
+    "priority": null,
+    "estimateMinutes": null,
+    "spentMinutes": null,
+    "recurrence": null,
+    "reminders": [
+     {
+      "kind": "offset",
+      "minutes": -30
+     }
+    ]
    }
   }
  ]

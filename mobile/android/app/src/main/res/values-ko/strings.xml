@@ -119,4 +119,17 @@
     <string name="widget_menu_refreshing">위젯 새로 고치는 중…</string>
     <string name="widget_menu_configure">위젯 설정</string>
     <string name="widget_menu_open">OpenTodo에서 열기</string>
+    <string name="setup_client_cert">이 서버는 클라이언트 인증서를 요구합니다. 이 휴대전화에 설치된 인증서를 선택하거나, 먼저 Android 설정의 암호화 및 사용자 인증 정보에서 설치하세요.</string>
+    <string name="setup_client_cert_refused">서버가 이 인증서를 받아들이지 않았습니다. 다른 인증서를 선택하세요.</string>
+    <string name="client_cert_choose">인증서 선택</string>
+    <string name="client_cert_forget">인증서 삭제</string>
+    <string name="error_client_cert">서버가 클라이언트 인증서를 요구하지만 선택된 인증서가 없습니다. 다시 시도해 인증서를 선택하세요.</string>
+    <string name="channel_quiet">조용한 알림</string>
+    <string name="shortcut_voice_note">음성 노트</string>
+    <string name="shortcut_voice_note_long">새 음성 노트</string>
+    <string name="widget_ring_done">%2$d개 중 %1$d개 완료</string>
+    <string name="frame_inbox">받은 편지함</string>
+    <string name="frame_upcoming">예정</string>
+    <string name="frame_projects">프로젝트</string>
+    <string name="frame_open_menu">메뉴 열기</string>
 </resources>
