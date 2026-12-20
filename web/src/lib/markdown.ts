@@ -57,10 +57,47 @@ const REF_HREF = /^\?(task|note|project)=([A-Za-z0-9_-]+)$/
  */
 export const LINK_REL = 'nofollow ugc noopener noreferrer'
 
-/** Only absolute http(s) and mailto links are rendered as links. */
+/**
+ * A `tel:` address: at least three digits with an optional leading `+` and the
+ * separators `-` and `.`, nothing else: no `;`, `,`, `*`, `#` or parentheses, so no
+ * dial sequence or service code (local: Korean build, phone links).
+ */
+const TEL_HREF = /^tel:\+?(?=(?:[.-]?[0-9]){3})[0-9][0-9.-]{1,30}$/i
+
+/** Only absolute http(s), mailto and tel links are rendered as links. */
 export function safeHref(url: string): string | null {
   const u = url.trim()
-  return /^(https?:\/\/|mailto:)[^\s]+$/i.test(u) ? u : null
+  if (/^(https?:\/\/|mailto:)[^\s]+$/i.test(u)) return u
+  return TEL_HREF.test(u) ? u : null
+}
+
+/**
+ * A written phone number that starts at s[i], if one does: Korean numbers in their
+ * usual hyphenated forms (010-1234-5678, 02-123-4567, 031-123-4567, 070-1234-5678,
+ * 1588-4000 and the other nationwide 15xx/16xx/18xx numbers, +82-10-1234-5678), not
+ * inside a longer run of digits or a word. Only hyphenated numbers count, so dates,
+ * year and time ranges, amounts and ids stay text (local: Korean build).
+ */
+const PHONE = /^(?:\+82-?(?:1[016789]|2|[3-6][1-5]|70)-\d{3,4}-\d{4}|01[016789]-\d{3,4}-\d{4}|0(?:2|[3-6][1-5]|70|50\d?)-\d{3,4}-\d{4}|(?:15(?:22|33|44|66|77|88|99)|16(?:00|44|60|61|66|68|70|88)|18(?:00|11|33|55|77|99))-\d{4})(?![\p{L}\p{N}_-]|\.\d)/u
+
+export function barePhoneAt(s: string, i: number): { text: string; href: string } | null {
+  if (i > 0 && /[\p{L}\p{N}_+./=#@$₩-]/u.test(s[i - 1])) return null
+  const m = PHONE.exec(s.slice(i, i + 24))
+  if (!m) return null
+  // 1600 and 1800 also start year ranges (1600-1800): a year-like second half stays text.
+  if (/^1[68]00-(?:1\d|20)\d\d$/.test(m[0])) return null
+  return { text: m[0], href: 'tel:' + m[0].replace(/-/g, '') }
+}
+
+/** Every written phone number in a text, with its offsets (local: Korean build). */
+export function barePhones(s: string): { from: number; to: number; href: string }[] {
+  const out: { from: number; to: number; href: string }[] = []
+  for (let i = 0; i < s.length; i++) {
+    if (!/[0-9+]/.test(s[i])) continue
+    const p = barePhoneAt(s, i)
+    if (p) { out.push({ from: i, to: i + p.text.length, href: p.href }); i += p.text.length - 1 }
+  }
+  return out
 }
 
 /**
@@ -200,7 +237,7 @@ export function parseMarkdown(src: string, depth = 0, opts: MarkdownOptions = {}
 
 const PUNCT = /[!-/:-@[-`{-~]/
 
-export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): Inline[] {
+export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}, inLink = false): Inline[] {
   const out: Inline[] = []
   let text = ''
   const flush = () => {
@@ -253,13 +290,22 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
         const ref = REF_HREF.exec(target)
         const href = safeHref(target)
         const app = !href && isAppLink(target)
-        const label = parseInline(s.slice(at + 1, close), depth + 1, opts)
+        const label = parseInline(s.slice(at + 1, close), depth + 1, opts, true)
         flush()
         if (ref) out.push({ t: 'ref', kind: ref[1] as 'task', id: ref[2], c: label })
         else if (href) out.push({ t: 'link', href, c: label })
         else if (app) out.push({ t: 'link', href: target, c: label, app: true })
         else out.push(...label)
         i = end + 1
+        continue
+      }
+    }
+    if (!inLink && ((ch >= '0' && ch <= '9') || ch === '+')) {
+      const phone = barePhoneAt(s, i)
+      if (phone) {
+        flush()
+        out.push({ t: 'link', href: phone.href, c: [{ t: 'text', v: phone.text }] })
+        i += phone.text.length
         continue
       }
     }
@@ -276,7 +322,7 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
       const end = s.indexOf('~~', i + 2)
       if (end > i + 2 && !/\s/.test(s[i + 2]) && !/\s/.test(s[end - 1])) {
         flush()
-        out.push({ t: 'strike', c: parseInline(s.slice(i + 2, end), depth + 1, opts) })
+        out.push({ t: 'strike', c: parseInline(s.slice(i + 2, end), depth + 1, opts, inLink) })
         i = end + 2
         continue
       }
@@ -297,7 +343,7 @@ export function parseInline(s: string, depth = 0, opts: MarkdownOptions = {}): I
       while (!dbl && end > 0 && s[end + 1] === ch) end = s.indexOf(delim, end + 2)
       if (end > start && !/\s/.test(s[start]) && !/\s/.test(s[end - 1])) {
         flush()
-        out.push({ t: dbl ? 'strong' : 'em', c: parseInline(s.slice(start, end), depth + 1, opts) })
+        out.push({ t: dbl ? 'strong' : 'em', c: parseInline(s.slice(start, end), depth + 1, opts, inLink) })
         i = end + delim.length
         continue
       }

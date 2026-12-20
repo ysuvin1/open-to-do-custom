@@ -10,8 +10,8 @@ const MAX_URL = 2048
 export const DENIED_SCHEMES: readonly string[] = ['javascript', 'data', 'vbscript', 'file', 'blob', 'about', 'filesystem', 'view-source', 'intent', 'opentodo',
   'chrome', 'chrome-extension', 'moz-extension', 'resource', 'jar', 'ms-appx', 'ms-appx-web',
   'ms-msdt', 'search-ms', 'search', 'ms-officecmd', 'jnlp']
-/** Schemes with their own rules, never app links. */
-const OWN_RULES: readonly string[] = ['http', 'https', 'mailto']
+/** Schemes with their own rules, never app links; tel keeps the strict tel: rule of markdown.ts safeHref (local: Korean build). */
+const OWN_RULES: readonly string[] = ['http', 'https', 'mailto', 'tel']
 const denied = (s: string): boolean => DENIED_SCHEMES.includes(s) || s.startsWith('ms-cxh') || OWN_RULES.includes(s)
 /** A character that does not show as itself: control, format (bidi overrides), separator, space or a lone surrogate. */
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Zs}]/u

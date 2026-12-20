@@ -37,6 +37,31 @@ describe('markdown', () => {
     expect(safeHref('mailto:a@example.com')).toBe('mailto:a@example.com')
   })
 
+  it('links tel: addresses and written Korean phone numbers, and nothing else (local: Korean build)', () => {
+    expect(safeHref('tel:15884000')).toBe('tel:15884000')
+    expect(safeHref('tel:+82-10-1234-5678')).toBe('tel:+82-10-1234-5678')
+    for (const bad of ['tel:', 'tel:abc', 'tel:1234;javascript:alert(1)', 'tel:12 34', 'tel:<b>', 'tel:+']) expect(safeHref(bad)).toBeNull()
+    const md = html('Call [1588-4000](tel:15884000) or 010-1234-5678, 02-123-4567, +82-10-1234-5678.')
+    expect(md).toContain('<a href="tel:15884000" target="_blank" rel="nofollow ugc noopener noreferrer"')
+    expect(md).toContain('<a href="tel:01012345678"')
+    expect(md).toContain('<a href="tel:021234567"')
+    expect(md).toContain('<a href="tel:+821012345678"')
+    // Dates, amounts, ids and numbers inside words or longer digit runs stay text.
+    const plain = html('2026-12-20, 1,588-4000원, A010-1234-5678, 12010-1234-5678, 010-1234-56789, 15884000, x-1588-4000')
+    expect(plain).not.toContain('<a')
+    expect(html('[x](javascript:alert(1))')).not.toContain('<a')
+    // Year, time and amount ranges, an id and a decimal are not phone numbers.
+    expect(html('1990-2020, 1500-1800, 1600-1800, 1800-1900, 1700-1234, ID=1588-4000, 1588-4000.5')).not.toContain('<a')
+    expect(html('1600-0700, 1800-5000')).toContain('<a href="tel:16000700"')
+    // No dial sequences or service codes, and no parentheses the link syntax would cut.
+    for (const bad of ['tel:*#06#', 'tel:123;456', 'tel:123,456', 'tel:02(123)4567', 'tel:0----', 'tel:12']) expect(safeHref(bad)).toBeNull()
+    // "전화:" before a number is fine; a number inside a link's text is not a second link.
+    expect(html('전화:010-1234-5678')).toContain('<a href="tel:01012345678"')
+    const nested = html('[고객센터 1588-4000](https://example.com)')
+    expect(nested.match(/<a /g)?.length).toBe(1)
+    expect(nested).toContain('href="https://example.com"')
+  })
+
   it('renders the supported subset', () => {
     const out = html([
       'Hello **bold** and *em* and _em too_ and `code` in snake_case_name.',

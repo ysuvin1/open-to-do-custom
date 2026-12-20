@@ -58,6 +58,12 @@ describe('the editor', () => {
     expect(renderMarkdown(pmToModel(s.doc))).toBe('call https://example.com/x today')
   })
 
+  it('shows a written phone number as a tel: link, and not one inside an address (local: Korean build)', () => {
+    expect(links(state('call 1588-4000 or 010-1234-5678 today'))).toEqual(['1588-4000', '010-1234-5678'])
+    expect(links(state('see https://example.com/010-1234-5678'))).toEqual(['https://example.com/010-1234-5678'])
+    expect(links(state('2026-12-20'))).toEqual([])
+  })
+
   it('leaves addresses in code alone', () => {
     expect(links(state('https://example.com', true))).toEqual([])
   })

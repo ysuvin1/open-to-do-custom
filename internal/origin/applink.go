@@ -40,8 +40,9 @@ func hiddenRune(r rune) bool {
 	return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp, unicode.Zs)
 }
 
-// ownRules are the schemes that keep their own handling and are never app links.
-var ownRules = []string{"http", "https", "mailto"}
+// ownRules are the schemes that keep their own handling and are never app links
+// (tel: keeps the web renderer's strict tel rule; local: Korean build).
+var ownRules = []string{"http", "https", "mailto", "tel"}
 
 var (
 	schemeRe    = regexp.MustCompile(`^[a-z][a-z0-9+.-]{0,31}$`)

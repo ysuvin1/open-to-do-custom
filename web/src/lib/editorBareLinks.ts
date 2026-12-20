@@ -5,7 +5,7 @@
 import { type Mark, type Node as PMNode, Fragment, Slice } from 'prosemirror-model'
 import { Plugin, PluginKey } from 'prosemirror-state'
 import { Decoration, DecorationSet } from 'prosemirror-view'
-import { bareUrls, LINK_REL } from './markdown'
+import { barePhones, bareUrls, LINK_REL } from './markdown'
 
 const key = new PluginKey<DecorationSet>('bareLinks')
 
@@ -15,7 +15,10 @@ function decorate(doc: PMNode): DecorationSet {
   doc.descendants((node, pos, parent) => {
     if (parent?.type.spec.code) return false
     if (!node.isText || !node.text || node.marks.some((m) => m.type.name === 'link' || m.type.name === 'code' || m.type.spec.code)) return
-    for (const u of bareUrls(node.text)) {
+    const urls = bareUrls(node.text)
+    // Written phone numbers outside the addresses read as tel: links too (local: Korean build).
+    const phones = barePhones(node.text).filter((p) => !urls.some((u) => p.from < u.to && u.from < p.to))
+    for (const u of [...urls, ...phones]) {
       decos.push(Decoration.inline(pos + u.from, pos + u.to, { nodeName: 'a', href: u.href, rel: LINK_REL, target: '_blank', class: 'bare-link' }))
     }
   })
