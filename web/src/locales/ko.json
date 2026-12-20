@@ -1964,7 +1964,7 @@
   "Every {m} minutes": "{m}분마다",
   "Every {n, plural, one {# day} other {# days}}": "{n, plural, =1 {#일} other {#일}}마다",
   "Every {n, plural, one {# month} other {# months}}": "{n, plural, =1 {#개월} other {#개월}}마다",
-  "Every {n, plural, one {# month} other {# months}} on the last day": "{n, plural, one {#개월} other {#개월}}마다 마지막 날",
+  "Every {n, plural, one {# month} other {# months}} on the last day": "{n, plural, other {#개월}}마다 마지막 날",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} weekday": "{n, plural, =1 {#개월마다} other {#개월마다}} {ordinal, select, first {첫 번째} second {두 번째} third {세 번째} fourth {네 번째} other {마지막}} 평일",
   "Every {n, plural, one {# month} other {# months}} on the {ordinal, select, first {first} second {second} third {third} fourth {fourth} other {last}} {wd, select, mon {Monday} tue {Tuesday} wed {Wednesday} thu {Thursday} fri {Friday} sat {Saturday} other {Sunday}}": "{n, plural, =1 {#개월마다} other {#개월마다}} {ordinal, select, first {첫 번째} second {두 번째} third {세 번째} fourth {네 번째} other {마지막}} {wd, select, mon {월요일} tue {화요일} wed {수요일} thu {목요일} fri {금요일} sat {토요일} other {일요일}}",
   "Every {n, plural, one {# week} other {# weeks}}": "{n, plural, =1 {#주} other {#주}}마다",
