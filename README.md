@@ -1,3 +1,14 @@
+> [!NOTE]
+> **비공식 한국어 포크입니다.** 이 저장소는 [공식 OpenTodo](https://github.com/OpenTodoApp/OpenTodo)를 개인적으로 쓰려고 한국어로 번역한 포크이며, 공식 앱이나 공식 프로젝트가 아닙니다.
+>
+> 공식 저장소는 기계 번역을 받지 않아 한국어 번역본을 따로 공개합니다. 다만 이 한국어 번역은 제가 따로 쓰려고 AI로 돌린 번역본이라 어색한 부분이 있을 수 있습니다. 제가 비전공자라 이 부분에 대한 수정 요청은 반영하기 어렵습니다.
+>
+> - 원본: https://github.com/OpenTodoApp/OpenTodo
+> - 라이선스: 원본과 같은 [AGPL-3.0](LICENSE)을 그대로 따릅니다.
+> - 후원은 이 포크가 아니라 공식 프로젝트로 해 주세요: https://github.com/sponsors/pixari
+>
+> *Unofficial Korean fork of OpenTodo (AI-translated, personal use). Not affiliated with the official project. Please support the original project instead.*
+
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/png/lockup-on-dark-852x192.png">
