@@ -1,6 +1,6 @@
 // The phone navigation (OpenSpec change ux-overhaul, app-shell "Phone navigation"):
-// below 768 px a bottom tab bar with Inbox, Today and Upcoming in the user's
-// destination order, then Search, and a floating add button that opens quick add as a
+// below 768 px a bottom tab bar with Today and Upcoming in the user's
+// destination order, then Notes (when on), and a floating add button that opens quick add as a
 // bottom sheet; the drawer opens from the top bar's menu button (precision-phone D3).
 // Both hide while a sheet is open and on the task page; tabs are 56 px tall (`TAB_HEIGHT`)
 // and sit above the bottom safe area. While the list scrolls down the bar drops its
@@ -12,6 +12,7 @@
 import { Icon, type IconName } from '../ui'
 import { forwardRef, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { tabBarDestinations } from '../lib/appearance'
+import { useFeatures } from '../lib/features'
 import { t } from '../lib/i18n'
 import { useUserPrefsRow } from '../lib/localData'
 import { playHaptic } from '../lib/haptics'
@@ -58,6 +59,7 @@ const TABS: { id: string; label: () => string; icon: IconName; route?: Route }[]
   { id: 'inbox', label: () => t('Inbox', { context: 'tab' }), icon: 'inbox', route: { view: 'inbox' } },
   { id: 'today', label: () => t('Today'), icon: 'sun', route: { view: 'today' } },
   { id: 'upcoming', label: () => t('Upcoming', { context: 'tab' }), icon: 'calendar-days', route: { view: 'upcoming' } },
+  { id: 'notes', label: () => t('Notes'), icon: 'notebook-pen', route: { view: 'notes' } },
   { id: 'projects', label: () => t('Projects'), icon: 'folder', route: { view: 'projects' } },
   // A native frame from before calm-mobile ends its bar with Search: its tap still opens it.
   { id: 'search', label: () => t('Search'), icon: 'search' },
@@ -108,8 +110,9 @@ export function useTabActions(onSearch: () => void): { tap: (id: string) => void
 }
 
 export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onSearch: () => void; withAdd?: boolean }) {
-  // The three lists in the person's order, then Projects (calm-mobile); Search is in the page's bar.
-  const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]
+  // Today and Upcoming in the person's order, then Notes (when on); Search is in the page's bar.
+  const on = useFeatures()
+  const tabs = [...tabBarDestinations(useUserPrefsRow()).filter((id) => id !== 'inbox').map((id) => TAB_BY_ID[id]), ...(on('notes') ? [TAB_BY_ID.notes] : [])]
   const nav = useRef<HTMLElement>(null)
   useTabBarRoom(nav)
   const counts = useTabCounts()
@@ -147,8 +150,8 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
 
 /**
  * The touch tablet's rail (calm-mobile, "Tablet bar and panel"): the menu that opens the
- * sidebar as a drawer, Search, the tab bar's four destinations and Add, as one floating
- * pill on the leading edge. The tabs are the tab bar's, in the person's order.
+ * sidebar as a drawer, Search, Inbox, Today, Upcoming, Projects and Add, as one floating
+ * pill on the leading edge. The three lists are in the person's order.
  */
 export function TabletRail({ route, onMenu, onSearch, onAdd }: { route: Route; onMenu: () => void; onSearch: () => void; onAdd: () => void }) {
   const tabs = [...tabBarDestinations(useUserPrefsRow()).map((id) => TAB_BY_ID[id]), TAB_BY_ID.projects]

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // The phone tab bar (OpenSpec change ux-overhaul, app-shell "Phone navigation"):
-// Inbox, Today, Upcoming and Search below 768 px (precision-phone D3; the drawer opens
+// Today, Upcoming and Notes below 768 px (precision-phone D3; the drawer opens
 // from the top bar's menu button), two taps to any primary view, hidden while a sheet
 // or the task page is open, 44 px tabs above the bottom safe area.
 import 'fake-indexeddb/auto'
@@ -8,7 +8,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { applyOps, createProject, createTask, resetDeviceId } from '../lib/ops'
-import type { User } from '../lib/types'
+import type { User, WorkspaceEntry } from '../lib/types'
+import { storeWorkspaces } from '../lib/workspaces'
 import { click, key, render, minWidthPx, type, waitFor } from '../ui/test-utils'
 import { createNote } from '../lib/noteOps'
 import { applyCatalog } from '../lib/i18n/catalog'
@@ -43,17 +44,21 @@ const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
 
 describe('the tab bar', () => {
-  it('offers Inbox, Today, Upcoming and Projects as icons, marks the current view in the accent on a pill and is at least 44 px tall', async () => {
+  it('offers Today, Upcoming and Notes as icons, marks the current view in the accent on a pill and is at least 44 px tall', async () => {
+    navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Inbox', 'Today', 'Upcoming', 'Projects'])
+    await waitFor(() => document.querySelectorAll('[data-tab]').length === 3, 'the tab bar')
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab'))).toEqual(['today', 'upcoming', 'notes'])
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Today', 'Upcoming', 'Notes'])
+    expect(tab('inbox')).toBeNull()
+    expect(tab('projects')).toBeNull()
     // The names are for assistive technology only (calm-mobile D2).
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('sr-only')
-    expect(tab('inbox').getAttribute('aria-current')).toBe('page')
-    expect(tab('inbox').className).toContain('text-accent')
-    expect(tab('inbox').className).toContain('bg-raised')
-    expect(tab('today').className).not.toContain('text-accent')
-    expect(tab('today').getAttribute('aria-current')).toBeNull()
+    expect(tab('today').getAttribute('aria-current')).toBe('page')
+    expect(tab('today').className).toContain('text-accent')
+    expect(tab('today').className).toContain('bg-raised')
+    expect(tab('upcoming').className).not.toContain('text-accent')
+    expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
     // On touch a tab and the add button show their own pressed colour (touch-pressed-states).
@@ -67,11 +72,19 @@ describe('the tab bar', () => {
     await r.unmount()
   })
 
-  it('follows the sidebar destination order, with Projects last', async () => {
+  it('follows the sidebar destination order, with Notes last', async () => {
     await applyOps([{ id: 'o1', entity: 'user_prefs', entityId: 'me', field: 'sidebar_order', value: 'upcoming,today,inbox,calendar', ts: Date.now(), device: 'laptop' }] as never)
     const r = await render(<Shell user={user} onLogout={() => {}} />)
-    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,inbox,projects', 'the reordered tabs')
-    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Inbox', 'Projects'])
+    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'upcoming,today,notes', 'the reordered tabs')
+    expect([...document.querySelectorAll('[data-tab]')].map((t) => t.textContent)).toEqual(['Upcoming', 'Today', 'Notes'])
+    await r.unmount()
+  })
+
+  it('omits Notes when the workspace has Notes off', async () => {
+    await storeWorkspaces([{ id: 'w-p', name: 'Personal', icon: '', color: '', default: true, role: 'owner', ownerId: 'u1', features: { notes: false }, members: [], groups: [] } as WorkspaceEntry])
+    const r = await render(<Shell user={user} onLogout={() => {}} />)
+    await waitFor(() => [...document.querySelectorAll('[data-tab]')].map((t) => t.getAttribute('data-tab')).join() === 'today,upcoming', 'the tab bar without Notes')
+    expect(tab('notes')).toBeNull()
     await r.unmount()
   })
 
@@ -79,8 +92,9 @@ describe('the tab bar', () => {
     applyCatalog('fr', 'fr', fr as Record<string, string>)
     try {
       const r = await render(<Shell user={user} onLogout={() => {}} />)
-      await waitFor(() => document.querySelectorAll('[data-tab]').length === 4, 'the tab bar')
-      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Réception', 'Aujourd’hui', 'À venir', 'Projets'])
+      await waitFor(() => document.querySelectorAll('[data-tab]').length === 3, 'the tab bar')
+      expect([...document.querySelectorAll('[data-tab-label]')].map((t) => t.textContent)).toEqual(['Aujourd’hui', 'À venir', 'Notes'])
+      expect(t('Inbox', { context: 'tab' })).toBe('Réception')
       expect(t('Inbox')).toBe('Boîte de réception')
       await r.unmount()
     } finally {
@@ -106,8 +120,8 @@ describe('the tab bar', () => {
     await click(document.querySelector<HTMLElement>('.bg-scrim')!)
     await waitFor(() => document.querySelector('aside[data-sidebar]')!.className.includes('-translate-x-full'), 'the drawer closed')
     expect(tab('search')).toBeNull()
-    await click(tab('projects'))
-    await waitFor(() => location.pathname === '/projects' && tab('projects').getAttribute('aria-current') === 'page', 'Projects open')
+    await click(tab('notes'))
+    await waitFor(() => location.pathname === '/notes' && tab('notes').getAttribute('aria-current') === 'page', 'Notes open')
     await click(tab('today'))
     const search = () => document.querySelector<HTMLButtonElement>('[data-phone-header] [data-bar-search]')
     await waitFor(() => !!search(), 'Search on the page\'s bar')

@@ -102,7 +102,7 @@
     "description": "Label of the project picker."
   },
   "popupInbox": {
-    "message": "받은 편지함",
+    "message": "미분류",
     "description": "The project picker’s choice for no project."
   },
   "popupLabels": {

@@ -21,7 +21,7 @@ order: 80
 | 이메일 | `internal/mail/templates/*.ko.txt` | 원본과 Go 템플릿 변수 및 제어문 일치, 한국어 선택 시 실제 렌더링 확인 |
 | 빠른 추가 | `web/src/lib/nlp/vocab/ko.ts`, `internal/quickadd/vocab.json` | 웹과 Go가 공유하는 벡터에서 제목, 날짜, 시간, 반복, 알림, 마감일 일치 |
 
-버튼은 짧은 동작 이름을 사용하고 안내 문장은 존댓말로 쓴다. Task는 ‘할 일’, Due date는 ‘예정일’, Deadline은 ‘마감일’, Inbox는 ‘받은 편지함’, Reminder는 ‘알림’, Quick add는 ‘빠른 추가’로 통일한다. ICU 인수 이름과 형식, HTML 태그, `|context`는 원본을 따른다. 한국어 기수 복수형에는 `other`를 사용하고 원문의 명시적 숫자 분기와 `select` 분기는 유지한다.
+버튼은 짧은 동작 이름을 사용하고 안내 문장은 존댓말로 쓴다. Task는 ‘할 일’, Due date는 ‘예정일’, Deadline은 ‘마감일’, Inbox는 ‘미분류’, Reminder는 ‘알림’, Quick add는 ‘빠른 추가’로 통일한다. ICU 인수 이름과 형식, HTML 태그, `|context`는 원본을 따른다. 한국어 기수 복수형에는 `other`를 사용하고 원문의 명시적 숫자 분기와 `select` 분기는 유지한다.
 
 ## 공식 업데이트 적용
 

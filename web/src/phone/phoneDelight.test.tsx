@@ -14,7 +14,7 @@ import { resetPanel } from '../app/panel'
 import { navigate } from '../app/router'
 import { Shell } from '../app/Shell'
 import { resetTaskTrail } from '../app/taskTrail'
-import { TAB_HOLD_MS } from '../app/TabBar'
+import { TAB_HOLD_MS, useTabActions } from '../app/TabBar'
 import { nextTimedToday } from '../app/tabCounts'
 import { PhoneHeader } from './components/PhoneHeader'
 import { WeekStrip } from './components/WeekStrip'
@@ -106,39 +106,39 @@ describe('the hold on Today (D7)', () => {
 describe('through the shell', () => {
   function Host() { const [u] = useState(user); return <Shell user={u} onLogout={() => {}} /> }
 
-  it('the Inbox and Today tabs show one accent dot, never a filled count, and their counts in their names', async () => {
-    await createTask({ title: 'An idea' })
-    await createTask({ title: 'Another idea' })
+  it('the Today tab shows one accent dot, never a filled count, and its count in its name', async () => {
     await createTask({ title: 'Call Anna', due: { date: today } })
     navigate({ view: 'upcoming' })
     const r = await render(<Host />)
     const tab = (id: string) => document.querySelector<HTMLElement>(`[data-tab="${id}"]`)!
-    await waitFor(() => tab('inbox').querySelector('[data-tab-count]')?.getAttribute('data-tab-count') === '2', 'the Inbox count')
-    expect(tab('inbox').querySelector('[data-tab-count]')!.hasAttribute('data-dot')).toBe(true)
-    expect(tab('inbox').querySelector('[data-tab-count]')!.textContent).toBe('')
-    expect(tab('inbox').textContent).toContain('2 tasks')
-    expect(tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count')).toBe('1')
+    await waitFor(() => tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count') === '1', 'the Today count')
+    expect(tab('today').querySelector('[data-tab-count]')!.hasAttribute('data-dot')).toBe(true)
+    expect(tab('today').querySelector('[data-tab-count]')!.textContent).toBe('')
     expect(tab('today').textContent).toContain('1 task')
     // The current tab's screen lists its tasks: no count there (phone-calm D8).
-    navigate({ view: 'inbox' })
-    await waitFor(() => !tab('inbox').querySelector('[data-tab-count]'), 'no count on the current tab')
-    expect(tab('inbox').textContent).not.toContain('2 tasks')
-    expect(tab('today').querySelector('[data-tab-count]')?.getAttribute('data-tab-count')).toBe('1')
+    navigate({ view: 'today' })
+    await waitFor(() => !tab('today').querySelector('[data-tab-count]'), 'no count on the current tab')
+    expect(tab('today').textContent).not.toContain('1 task')
     expect(tab('upcoming').querySelector('[data-tab-count]')).toBeNull()
+    expect(tab('notes').querySelector('[data-tab-count]')).toBeNull()
     await r.unmount()
   })
 
-  it('a hold on the Inbox tab opens the Inbox with quick add', async () => {
-    navigate({ view: 'today' })
-    const r = await render(<Host />)
-    const inbox = await found(() => document.querySelector<HTMLElement>('[data-tab="inbox"]'), 'the tab bar')
+  it('a hold on the Today tab triggers its hold action; the Inbox hold action opens Inbox with quick add', async () => {
+    let actions!: ReturnType<typeof useTabActions>
+    function Probe() { actions = useTabActions(() => {}); return null }
+    navigate({ view: 'upcoming' })
+    const r = await render(<><Host /><Probe /></>)
+    const todayTab = await found(() => document.querySelector<HTMLElement>('[data-tab="today"]'), 'the tab bar')
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    await act(async () => { inbox.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })) })
+    await act(async () => { todayTab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 })) })
     await act(async () => { vi.advanceTimersByTime(TAB_HOLD_MS + 10) })
     vi.useRealTimers()
-    // The Inbox is the app's home address.
-    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-expanded') === 'true' && location.pathname === '/', 'the Inbox with quick add')
+    await waitFor(() => location.pathname === '/today', 'Today opened by hold')
     expect(haptics.played).toContain('tick')
+    // The Inbox hold action stays available via useTabActions for the native frame.
+    await act(async () => { actions.holds.inbox!() })
+    await waitFor(() => document.querySelector('[data-add-button]')?.getAttribute('aria-expanded') === 'true' && location.pathname === '/', 'the Inbox with quick add')
     await r.unmount()
   })
 

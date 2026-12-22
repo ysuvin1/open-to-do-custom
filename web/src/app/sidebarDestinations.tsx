@@ -72,7 +72,7 @@ export function useDestinations({ route, collapsed, drawer, hints, prefsRow, tod
   const more = moreEntries.map((m) => ({ ...m, node: item(m.route, m.label, m.icon, undefined, m.badge, m.tip) }))
   const primaryExtra = all ? [] : more.filter((m) => m.id !== 'ask' && promoted.includes(m.id as Promotable))
   const rest = all ? [] : more.filter((m) => !primaryExtra.includes(m))
-  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Anytime, Calendar and Views.
+  // The phone drawer lists only what the tab bar lacks (phone-v2 D7): Inbox, Anytime, Calendar and Views.
   const primary = orderedPrimary([...primaryDestinations(calendarMode, counts).filter((d) => routeOn(d.route, on) && (!all || COMBINED_VIEWS.has(d.route.view))).map((d) => ({ id: d.id, node: item(d.route, d.label, d.icon, d.count), view: d.route.view, route: d.route, label: d.label, icon: d.icon, count: d.count })),
     ...primaryExtra.map((m) => ({ id: m.id, node: m.node, view: m.route.view, route: m.route, label: m.label, icon: m.icon }))], prefsRow?.sidebar_order ?? '', drawer)
   return { item, primary, rest }
@@ -161,7 +161,7 @@ function orderedPrimary(rows: PrimaryRow[], order: string, drawer: boolean): Pri
 const VIEWS_PAGES = new Set<Route['view']>(['views', 'filter', 'waiting', 'someday', 'assigned'])
 
 /** The destinations the phone tab bar already holds; the drawer leaves them out (phone-v2 D7). */
-const TAB_BAR_VIEWS = new Set<Route['view']>(['inbox', 'today', 'upcoming'])
+const TAB_BAR_VIEWS = new Set<Route['view']>(['today', 'upcoming'])
 
 /**
  * The primary destinations (app-shell "Sidebar structure", fewer-destinations D7), in
