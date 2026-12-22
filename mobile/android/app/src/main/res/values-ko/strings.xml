@@ -67,6 +67,7 @@
     <string name="widget_project_pick">프로젝트 선택</string>
     <string name="widget_project_pick_label">프로젝트 선택, 현재 %1$s</string>
     <string name="widget_project_unlock">프로젝트를 선택하려면 OpenTodo의 잠금을 해제하세요.</string>
+    <string name="widget_project_views">보기</string>
     <string name="widget_tomorrow">내일</string>
     <string name="widget_calendar">캘린더</string>
     <string name="widget_calendar_description">할 일이 있는 날짜를 표시하는 월간 캘린더</string>
