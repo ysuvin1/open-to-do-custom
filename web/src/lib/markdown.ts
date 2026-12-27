@@ -83,7 +83,7 @@ export function safeHref(url: string): string | null {
  */
 const PHONE = /^(?:\+82-?(?:1[016789]|2|[3-6][1-5]|70)-\d{3,4}-\d{4}|01[016789]-\d{3,4}-\d{4}|0(?:2|[3-6][1-5]|70|50\d?)-\d{3,4}-\d{4}|(?:15(?:22|33|44|66|77|88|99)|16(?:00|44|60|61|66|68|70|88)|18(?:00|11|33|55|77|99))-\d{4})(?![\p{L}\p{N}_-]|\.\d)/u
 
-export function barePhoneAt(s: string, i: number): { text: string; href: string } | null {
+function barePhoneAt(s: string, i: number): { text: string; href: string } | null {
   if (i > 0 && /[\p{L}\p{N}_+./=#@$₩-]/u.test(s[i - 1])) return null
   const m = PHONE.exec(s.slice(i, i + 24))
   if (!m) return null

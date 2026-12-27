@@ -612,14 +612,10 @@ export function formatTime(hhmm: string, p: ResolvedDateTime = current): string 
 
 function formatTwelveHour(hour: number, suffix = ''): string {
   const time = `${hour % 12 || 12}${suffix}`
-  const period = dayPeriod(hour)
-  return /^ko(?:-|$)/i.test(fmt({ hour: 'numeric' }).resolvedOptions().locale) ? `${period} ${time}` : `${time} ${period}`
-}
-
-/** "AM"/"PM" as the date locale writes them ("a. m."/"p. m." in Spanish). */
-function dayPeriod(hour: number): string {
-  const part = fmt({ hour: 'numeric', hourCycle: 'h12' }).formatToParts(new Date(2026, 0, 1, hour)).find((x) => x.type === 'dayPeriod')
-  return part?.value ?? (hour < 12 ? 'AM' : 'PM')
+  const formatter = fmt({ hour: 'numeric', hourCycle: 'h12' })
+  // "AM"/"PM" as the date locale writes them ("a. m."/"p. m." in Spanish).
+  const period = formatter.formatToParts(new Date(2026, 0, 1, hour)).find((x) => x.type === 'dayPeriod')?.value ?? (hour < 12 ? 'AM' : 'PM')
+  return /^ko(?:-|$)/i.test(formatter.resolvedOptions().locale) ? `${period} ${time}` : `${time} ${period}`
 }
 
 /**

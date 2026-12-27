@@ -125,10 +125,10 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar
       className={tabBarFrame(withAdd)}>
       {tabs.map((item) => {
-        const active = !!item.route && (route.view === item.route.view || (item.id === 'projects' && route.view === 'project'))
+        const active = route.view === item.route?.view
         const onClick = () => { if (hold.held.current) { hold.held.current = false; return } tapTab(item.id) }
         // The current tab's screen lists its tasks: no count there (phone-calm D8).
-        const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
+        const count = !active && item.id === 'today' ? counts.today : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
             className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-raised text-accent shadow-2' : 'text-muted'}`}>
