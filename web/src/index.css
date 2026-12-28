@@ -993,11 +993,11 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
 .notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 1.25rem; }
 .notes-editor > :is(h3, h4, h5, h6):not(:first-child) { margin-block-start: 1rem; }
 .notes-editor :is(h1, h2, h3, h4, h5, h6) { position: relative; text-wrap: balance; }
-.notes-editor p { text-wrap: pretty; }
+.notes-editor :is(p, .note-p) { text-wrap: pretty; }
 .notes-editor { caret-color: var(--ot-accent-text); }
 .notes-editor ::selection { background: var(--ot-accent-soft); }
 .notes-editor li::marker { color: var(--ot-muted); }
-.notes-editor :is(p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
+.notes-editor :is(p, .note-p, li, h1, h2, h3, blockquote, td, th) { unicode-bidi: plaintext; }
 .notes-editor ul { @apply list-disc space-y-1 ps-5; }
 /* Room for a two-digit marker ("10.") inside the field's border (#3714). */
 .notes-editor ol { @apply list-decimal space-y-1 ps-7; }
@@ -1015,7 +1015,7 @@ select.ui-input:not([multiple]):dir(rtl) { background-position: 0.625rem 50%, 0.
   @apply border-success bg-success;
   content: "✓";
 }
-.notes-editor li.task-item[data-checked="true"] > p { @apply text-faint line-through; }
+.notes-editor li.task-item[data-checked="true"] > :is(p, .note-p) { @apply text-faint line-through; }
 .notes-editor code { @apply rounded-chip font-mono; font-size: 0.875em; padding: 0.125em 0.3em; background: color-mix(in oklab, var(--ot-text) 8%, transparent); }
 .notes-editor a:not(.note-ref) { @apply text-accent underline decoration-1 underline-offset-3; }
 @media (hover: hover) { .notes-editor a:not(.note-ref):hover { @apply decoration-2; } }
@@ -1056,7 +1056,7 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 /* In the editor the link node holds it: the host is a block of its own. */
 .note-embed-host { display: block; }
 /* Alone on its line, it needs no caret line before or after it. */
-.notes-editor p:has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
+.notes-editor :is(p, .note-p):has(> .note-embed-host) > :is(.ProseMirror-separator, .ProseMirror-trailingBreak) { display: none !important; }
 .note-embed { @apply my-2 block rounded-control border border-soft px-3 py-2; }
 .note-embed__head { @apply mb-1 flex min-w-0 items-center gap-1.5 text-meta; }
 .note-embed__body { @apply space-y-2; }
@@ -1095,7 +1095,7 @@ button.note-chip { @apply hover:bg-hover focus-visible:outline-2 focus-visible:o
 .note-form .notes-editor > :is(h1, h2):not(:first-child) { margin-block-start: 2.25rem; }
 .note-form .notes-editor > :is(h1, h2, h3) + * { margin-block-start: 0.5rem; }
 /* What a note opens with, before its first heading, picture or line, leads it in (notes-sheets D5). */
-.note-form .notes-editor > p:first-child:has(+ :is(h1, h2, h3, hr, figure)) { @apply text-muted; font-size: 1.3125rem; line-height: 1.9rem; letter-spacing: -0.012em; }
+.note-form .notes-editor > :is(p, .note-p):first-child:has(+ :is(h1, h2, h3, hr, figure)) { @apply text-muted; font-size: 1.3125rem; line-height: 1.9rem; letter-spacing: -0.012em; }
 .note-form .notes-editor > figure.note-image { @apply my-6; }
 .note-form .notes-editor > figure.note-image img { @apply w-full rounded-popover!; }
 @media (width < 48rem) { .note-form .notes-editor > figure.note-image:not(:has([data-voice-player])) { margin-inline: calc(-1 * var(--spacing-page-gutter) - 1px); } .note-form .notes-editor > figure.note-image img { @apply rounded-none!; } }

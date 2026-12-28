@@ -677,6 +677,29 @@ export function trailingParagraph(): Plugin {
   })
 }
 
+/**
+ * On Android a paragraph is drawn as a <div>: Chrome tells the keyboard of two line
+ * breaks after a <p> and one after any other block. Samsung Keyboard appears to count
+ * one, so after Enter its caret was a character off and Hangul never composed (local:
+ * Korean build).
+ * Notes and the clipboard keep <p>, from the schema.
+ */
+function androidParagraphs(): Plugin[] {
+  if (!/Android \d/.test(navigator.userAgent)) return []
+  return [new Plugin({
+    props: {
+      nodeViews: {
+        paragraph: () => {
+          const dom = document.createElement('div')
+          dom.className = 'note-p'
+          dom.setAttribute('role', 'paragraph')
+          return { dom, contentDOM: dom }
+        },
+      },
+    },
+  })]
+}
+
 /** Every plugin of the notes editor. */
 export function plugins(hooks: EditorHooks): Plugin[] {
   const { nodes, marks } = schema
@@ -693,6 +716,7 @@ export function plugins(hooks: EditorHooks): Plugin[] {
   })
   return [
     placeholder(hooks.placeholder ?? ''),
+    ...androidParagraphs(),
     sizeLimit(hooks.size),
     ...(hooks.suggest ? [suggestPlugin(hooks.suggest)] : []),
     linkSpacePlugin(),
