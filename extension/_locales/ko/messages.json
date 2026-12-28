@@ -276,5 +276,13 @@
   "tokenAccess": {
     "message": "빠른 저장에는 서버 주소에 대한 접근 권한이 필요한데, 브라우저가 허용하지 않았습니다.",
     "description": "The browser did not grant access to the server address."
+  },
+  "sidebarTitle": {
+    "message": "OpenTodo",
+    "description": "Title of the extension's panel in Firefox's sidebar."
+  },
+  "sidebarNoServer": {
+    "message": "여기서 목록을 보려면 서버 주소를 설정하세요.",
+    "description": "Firefox sidebar text before a server address is set."
   }
 }

@@ -41,11 +41,11 @@ afterEach(() => { window.matchMedia = original; vi.unstubAllGlobals() })
 const rail = () => document.querySelector('[data-tablet-rail]')
 
 describe('the touch tablet', () => {
-  it('shows the rail with the four destinations, and the sidebar only as a drawer from its menu', async () => {
+  it('shows the rail with the tab bar destinations, and the sidebar only as a drawer from its menu', async () => {
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => !!rail(), 'the rail')
-    expect([...rail()!.querySelectorAll('[data-rail-tab]')].map((el) => el.getAttribute('data-rail-tab'))).toEqual(['inbox', 'today', 'upcoming', 'projects'])
+    expect([...rail()!.querySelectorAll('[data-rail-tab]')].map((el) => el.getAttribute('data-rail-tab'))).toEqual(['today', 'upcoming', 'notes'])
     expect(rail()!.querySelector('[data-rail-tab="today"]')!.getAttribute('aria-current')).toBe('page')
     const aside = document.querySelector('aside[data-sidebar]')!
     expect(aside.getAttribute('aria-hidden')).toBe('true')

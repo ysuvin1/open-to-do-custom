@@ -133,4 +133,19 @@
     <string name="frame_upcoming">예정</string>
     <string name="frame_projects">프로젝트</string>
     <string name="frame_open_menu">메뉴 열기</string>
+    <string name="activity_channel">다른 사람의 활동</string>
+    <string name="activity_assigned">%1$s 님이 나에게 할 일을 배정했어요</string>
+    <string name="activity_completed">%1$s 님이 할 일을 완료했어요</string>
+    <string name="activity_reopened">%1$s 님이 할 일을 다시 열었어요</string>
+    <string name="activity_mentioned">멘션</string>
+    <string name="activity_unblocked">시작할 수 있는 할 일</string>
+    <string name="activity_page">할 일 페이지 답글</string>
+    <string name="activity_routine">루틴 안내</string>
+    <string name="activity_changes">공유 프로젝트가 변경됐어요</string>
+    <string name="activity_changes_by">%1$s 님이 이 프로젝트를 변경했어요</string>
+    <string name="activity_someone">누군가</string>
+    <string name="widget_background_label">배경</string>
+    <string name="widget_completed_label">완료한 할 일</string>
+    <string name="widget_completed_hide">숨기기</string>
+    <string name="widget_completed_show">표시</string>
 </resources>

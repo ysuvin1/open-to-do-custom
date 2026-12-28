@@ -272,6 +272,12 @@ export const SETTINGS_COPY = {
       destinations: { label: msg('Sidebar destinations'), description: msg("Drag or use a row's menu to reorder. Switched-on ones sit next to Inbox and Today.") },
     },
   },
+  // The phone tab bar's four places (tab-bar-places D1): the synced user_prefs.tab_bar.
+  'tab-bar': {
+    title: msg('Tab bar'),
+    icon: 'rows-2',
+    learnMore: 'settings/appearance',
+  },
   // How a task opens from a list (task-side-panel D1): the synced user_prefs.task_open.
   'task-details': {
     title: msg('Task details'),
@@ -330,7 +336,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/day-parts',
     rows: { group: { label: msg('Group by day part'), description: msg('Morning, Afternoon and This Evening; a task with a time goes to its part.') } },
   },
-  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (today-show-completed).
+  // Today's closed list (today-closed-list D5): the synced user_prefs.today_limit and today_done; Done today is also switched in Today's display options (completed-everywhere).
   'today-limit': {
     title: msg('Today limit'),
     icon: 'list-checks',
@@ -1115,6 +1121,14 @@ export const SETTINGS_COPY = {
     description: msg('Each workspace has its own projects, labels and views, and its own people.'),
   },
   'workspace-identity': { title: msg('Name and colour'), icon: 'palette' },
+  // A workspace's own priority names (priority-names-per-workspace D3): personal, synced user_prefs.
+  'workspace-priorities': {
+    title: msg('Priorities'),
+    icon: 'flag',
+    description: msg('Your names for the levels in this workspace. Only you see them.'),
+  },
+  // The person's own look in a workspace (workspace-look D1); the title names the workspace.
+  'workspace-look': { title: msg('Look per workspace'), icon: 'palette', description: msg('Only for you, on all your devices. What you leave as it is follows Appearance.') },
   'workspace-members': {
     title: msg('Members'),
     icon: 'users',
