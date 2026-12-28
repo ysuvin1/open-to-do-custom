@@ -1,12 +1,12 @@
 // Shared data types. Field names mirror the server op schema exactly
 // (internal/sync/ops.go); never rename a field without a migration plan.
 
-import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
+import type { AttachmentFields, CommentFields, FieldDefFields, FormFields, FrameFields, CustomThemeFields, GoalFields, GoalLinkFields, GoalMetricEntryFields, PersonFields, PersonLinkFields, PersonTieFields, CircleFields, HabitTallyFields, ObjectiveFields, MemoryItemFields, LabelFields, NoteFields, PlaceFields, ProjectFields, ProjectPrefsFields, ReminderFields, ResurfaceFields, ReviewFields, RuleFields, SectionFields, SlotFields, TaskFields, TimeEntryFields, UserPrefsFields, ViewFields } from '../generated/opSchema'
 import type { LanguageCode } from '../locales'
 import type { ThemeDocument } from './theme/format'
 
-export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface'
-export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface']
+export type Entity = 'project' | 'task' | 'label' | 'view' | 'reminder' | 'section' | 'comment' | 'project_prefs' | 'user_prefs' | 'attachment' | 'field' | 'review' | 'time_entry' | 'place' | 'rule' | 'frame' | 'slot' | 'note' | 'theme' | 'objective' | 'memory' | 'habit_tally' | 'form' | 'goal' | 'goal_link' | 'goal_metric_entry' | 'resurface' | 'person' | 'person_link' | 'circle' | 'person_tie'
+export const ENTITIES: readonly Entity[] = ['project', 'task', 'label', 'view', 'reminder', 'section', 'comment', 'project_prefs', 'user_prefs', 'attachment', 'field', 'review', 'time_entry', 'place', 'rule', 'frame', 'slot', 'note', 'theme', 'objective', 'memory', 'habit_tally', 'form', 'goal', 'goal_link', 'goal_metric_entry', 'resurface', 'person', 'person_link', 'circle', 'person_tie']
 
 export interface Op {
   id: string
@@ -150,6 +150,14 @@ export interface Task extends TaskFields {
    * Rows stored before the field read as undefined.
    */
   co_assignees?: string[]
+  /**
+   * Someone outside the app the task waits on (OpenSpec change people-outside-the-app,
+   * design D1): a name the user typed, "" or undefined for none. Content, encrypted
+   * with the title. Ask `waitingOn` in `lib/people.ts`; writing a member clears it.
+   */
+  waiting_on?: string
+  /** The day `waiting_on` was set ("YYYY-MM-DD"), for "3d"; null or undefined without one. */
+  waiting_since?: string | null
   /**
    * Section of the task's project or null (OpenSpec `board-view`). A reference to a
    * deleted section, a section of another project or one not received yet is shown
@@ -444,6 +452,56 @@ export interface GoalMetricEntry extends GoalMetricEntryFields {
   position: number
   created_at: number
   deleted_at: number | null
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** One way to reach a person (OpenSpec change people, design D1). */
+export interface PersonWay {
+  kind: 'phone' | 'email' | 'address' | 'link'
+  label: string
+  value: string
+}
+
+/** Someone the user keeps, who has no account here and is never contacted (people D1). */
+export interface Person extends PersonFields {
+  id: string
+  name: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** Joins a person and a task; any other role is kept and ignored (people D1). */
+export interface PersonLink extends PersonLinkFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A day of a person's that comes round every year: YYYY-MM-DD, or --MM-DD without a year. */
+export interface PersonDate {
+  kind: 'birthday' | 'other'
+  label: string
+  date: string
+}
+
+/** A line of the user's own about a person, such as their shoe size. */
+export interface PersonDetail {
+  label: string
+  value: string
+}
+
+/** What `other_id` is to `person_id` (OpenSpec change people-orbit, D1). */
+export interface PersonTie extends PersonTieFields {
+  id: string
+  _clock: Clock
+  _e2ee?: RowEncryption
+}
+
+/** A group of people with a rhythm in days, 0 for none (OpenSpec change people-in-touch, D1). */
+export interface Circle extends CircleFields {
+  id: string
+  name: string
   _clock: Clock
   _e2ee?: RowEncryption
 }
@@ -1151,7 +1209,7 @@ export interface ProjectPrefs extends ProjectPrefsFields {
 }
 
 /** Date and time preference values (OpenSpec `date-time-preferences`); unknown values read as 'system'. */
-export type DateFormatPref = 'system' | 'day-month' | 'month-day' | 'iso'
+export type DateFormatPref = 'system' | 'day-month' | 'day-month-dots' | 'month-day' | 'iso'
 /** Interface language preference (app-localization D1): 'system' or a shipped language code. */
 export type LanguagePref = 'system' | LanguageCode
 export type TimeFormatPref = 'system' | '12h' | '24h'
@@ -1238,6 +1296,8 @@ export interface UserPrefs extends UserPrefsFields {
   sidebar_order?: string
   /** The phone tab bar's four places (tab-bar-places D2); empty is the default bar. */
   tab_bar?: string
+  /** The fields of a task and how they show (task-fields D1); empty is the default layout. */
+  task_fields?: string
   /** Countdown presets (focus-everywhere D5): comma-separated minutes (5-180, at most four); '' or unreadable reads as 10,20,40. */
   focus_presets?: string
   /** Background noise (focus-everywhere D6): off | white | pink | brown; '' and anything else read as off. */
@@ -1571,6 +1631,8 @@ export interface CalendarEvent {
   rev?: string
   /** Whether OpenTodo may change or delete the event, and why not; absent for subscribed calendars. */
   access?: CalendarEventAccess
+  /** Who is in it, for the person whose calendar it is while People is on (people-in-meetings D2). */
+  guests?: { name: string; email: string }[]
   /** An assistant's change the user can still undo. */
   changedBy?: { kind: 'assistant'; name: string }
 }
@@ -2317,7 +2379,7 @@ export const AUDIT_EVENT_NAMES = [
   'workspace_invite.created', 'workspace_invite.accepted', 'workspace_invite.revoked',
   'member_invitation.created', 'member_invitation.accepted', 'member_invitation.declined', 'member_invitation.cancelled',
   'agent.created', 'agent.renamed', 'agent.disabled', 'agent.reactivated', 'agent.deleted',
-  'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed',
+  'calendar_connection.created', 'calendar_connection.updated', 'calendar_connection.deleted', 'calendar_event.changed', 'contacts.read',
   'project.agent_access',
   'task_page.published', 'task_page.revoked',
   'form_link.created', 'form_link.revoked',
@@ -2362,7 +2424,7 @@ export type ImportFormat =
   | 'todoist-csv' | 'todoist-backup' | 'ticktick-csv' | 'ticktick-habits' | 'linear-csv' | 'csv'
   | 'google-tasks-json' | 'trello-json' | 'asana-csv' | 'microsoft-todo-json' | 'apple-reminders-json' | 'anydo-json'
   | 'notion-csv'
-  | 'omnifocus-csv'
+  | 'omnifocus-csv' | 'omnifocus-backup'
   | 'super-productivity-json'
   | 'tududi-db'
   | 'vikunja-export'
@@ -2374,6 +2436,7 @@ export const IMPORT_FORMATS: readonly ImportFormat[] = [
   'vikunja-export',
   'tududi-db',
   'super-productivity-json',
+  'omnifocus-backup',
   'omnifocus-csv',
   'notion-csv',
   'ics',

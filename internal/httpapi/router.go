@@ -56,6 +56,8 @@ func (s *Server) registerAccountRoutes(mux *routes) {
 	s.registerTaskPageRoutes(mux)
 	s.registerFormRoutes(mux)
 	s.registerNotePageRoutes(mux)
+	// The Outlook add-in (outlook-add-in): its manifest and its static pages.
+	s.registerOutlookRoutes(mux)
 
 	mux.handle("GET /api/v1/me", signedIn.Workspaces(), s.handleMe)
 	mux.handle("GET /api/v1/tokens", signedIn.FullTokens(), s.handleListTokens)
@@ -162,9 +164,11 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	s.registerOccurrenceRoutes(mux)
 	s.registerOccurrenceActionRoutes(mux)
 	s.registerAwayRoutes(mux)
+	s.registerAppsRoutes(mux)
 	s.registerSplitRoutes(mux)
 	// Habits for scripts, shortcuts and the CLI (OpenSpec change habits-assistant).
 	s.registerHabitRoutes(mux)
+	s.registerPeopleRoutes(mux)
 	// Partners who see a habit and cheer (OpenSpec change habit-partners).
 	s.registerHabitPartnerRoutes(mux)
 	// End-to-end encryption (OpenSpec `e2ee`): wrapped key record and history purge.

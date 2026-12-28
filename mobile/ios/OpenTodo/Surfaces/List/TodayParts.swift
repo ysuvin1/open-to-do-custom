@@ -33,7 +33,7 @@ enum ListLook {
     /// The row as the kit draws it, from the view's row.
     static func rowModel(_ row: ShellRowView) -> RowModel {
         RowModel(
-            id: row.id, title: row.title, priority: row.priority, done: row.done,
+            id: row.id, title: row.title, priority: row.priority, done: row.done, wontDo: row.wontDo == true,
             facts: row.facts.map { RowFact(id: $0.kind, text: $0.text, tone: $0.tone?.rawValue, mark: nil) },
             accessibleName: row.a11y,
             checkLabel: row.actions.first { $0.id == (row.done ? "reopen" : "complete") }?.label
@@ -41,6 +41,7 @@ enum ListLook {
             actions: row.actions.map { RowAction(id: $0.id, label: $0.label) },
             readOnly: row.contextual == true,
             detailed: row.detailed == true,
+            fullTitle: row.fullTitle == true,
             notes: row.notes
         )
     }

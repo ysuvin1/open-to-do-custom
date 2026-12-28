@@ -102,6 +102,8 @@ export const SETTINGS_COPY = {
       objectives: { label: msg('Objectives'), description: msg('Pin up to five quarterly and weekly objectives in Plan and the weekly review.') },
       // Goals (OpenSpec change goals): synced user_prefs.goals, off by default; off hides the space and trackers, never a goal.
       goals: { label: msg('Goals'), description: msg('Dated targets with progress derived from habits, projects, labels or a metric.') },
+      // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
+      people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
@@ -290,6 +292,8 @@ export const SETTINGS_COPY = {
       click: { label: msg('Click a task to') },
       // #3311: the synced user_prefs.panel_page, shown while tasks open in the side panel.
       page: { label: msg('Double-click opens the page'), description: msg('Also Enter on the task the panel shows. Off keeps the task in the panel.') },
+      // task-fields D5: the synced user_prefs.task_fields.
+      fields: { label: msg('Fields'), description: msg('Always shows a field on every task; Hidden keeps it out of Add. Same on all your devices.') },
     },
   },
 
@@ -580,6 +584,8 @@ export const SETTINGS_COPY = {
     rows: {
       bookmarklet: { label: msg('Bookmarklet'), description: msg('Drag <strong>Add to OpenTodo</strong> to your bookmarks bar, then click it on any page.') },
       extension: { label: msg('Browser extension'), description: msg('For Chromium and Firefox, in the repository under {path}.') },
+      outlook: { label: msg('Outlook'), description: msg("Make an email a task. Download this server's add-in, then add it in Outlook from a file.") },
+      outlookHttp: { label: msg('Outlook'), description: msg('Outlook loads add-ins only from https. Open OpenTodo over https to download it.') },
       phone: { label: msg('On a phone'), description: msg("Install the app and use your phone's share menu.") },
     },
     notices: { copied: msg('Copied. Create a bookmark and paste it as the address.') },
@@ -726,6 +732,18 @@ export const SETTINGS_COPY = {
       tooLong: msg('At most {n} characters'),
     },
   },
+  // Settings → Integrations → Your apps (your-apps): the other apps of the family, synced user_prefs.
+  'your-apps': {
+    title: msg('Your apps'),
+    icon: 'blocks',
+    description: msg('Apps you connect to OpenTodo add themselves here.'),
+    learnMore: 'settings/your-apps',
+    notices: {
+      invalid: msg('Use a web address, like https://read.example.com'),
+      duplicate: msg('Already on the list'),
+      full: msg('At most {n} apps'),
+    },
+  },
   // Settings → Integrations → Links to other apps (app-links): the person's schemes, synced user_prefs.
   'app-links': {
     title: msg('Links to other apps'),
@@ -767,6 +785,7 @@ export const SETTINGS_COPY = {
     learnMore: 'settings/tasks',
     rows: {
       completeSubtasks: { label: msg('Complete subtasks with parent') },
+      completeParent: { label: msg('Complete parent after subtasks') },
     },
   },
   'maps-user': {

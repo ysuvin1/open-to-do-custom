@@ -73,6 +73,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
       sectors: 'time-sectors',
       objectives: 'objectives',
       goals: 'goals',
+      people: 'people',
       energy: 'energy-levels',
       billing: 'billing',
       snippets: 'billing-snippets',
@@ -91,7 +92,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   },
   'features-plan': { section: 'features', page: 'all', keywords: 'planning calendar routines reviews objectives goals sectors workspace turn on' },
   'features-work': { section: 'features', page: 'all', keywords: 'focus timer time tracking energy billing locations workspace turn on' },
-  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits mentions formatting workspace turn on' },
+  'features-notes': { section: 'features', page: 'all', keywords: 'notes habits people contacts mentions formatting workspace turn on' },
   invitations: { section: 'account', page: 'invitations', keywords: 'invite project workspace' },
   session: { section: 'account', page: 'security', keywords: 'logout log out sign out' },
   password: { section: 'account', page: 'security' },
@@ -130,7 +131,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
     rowAnchors: { destinations: 'sidebar-destinations', counts: 'sidebar-counts' },
   },
   'tab-bar': { section: 'appearance', page: 'layout', keywords: 'tab bar bottom bar navigation phone calendar view' },
-  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details' },
+  'task-details': { section: 'appearance', page: 'layout', keywords: 'task details fields inspector always hidden order', rowAnchors: { fields: 'task-fields' } },
   // General
   'start-view': { section: 'general', page: 'start', keywords: 'launch open on' },
   briefing: { section: 'general', page: 'start', keywords: 'briefing summary sentence today upcoming hide' },
@@ -166,7 +167,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'add-position': { section: 'capture', page: 'quick-add', anchor: 'add-position', keywords: 'new tasks top bottom first last order position insert' },
   'quick-add-notification': { section: 'capture', page: 'quick-add', keywords: 'android notification' },
   'voice-settings': { section: 'capture', page: 'voice', keywords: 'dictation microphone' },
-  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension' },
+  capture: { section: 'capture', page: 'browser', keywords: 'browser bookmarklet extension outlook add-in' },
   'email-inbox': { section: 'capture', page: 'email', keywords: 'mail inbox' },
   // About
   about: {
@@ -195,6 +196,7 @@ export const CARD_LOCATIONS: Readonly<Record<SettingsCopyId, CardLocation | null
   'assistant-settings': { section: 'ai', page: 'assistant', anchor: 'ai', keywords: 'ai llm anthropic openai gemini this device clear conversations' },
   'assistant-routines': { section: 'ai', page: 'routines', keywords: 'routines ai steps ask summarise consent scheduled' },
   'assistant-memory': { section: 'ai', page: 'routines', keywords: 'memory remember facts' },
+  'your-apps': { section: 'integrations', page: 'your-apps', keywords: 'opentodo family read other apps switch icons sidebar address' },
   'app-links': { section: 'integrations', page: 'app-links', keywords: 'url scheme zotero obsidian onenote mid message deep link' },
   assistants: { section: 'ai', page: 'apps', keywords: 'mcp claude chatgpt cursor connected apps ai apps' },
   'agent-accounts': { section: 'ai', page: 'agents', keywords: 'agent agents bot a2a delegate delegation token' },

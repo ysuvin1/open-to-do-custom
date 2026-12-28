@@ -399,6 +399,46 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertEqual((lastIntent?["args"] as? [String: Any])?["hold"] as? Bool, true)
     }
 
+    private func connect() {
+        channel.connect { [unowned self] json in sent.append(try! JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]) }
+    }
+
+    private var tabs: [String?] {
+        sent.filter { $0["kind"] as? String == "intent" && $0["name"] as? String == "tab" }.map { ($0["args"] as? [String: Any])?["tab"] as? String }
+    }
+
+    /// #3746: iOS ended the page; the last tap on the bar goes to the new page once its chrome is up.
+    func testATapWhileThePageOpensAgainWaitsForItsChrome() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.upcoming, hold: false)
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("ready")
+        XCTAssertEqual(tabs, [], "the page's chrome is not up yet")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"], "the last tap, once")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, ["inbox"])
+        frame.tab(.today, hold: false)
+        XCTAssertEqual(tabs, ["inbox", "today"], "with the chrome up a tap goes at once")
+    }
+
+    /// A lock or a sign-out while the page opens forgets the tap.
+    func testALockForgetsTheWaitingTap() {
+        settings.nativeScreens = true
+        page("ready")
+        channel.disconnect()
+        frame.tab(.inbox, hold: false)
+        frame.pageChanged()
+        connect()
+        page("locked")
+        page("chrome", #"{"shown":true,"minimised":false,"add":true}"#)
+        XCTAssertEqual(tabs, [])
+    }
+
     /// D4: the edge at a tab's root opens the page's menu; on a pushed screen it goes back.
     func testTheEdgeOpensTheMenuAtARootAndGoesBackAbove() {
         settings.nativeScreens = true
@@ -432,6 +472,39 @@ final class FrameControllerTests: XCTestCase {
         XCTAssertFalse(frame.coldShowing)
         // The launch opened another screen: the next one will not show this picture.
         XCTAssertNil(store.server)
+    }
+
+    /// A tap on the launch's picture shows the page once it has drawn the same screen, before its tasks are in.
+    func testATapLiftsTheColdPictureOnceThePageHasDrawn() throws {
+        settings.nativeScreens = true
+        let jpeg = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { ctx in
+            UIColor.red.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }.jpegData(compressionQuality: 0.8))
+        store.server = "https://todo.example"
+        store.build = "1"
+        store.route = "/"
+        store.counts = #"{"inbox":2,"today":1,"locked":false}"#
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try jpeg.write(to: dir.appendingPathComponent(ColdStart.file))
+        XCTAssertTrue(frame.coldStart())
+        // Before the page has drawn, a tap changes nothing: there is nothing under the picture.
+        frame.coldTapped()
+        XCTAssertTrue(frame.coldShowing)
+        page("navigated", #"{"route":"/","canGoBack":false,"depth":0,"step":"replace","painted":true}"#)
+        // The page counts as drawn two display frames later, or after `webDrawMax` at most, on a timer
+        // that a busy simulator can run late: tap until it lifts, and check it never lifts on its own.
+        let lifted = expectation(description: "lifted")
+        Task {
+            for _ in 0..<50 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                XCTAssertTrue(frame.coldShowing)
+                frame.coldTapped()
+                if !frame.coldShowing { return lifted.fulfill() }
+            }
+        }
+        wait(for: [lifted], timeout: FrameController.webDrawMax + 6)
+        XCTAssertFalse(frame.coldShowing)
     }
 
     func testALockForgetsTheColdStart() {
@@ -724,6 +797,27 @@ final class FrameControllerTests: XCTestCase {
         frame.view.layoutIfNeeded()
         XCTAssertEqual(frame.view.list?.bounds.size, frame.view.bounds.size)
         XCTAssertEqual(frame.view.listInsets, .zero)
+    }
+
+    /// An iPhone Duo's outer display (status bar on the side): the side bar's strip and the safe area
+    /// under it are kept once over the list, which keeps clear of the safe area itself.
+    func testASideBarKeepsItsSafeAreaOnceOverTheList() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 466, height: 678))
+        let root = UIViewController()
+        root.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 60)
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        frame.view.edgeOverride = .trailing
+        frame.view.frame = root.view.bounds
+        root.view.addSubview(frame.view)
+        frame.view.layoutIfNeeded()
+        XCTAssertEqual(frame.view.side, .right)
+        XCTAssertGreaterThanOrEqual(frame.view.safeAreaInsets.right, 60)
+        XCTAssertEqual(frame.view.listInsets.right, FrameBar.strip)
+        XCTAssertEqual(frame.view.listInsets.left, 0)
+        XCTAssertEqual(frame.view.page.bounds.width, 466 - FrameBar.strip - frame.view.safeAreaInsets.right)
+        frame.view.removeFromSuperview()
+        window.isHidden = true
     }
 
     /// #3622: on a tablet a web page is drawn under the rail to the window's edge, with the rail's room as its inset.

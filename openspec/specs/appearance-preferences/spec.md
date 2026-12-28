@@ -385,7 +385,7 @@ A device SHALL remember the derived values of the custom accent with the rest of
 ### Requirement: Full task titles preference
 Each user SHALL have a full task titles preference, off by default, stored as the additive field `full_titles` of the user's preferences (`"on"`, else off). It SHALL be written as an operation on the user's personal data like the density, so it is editable offline, applies at once on the editing device, reaches the user's other devices with sync and converges by last-writer-wins. A client SHALL treat an empty or unknown value as off and keep the stored value unchanged.
 
-While it is on, every task title in list rows (in both row layouts), on board cards and in Today SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
+While it is on, every task title in list rows (in both row layouts), on board cards and in Today, the app's native lists included, SHALL be shown in full, wrapped onto as many lines as it takes, at every width, instead of ending with an ellipsis after two lines; the phone row's end cell SHALL stay on the title's first line, as it does with the preference off. The calendar's compact rows and other one-line mentions of a task keep their shapes. A long list SHALL keep its scroll height close to the real one with the taller rows, so End and the scroll bar reach the last task.
 
 Settings → Appearance SHALL offer it as the switch "Show full task titles" after the task rows choice, announced with its state to assistive technology. Searching settings for "full task titles", "truncate" or "wrap" SHALL find it.
 
@@ -416,6 +416,10 @@ Settings → Appearance SHALL offer it as the switch "Show full task titles" aft
 #### Scenario: Older device
 - **WHEN** a device with an app version before this preference receives the field
 - **THEN** it ignores the field and keeps syncing as before
+
+#### Scenario: Native screens
+- **WHEN** the preference is on and the iPhone or Android app draws Today, Upcoming, the Inbox or a project with its native screens
+- **THEN** each row shows the whole title, wrapped, as the web row does, and an app version older than this change keeps two lines
 
 ### Requirement: Text size per device
 Settings → Appearance SHALL offer **Text size** with Default, Large, Larger and Largest. It SHALL scale all of the app's type, and the spacing sized with it, by setting the root font size (Large 112.5 %, Larger 125 %, Largest 150 %), so rows, sheets, the editor and the calendar reflow and wrap rather than being zoomed. Default SHALL be the device's own text size: in the iPhone app the Dynamic Type size, in the Android app the system font scale, each clamped to 85–200 %, and in a browser the browser's text size. The choice SHALL be kept on this device only, never synced, exported or cleared at sign-out, applied before the first frame is drawn, and kept separate from the theme's list text size. It SHALL work offline and write no op, so there is nothing to converge. On a touch screen fields SHALL stay at least 16 px and grow with the text size. At Largest at 360 px task rows, sheets and the tab bar SHALL keep their controls inside the viewport without overlap. At every text size and in every language, a tab's name too long for its tab SHALL wrap at a space to at most two lines without making the tab bar taller, and a word that does not fit SHALL end in an ellipsis inside the tab; a name SHALL NOT run into its neighbours.
@@ -507,3 +511,32 @@ The choice is an additive field of the user's preferences row: written offline t
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored choice
 - **THEN** it shows its own bar and keeps the field unchanged
+
+### Requirement: Task fields preference
+Each user SHALL be able to lay out the fields of a task in Settings → Appearance → Layout → Task details under **Fields**: Do, Time sector, Start, Deadline, Reminder, Repeat, Priority, Estimate, Energy, Assignee, Blocked by, Location, Labels, Project, Section and Parent task, in the person's order, each **Always**, **If set** or **Hidden**. Each row SHALL have a drag handle that Alt+↑ and Alt+↓ move, announcing the new position, and Move up and Move down in its menu; **Reset** SHALL return to the default once the layout differs from it. Every field SHALL be listed whatever features the current workspace has on. The default SHALL be Do, Reminder and Project Always and every other field If set, in the order above. The side panel, the task page and the phone's task page SHALL follow the layout (see `web-app` "Task facts: what is set, and Add", "Task panel facets" and `phone-ui` "What a task could have, in one Add row").
+
+The layout is an additive field of the user's preferences row, a setting and never content: written offline through the outbox, converging by last-writer-wins on the whole layout, and included in the export. Without a stored layout every surface SHALL show what it shows by default. On read, a stored field that is unknown or repeated SHALL be ignored and kept, and a field the stored layout lacks SHALL follow the listed ones in the default order with its default mode. The surfaces read the layout from the local preferences row, so it is right offline and follows a change from another device after sync.
+
+#### Scenario: Always show the dates
+- **WHEN** the person sets Start, Do, Deadline and Labels to Always, Reminder and Project to If set, and moves the four to the top of Fields
+- **THEN** every task they may change shows those four in that order, each in a quiet tone with its action while empty ("Set a start"), at once on this device and on their other devices after sync
+
+#### Scenario: Hide a field
+- **WHEN** the person sets Energy to Hidden
+- **THEN** Add no longer offers Energy on any task, and a task that has an energy level still shows it
+
+#### Scenario: Move a field
+- **WHEN** focus is on the Deadline row's handle and the person presses Alt+↑
+- **THEN** Deadline moves one place up, the new position is announced, and the tasks show it in that place
+
+#### Scenario: Reset
+- **WHEN** the person chooses Reset under Fields
+- **THEN** the stored layout is cleared and every surface shows its default again
+
+#### Scenario: Offline
+- **WHEN** the person changes Fields while offline
+- **THEN** the task surfaces follow it at once, and the change syncs when the device is back online
+
+#### Scenario: Older client
+- **WHEN** a client that predates this change syncs a stored layout
+- **THEN** it shows its own layout and keeps the field unchanged

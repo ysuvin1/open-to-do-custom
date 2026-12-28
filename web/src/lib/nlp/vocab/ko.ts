@@ -14,6 +14,8 @@ export const ko: Vocabulary = {
   sectorPhrases: { 'this-week': [], 'next-week': [], 'this-month': [], 'next-month': [], 'this-quarter': [], 'next-quarter': [] },
   eveningWords: [],
   nowWords: ['지금'],
+  projectWords: ['프로젝트'],
+  labelWords: ['라벨'],
   morningWords: [],
   afternoonWords: [],
   partWords: { morning: [], afternoon: [], evening: [] },

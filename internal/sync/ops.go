@@ -181,6 +181,13 @@ var Schema = map[string]map[string]Field{
 		// list, checked against membership at receipt like the assignee. The task's
 		// people are the union; an older client that knows only assignee_id leaves it.
 		"co_assignees": {Kind: kIDList, Default: `[]`},
+		// Someone outside the app the task waits on (OpenSpec change
+		// people-outside-the-app, design D1): a name the user typed, "" for none.
+		// User-written text, so content (encrypted with the title); never a member,
+		// never contacted. waiting_since is the day it was set, for "waiting 3d";
+		// a date, not content. Both additive.
+		"waiting_on":    {Kind: kString, Default: `""`, Content: true},
+		"waiting_since": {Kind: kDate, Default: `null`},
 		// Section of the task's project or null (OpenSpec change board-view);
 		// additive. A reference to a deleted, foreign or unknown section is a
 		// display rule on clients ("No section"), never rejected on the sync path.
@@ -795,7 +802,7 @@ var Schema = map[string]map[string]Field{
 	// `date-time-preferences`, design D1). Clients write a single row with the
 	// entityId "me"; like every entity without a project it resolves to the
 	// author's personal scope, so each user's "me" row stays separate. Values are
-	// enumerations carried as strings (date_format: system|day-month|month-day|iso,
+	// enumerations carried as strings (date_format: system|day-month|day-month-dots|month-day|iso,
 	// time_format: system|12h|24h, week_start: system|mon|sun|sat); clients read
 	// an unknown value as "system", so new values stay additive.
 	"user_prefs": {
@@ -837,6 +844,10 @@ var Schema = map[string]map[string]Field{
 		// content; one string so the order is one last-writer-wins value.
 		// Clients ignore entries of an unknown kind or whose item is missing.
 		"favourites": {Kind: kString, Default: `""`},
+		// The person's other apps of the family (OpenSpec change your-apps, design
+		// D2): "" or a JSON array of {app, url, by, off} (apps.go, lib/apps.ts), a
+		// setting and never content. Clients keep the entries they do not know.
+		"apps": {Kind: kString, Default: `""`},
 		// The first-run card (ux-overhaul, first-run): "done" once the account has
 		// finished or skipped it, so a second device does not show it again after sync.
 		"first_run": {Kind: kString, Default: `""`},
@@ -899,6 +910,9 @@ var Schema = map[string]map[string]Field{
 		// "keep" completes only the parent and leaves its open subtasks open
 		// (kept); empty or any other value completes them too.
 		"complete_subtasks": {Kind: kString, Default: `""`},
+		// complete_parent "auto" completes a parent with its last open subtask
+		// (complete-parent-with-last-subtask); anything else offers it.
+		"complete_parent": {Kind: kString, Default: `""`},
 		// The day pages' briefing (OpenSpec change briefing-links, design D4):
 		// "hidden" hides it on Today and Upcoming; clients read an empty or
 		// unknown value as shown.
@@ -972,6 +986,14 @@ var Schema = map[string]map[string]Field{
 		// the default bar; clients show an unknown or unavailable entry as the
 		// first default place the bar lacks, and keep the stored value.
 		"tab_bar": {Kind: kString, Default: `""`},
+		// The fields of a task and how they show (OpenSpec change task-fields,
+		// design D1): a comma-separated list of do, sector, start, deadline,
+		// reminder, repeat, priority, estimate, energy, assignee, blocked-by,
+		// location, labels, project, section and parent in the person's order,
+		// each prefixed "+" (always shown), "-" (hidden from Add) or nothing (shown
+		// once set). Empty is the default layout; clients ignore and keep ids they
+		// do not know. Settings, never content: not encrypted.
+		"task_fields": {Kind: kString, Default: `""`},
 		// Countdown presets (OpenSpec change focus-everywhere, design D5): a
 		// comma-separated list of up to four whole minutes (5-180) shown as
 		// chips in the Countdown dialog; clients read an empty or unreadable
@@ -1068,6 +1090,10 @@ var Schema = map[string]map[string]Field{
 		// Goals (OpenSpec change goals, design D1): "on" shows the Goals space
 		// and trackers; "" or any unknown value means off (unknown preserved).
 		"goals": {Kind: kString, Default: `""`},
+		// People (OpenSpec change people, design D1): "on" shows the People space
+		// and offers saved people in the assignee picker; "" or any unknown value
+		// means off (unknown preserved).
+		"people": {Kind: kString, Default: `""`},
 		// Full task titles (OpenSpec change full-task-titles, design D1): "on"
 		// shows every task title in list rows, on board cards and in Today in
 		// full, wrapped onto as many lines as it takes, instead of cutting it
@@ -1273,6 +1299,73 @@ var Schema = map[string]map[string]Field{
 		"value":      {Kind: kNumber, Default: `0`},
 		"note":       {Kind: kString, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person: someone in the user's life (OpenSpec change people, design D1), who
+	// has no account here and is never contacted. Personal scope, unique id on
+	// the server.
+	"person": {
+		// One line of 1 to 80 characters (ciphertext for an encrypted account).
+		"name":     {Kind: kPersonName, Default: `""`, Content: true},
+		"nickname": {Kind: kString, Default: `""`, Content: true},
+		// How to reach them: [{kind, label, value}], one whole value.
+		"ways":     {Kind: kPersonWays, Default: `[]`, Content: true},
+		"about":    {Kind: kString, Default: `""`, Content: true},
+		"remember": {Kind: kString, Default: `""`, Content: true},
+		"pinned":   {Kind: kBool, Default: `false`},
+		// Kept out of anything but the user's own devices (people D4).
+		"private": {Kind: kBool, Default: `false`},
+		// Days that come round every year: [{kind, label, date}], one whole value
+		// (OpenSpec change people-in-touch, design D1).
+		"dates": {Kind: kPersonDates, Default: `[]`, Content: true},
+		"gifts": {Kind: kString, Default: `""`, Content: true},
+		// The circles they are in; an id without a live circle is ignored.
+		"circle_ids": {Kind: kIDList, Default: `[]`},
+		// The day the user last heard from them, and until when not to say it is time to.
+		"heard_on":    {Kind: kDate, Default: `null`},
+		"quiet_until": {Kind: kDate, Default: `null`},
+		// The town they live in and their IANA time zone, "" for none (OpenSpec change people-orbit, D1).
+		"lives_in": {Kind: kString, Default: `""`, Content: true},
+		"timezone": {Kind: kString, Default: `""`, Content: true},
+		// The user's own lines about them: [{label, value}], one whole value.
+		"details":    {Kind: kPersonDetails, Default: `[]`, Content: true},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// circle: a group of people, with how often to hear from them (OpenSpec change
+	// people-in-touch, design D1). Personal like a person, with ids unique on the server.
+	"circle": {
+		// One line of 1 to 80 characters (ciphertext for an encrypted account).
+		"name":  {Kind: kPersonName, Default: `""`, Content: true},
+		"color": {Kind: kString, Default: `""`},
+		// The rhythm in days, 0 for none.
+		"every":      {Kind: kNumber, Default: `0`},
+		"position":   {Kind: kNumber, Default: `0`},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_link: joins a person and a task (people D1). Personal, so members of
+	// the task's project never see it; its id is derived from the pair.
+	"person_link": {
+		"person_id": {Kind: kString, Default: `""`},
+		"task_id":   {Kind: kString, Default: `""`},
+		// "waiting", "talk" or "about"; clients ignore any other value and keep it.
+		"role": {Kind: kString, Default: `""`},
+		// The name the task waited on when a "waiting" link was made: the link
+		// counts only while the task still waits on that name (people D2).
+		"name":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_tie: what other_id is to person_id, such as their sister (people-orbit
+	// D1). Personal; its id is derived from the pair, so two people have one tie.
+	"person_tie": {
+		"person_id": {Kind: kString, Default: `""`},
+		"other_id":  {Kind: kString, Default: `""`},
+		// A word of persons.TieKinds or the user's own.
+		"kind":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},

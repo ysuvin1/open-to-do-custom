@@ -29,9 +29,10 @@ import { REVIEW_ID } from './review'
 import { USER_PREFS_ID } from './userPrefs'
 import { ownIn, Partition, projectsIn, readWorkspaceState, tasksIn, type WorkspaceState } from './workspaces'
 import { pinnedNoteIds } from './favourites'
+import { outsideNames } from './people'
 import { dropKept } from './subtasks'
 import type {
-  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
+  AppNotification, Attachment, CalendarConnection, Goal, GoalLink, GoalMetricEntry, Person, PersonLink, PersonTie, Circle, CalendarSubscription, WorkspaceGroup, WorkspaceMember, IssueConnection, Comment, FieldDef, HabitTally, Label, Membership, Note, Project, ProjectPrefs, Reminder, Resurface, Review, Section, Task, UserPrefs, View,
 } from './types'
 
 export type { AttachmentBlob }
@@ -389,6 +390,36 @@ export function useHabitTallies(): HabitTally[] {
 export function useTask(id: string | null | undefined): Task | null | undefined {
   const read = useLiveQuery(async () => (id ? { id, task: (await db.tasks.get(id)) ?? null } : undefined), [id])
   return id && read?.id === id ? read.task : undefined
+}
+
+/**
+ * The names of people outside the app already used on tasks, most used first
+ * (people-outside-the-app D2): what the assignee picker suggests. Read while the
+ * picker is open, so the scan happens only then.
+ */
+export function useOutsideNames(): string[] {
+  return useLiveQuery(() => db.tasks.filter((tk) => !!tk.waiting_on && !tk.deleted_at).toArray().then(outsideNames), [], NO_OUTSIDE_NAMES)
+}
+const NO_OUTSIDE_NAMES: string[] = []
+
+/** Every person row on the device, deleted ones too (OpenSpec change people); undefined until read, or while `on` is false. */
+export function usePersonRows(on = true): Person[] | undefined {
+  return useLiveQuery(async () => (on ? db.people.toArray() : undefined), [on])
+}
+
+/** Every link between a person and a task, deleted ones too; undefined until read, or while `on` is false. */
+export function usePersonLinkRows(on = true): PersonLink[] | undefined {
+  return useLiveQuery(async () => (on ? db.personLinks.toArray() : undefined), [on])
+}
+
+/** Every tie between two people on the device, deleted ones too (OpenSpec change people-orbit); undefined until read, or while `on` is false. */
+export function usePersonTieRows(on = true): PersonTie[] | undefined {
+  return useLiveQuery(async () => (on ? db.personTies.toArray() : undefined), [on])
+}
+
+/** Every circle on the device, deleted ones too (OpenSpec change people-in-touch); undefined until read, or while `on` is false. */
+export function useCircleRows(on = true): Circle[] | undefined {
+  return useLiveQuery(async () => (on ? db.circles.toArray() : undefined), [on])
 }
 
 /** The live (not deleted) subtasks of a task, in position order. */
