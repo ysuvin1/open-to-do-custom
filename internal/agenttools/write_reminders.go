@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/OpenTodoApp/opentodo/internal/ids"
+	"github.com/OpenTodoApp/opentodo/internal/location"
 	opsync "github.com/OpenTodoApp/opentodo/internal/sync"
 	"github.com/OpenTodoApp/opentodo/internal/zoned"
 )
@@ -36,18 +37,23 @@ var offsetProp = map[string]any{"type": "integer", "minimum": -opsync.MaxReminde
 var urgentProp = map[string]any{"type": "boolean",
 	"description": "Urgent: the iPhone app (iOS 26 and later) and the Android app ring it as an alarm until it is answered; everywhere else it is an ordinary reminder. Only for the kinds relative, deadline and absolute. Default false."}
 
+// radiusProp is a location reminder's circle radius in metres (location-reminders D1).
+var radiusProp = map[string]any{"type": "integer", "minimum": opsync.MinReminderRadius, "maximum": opsync.MaxReminderRadius, "default": opsync.DefaultReminderRadius,
+	"description": fmt.Sprintf("For kind arrive: radius in metres around the task's location (%d to %d, default %d).", opsync.MinReminderRadius, opsync.MaxReminderRadius, opsync.DefaultReminderRadius)}
+
 func init() {
 	register(tool{def: func(Caller) Definition {
 		item := object([]string{"task_id", "kind"}, map[string]any{
 			"task_id":        map[string]any{"type": "string", "description": "Task id."},
-			"kind":           map[string]any{"type": "string", "enum": []string{"relative", "deadline", "absolute"}, "description": "relative follows the task's due time, deadline its deadline day, absolute fires at a fixed moment."},
+			"kind":           map[string]any{"type": "string", "enum": []string{"relative", "deadline", "absolute", "arrive"}, "description": "relative follows the task's due time, deadline its deadline day, absolute fires at a fixed moment, arrive fires when arriving at the task's location (only on a phone with location reminders turned on)."},
 			"offset_minutes": offsetProp,
 			"at":             reminderAtProp,
 			"urgent":         urgentProp,
+			"radius_m":       radiusProp,
 			"id":             chosenIDProp,
 		})
 		return writeDef("add_reminders", "Add reminders",
-			fmt.Sprintf("Add reminders for the user to up to %d tasks. Reminders are the user's own: other members of a shared project never see them. A relative reminder follows the task's due time when it moves; a task without a due date (or deadline) gets a reminder that fires once it has one. At most %d reminders per task.", PerCall, MaxRemindersPerTask),
+			fmt.Sprintf("Add reminders for the user to up to %d tasks. Reminders are the user's own: other members of a shared project never see them. A relative reminder follows the task's due time when it moves; a task without a due date (or deadline) gets a reminder that fires once it has one. An arrive reminder needs a task location with coordinates (or a saved place) and fires only on a phone with location reminders turned on. At most %d reminders per task.", PerCall, MaxRemindersPerTask),
 			object([]string{"items"}, map[string]any{
 				"items":             map[string]any{"type": "array", "minItems": 1, "maxItems": PerCall, "items": item},
 				"client_request_id": requestIDProp,
@@ -171,6 +177,20 @@ func fireOut(v json.RawMessage) *string {
 	return isoTime(ms)
 }
 
+// hasReminderPoint reports whether task t resolves to a map point, matching
+// reminderPoint in web/src/lib/geofences.ts: the live saved place's geo first,
+// else the location's own lat/lon.
+func (snap *snapshot) hasReminderPoint(t opsync.Entity) bool {
+	loc, err := location.Decode(t["location"])
+	if err != nil {
+		return false
+	}
+	if _, err := location.DecodeGeo(snap.places[loc.PlaceID]["geo"]); err == nil {
+		return true
+	}
+	return loc.Lat != nil // Decode refuses one coordinate without the other
+}
+
 func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overlay ChangeSet) (Plan, error) {
 	if err := a.only("", "items", "client_request_id"); err != nil {
 		return Plan{}, err
@@ -192,8 +212,10 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 		return Plan{}, err
 	}
 	perTask := map[string]int{}
+	liveTask := map[string]string{}
 	for _, rem := range live {
 		perTask[rem.String("task_id")]++
+		liveTask[rem.String("id")] = rem.String("task_id")
 	}
 	loc := r.zone(ctx, c.UserID)
 	now := stamp()
@@ -203,7 +225,7 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 	chosen := map[string]bool{}
 	for i, it := range list {
 		p := fmt.Sprintf("items[%d].", i)
-		if err := it.only(p, "task_id", "kind", "offset_minutes", "at", "urgent", "id"); err != nil {
+		if err := it.only(p, "task_id", "kind", "offset_minutes", "at", "urgent", "radius_m", "id"); err != nil {
 			return Plan{}, err
 		}
 		taskID, err := it.str("task_id")
@@ -211,8 +233,8 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 			return Plan{}, argErr(p + "task_id: the task id is required")
 		}
 		kind, err := it.str("kind")
-		if err != nil || (kind != "relative" && kind != "deadline" && kind != "absolute") {
-			return Plan{}, argErr(p + `kind: must be "relative", "deadline" or "absolute"`)
+		if err != nil || (kind != "relative" && kind != "deadline" && kind != "absolute" && kind != "arrive") {
+			return Plan{}, argErr(p + `kind: must be "relative", "deadline", "absolute" or "arrive"`)
 		}
 		offset, hasOffset, err := it.reminderOffset(p)
 		if err != nil {
@@ -222,11 +244,27 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 		if err != nil {
 			return Plan{}, err
 		}
+		hasUrgent := it.present("urgent")
 		urgent, err := it.boolean("urgent")
 		if err != nil {
 			return Plan{}, argErr(p + "urgent: must be true or false")
 		}
+		radius, hasRadius, err := it.integer("radius_m")
+		if err != nil {
+			return Plan{}, argErr(p + err.Error())
+		}
 		switch {
+		case kind == "arrive":
+			if hasAt || hasOffset || hasUrgent {
+				return Plan{}, argErr(p + "an arrive reminder does not take at, offset_minutes or urgent")
+			}
+			if !hasRadius {
+				radius = opsync.DefaultReminderRadius
+			} else if radius < opsync.MinReminderRadius || radius > opsync.MaxReminderRadius {
+				return Plan{}, argErr(fmt.Sprintf("%sradius_m: from %d to %d metres", p, opsync.MinReminderRadius, opsync.MaxReminderRadius))
+			}
+		case hasRadius:
+			return Plan{}, argErr(p + "radius_m: only an arrive reminder takes radius_m")
 		case kind == "absolute" && (!hasAt || hasOffset):
 			return Plan{}, argErr(p + "at: an absolute reminder needs at (and no offset_minutes)")
 		case kind != "absolute" && hasAt:
@@ -253,19 +291,31 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 			missing = append(missing, taskID)
 			continue
 		}
-		perTask[taskID]++
+		if kind == "arrive" && !snap.hasReminderPoint(t) {
+			return Plan{}, &ToolError{Code: "invalid", Message: "an arrive reminder needs a task location with lat and lon or a saved place; set one via update_tasks first; nothing was changed",
+				Data: map[string]any{"task_id": taskID}}
+		}
+		if liveTask[id] != taskID { // a retry's own reminder is already counted
+			perTask[taskID]++
+		}
 		if perTask[taskID] > MaxRemindersPerTask {
 			return Plan{}, &ToolError{Code: "invalid", Message: fmt.Sprintf("a task holds at most %d reminders from an assistant call; remove one first; nothing was changed", MaxRemindersPerTask),
 				Data: map[string]any{"task_id": taskID}}
 		}
-		fire := raw(at)
-		if kind != "absolute" {
+		var fire json.RawMessage
+		switch kind {
+		case "absolute":
+			fire, offset = raw(at), nullRaw
+		case "arrive":
+			fire, offset = nullRaw, nullRaw
+		default:
 			fire = reminderFire(kind, t, offset, loc)
-		} else {
-			offset = nullRaw
 		}
 		patch := map[string]json.RawMessage{"task_id": raw(taskID), "kind": raw(kind), "offset_minutes": offset, "fire_at": fire,
 			"delivered_at": nullRaw, "dismissed_at": nullRaw, "created_at": raw(now), "deleted_at": nullRaw}
+		if kind == "arrive" {
+			patch["radius_m"] = raw(radius)
+		}
 		if urgent {
 			patch["urgent"] = raw(true)
 		}
@@ -273,7 +323,11 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 			return Plan{}, err
 		}
 		cs = append(cs, Change{Entity: "reminder", EntityID: id, Create: true, Patch: patch, opSeed: seed})
-		out = append(out, map[string]any{"id": id, "status": "created", "task_id": taskID, "kind": kind, "fire_at": fireOut(fire), "urgent": urgent})
+		item := map[string]any{"id": id, "status": "created", "task_id": taskID, "kind": kind, "fire_at": fireOut(fire), "urgent": urgent}
+		if kind == "arrive" {
+			item["radius_m"] = radius
+		}
+		out = append(out, item)
 	}
 	if len(missing) > 0 {
 		return Plan{}, notFound("task", missing)
@@ -344,9 +398,9 @@ func (r *Registry) planUpdateReminders(ctx context.Context, c Caller, a args, ov
 		patch := map[string]json.RawMessage{}
 		switch {
 		case opsync.IsLocationKind(kind):
-			// location-reminders: no firing time; the agent tools do not edit
-			// them yet (agent-tools-complete), and they have no urgent mode.
-			return Plan{}, argErr(p + "a location reminder fires on the user's phone at the task's location and has no time or urgent mode to change")
+			// location-reminders: no firing time or urgent mode; to change the
+			// radius, remove the reminder and add it again.
+			return Plan{}, argErr(p + "a location reminder fires on the user's phone at the task's location and has no time or urgent mode to change; to change the radius, remove it and add another")
 		case kind == "absolute" && hasOffset, kind != "absolute" && hasAt:
 			return Plan{}, argErr(p + "a reminder keeps its kind: give at for an absolute reminder, offset_minutes otherwise; to change the kind remove it and add another")
 		case !hasOffset && !hasAt && !hasUrgent:
@@ -444,6 +498,7 @@ type reminderOut struct {
 	Kind          string  `json:"kind"`
 	OffsetMinutes *int    `json:"offset_minutes"`
 	FireAt        *string `json:"fire_at"`
+	RadiusM       *int    `json:"radius_m"`
 	Dismissed     bool    `json:"dismissed"`
 	// Urgent rings as an alarm in the iPhone app (ios-urgent-alarms).
 	Urgent bool `json:"urgent"`
@@ -465,6 +520,12 @@ func (r *Registry) taskReminders(ctx context.Context, uid, taskID string) ([]rem
 			var n int
 			if json.Unmarshal(v, &n) == nil {
 				o.OffsetMinutes = &n
+			}
+		}
+		if v, ok := rem["radius_m"]; ok && string(v) != "null" {
+			var n int
+			if json.Unmarshal(v, &n) == nil {
+				o.RadiusM = &n
 			}
 		}
 		if v, ok := rem["dismissed_at"]; ok && string(v) != "null" {

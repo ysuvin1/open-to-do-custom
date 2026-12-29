@@ -3424,6 +3424,7 @@
         "items[].id": "string?",
         "items[].kind": "string",
         "items[].offset_minutes": "integer?",
+        "items[].radius_m": "integer?",
         "items[].task_id": "string",
         "items[].urgent": "boolean?"
       },

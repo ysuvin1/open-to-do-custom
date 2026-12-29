@@ -3,7 +3,10 @@ package agenttools
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -177,6 +180,256 @@ func TestReminderToolsUrgent(t *testing.T) {
 	}
 	if _, err := f.call(c, "add_reminders", map[string]any{"items": []any{map[string]any{"task_id": "flight", "kind": "relative", "urgent": 1}}}); !isArgErr(err) {
 		t.Fatalf("urgent 1: %v", err)
+	}
+}
+
+// location-reminders: add_reminders supports kind "arrive" with a radius around
+// the task's map point (own lat/lon or linked live saved place), get_task
+// reports kind and radius_m, and update_reminders still refuses editing them.
+func TestReminderToolsArrive(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	f.put("u1", "place", "home", map[string]any{"name": "Home", "geo": map[string]any{"lat": 47.3769, "lon": 8.5417}, "position": 1, "created_at": 1})
+	f.put("u1", "place", "gone", map[string]any{"name": "Old office", "geo": map[string]any{"lat": 47.37, "lon": 8.54}, "position": 2, "created_at": 1, "deleted_at": 2})
+	f.task("u1", "pin", "Buy milk", map[string]any{"location": map[string]any{"name": "Grocer", "lat": 47.3769, "lon": 8.5417}})
+	f.task("u1", "at-home", "Water plants", map[string]any{"location": map[string]any{"name": "Home", "place_id": "home"}})
+	f.task("u1", "fallback", "Drop off keys", map[string]any{"location": map[string]any{"name": "Old office", "place_id": "gone", "lat": 47.37, "lon": 8.54}})
+
+	out := f.mustCall(c, "add_reminders", map[string]any{"items": []any{
+		map[string]any{"task_id": "pin", "kind": "arrive"},
+		map[string]any{"task_id": "pin", "kind": "arrive", "radius_m": opsync.MinReminderRadius},
+		map[string]any{"task_id": "at-home", "kind": "arrive", "radius_m": opsync.MaxReminderRadius},
+		map[string]any{"task_id": "fallback", "kind": "arrive"},
+		map[string]any{"task_id": "pin", "kind": "relative"},
+	}})
+	res := out["results"].([]map[string]any)
+	wantRadii := []int{opsync.DefaultReminderRadius, opsync.MinReminderRadius, opsync.MaxReminderRadius, opsync.DefaultReminderRadius}
+	for i, wantR := range wantRadii {
+		r := res[i]
+		if r["kind"] != "arrive" || r["fire_at"] != (*string)(nil) || r["urgent"] != false || r["radius_m"] != wantR {
+			t.Fatalf("result %d = %+v, want kind arrive, fire_at nil, urgent false, radius_m %d", i, r, wantR)
+		}
+		rem := f.entity("u1", "reminder", r["id"].(string))
+		if rem.String("kind") != "arrive" || string(rem["offset_minutes"]) != "null" || string(rem["fire_at"]) != "null" || string(rem["radius_m"]) != strconv.Itoa(wantR) {
+			t.Fatalf("stored reminder %d = %v", i, rem)
+		}
+		if _, hasUrgent := rem["urgent"]; hasUrgent {
+			t.Fatalf("arrive reminder %d stored urgent: %v", i, rem)
+		}
+	}
+	// Non-arrive reminders keep no radius_m in the result or stored entity.
+	if _, has := res[4]["radius_m"]; has {
+		t.Fatalf("relative result has radius_m: %+v", res[4])
+	}
+	if _, has := f.entity("u1", "reminder", res[4]["id"].(string))["radius_m"]; has {
+		t.Fatalf("relative reminder stored radius_m")
+	}
+
+	// get_task reports kind and radius_m for arrive reminders and nil for time ones.
+	gotPin := map[string]reminderOut{}
+	for _, r := range f.mustCall(c, "get_task", map[string]any{"id": "pin"})["reminders"].([]reminderOut) {
+		gotPin[r.ID] = r
+	}
+	if len(gotPin) != 3 {
+		t.Fatalf("get_task(pin) reminders = %+v", gotPin)
+	}
+	for i, wantR := range []int{opsync.DefaultReminderRadius, opsync.MinReminderRadius} {
+		r := gotPin[res[i]["id"].(string)]
+		if r.Kind != "arrive" || r.RadiusM == nil || *r.RadiusM != wantR || r.FireAt != nil || r.OffsetMinutes != nil || r.Urgent {
+			t.Fatalf("get_task arrive %d = %+v, want radius %d", i, r, wantR)
+		}
+	}
+	if rel := gotPin[res[4]["id"].(string)]; rel.Kind != "relative" || rel.RadiusM != nil {
+		t.Fatalf("get_task relative = %+v", rel)
+	}
+	homeRs := f.mustCall(c, "get_task", map[string]any{"id": "at-home"})["reminders"].([]reminderOut)
+	if len(homeRs) != 1 || homeRs[0].Kind != "arrive" || homeRs[0].RadiusM == nil || *homeRs[0].RadiusM != opsync.MaxReminderRadius {
+		t.Fatalf("get_task(at-home) reminders = %+v", homeRs)
+	}
+
+	// update_reminders still refuses editing a location reminder and writes nothing.
+	arriveID := res[0]["id"].(string)
+	before := f.opsOn("reminder")
+	if _, err := f.call(c, "update_reminders", map[string]any{"updates": []any{map[string]any{"id": arriveID, "offset_minutes": -10}}}); !isArgErr(err) {
+		t.Fatalf("update_reminders on arrive: %v", err)
+	}
+	if f.opsOn("reminder") != before {
+		t.Fatal("refused update_reminders wrote ops")
+	}
+	// remove_reminders removes it.
+	f.mustCall(c, "remove_reminders", map[string]any{"ids": []string{arriveID}})
+	if !f.entity("u1", "reminder", arriveID).Deleted() {
+		t.Fatal("arrive reminder not removed")
+	}
+}
+
+func TestReminderToolsArriveBadInputs(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	f.put("u1", "place", "nogeo", map[string]any{"name": "No geo", "geo": nil, "position": 1, "created_at": 1})
+	f.put("u1", "place", "gone", map[string]any{"name": "Old office", "geo": map[string]any{"lat": 47.37, "lon": 8.54}, "position": 2, "created_at": 1, "deleted_at": 2})
+	f.put("u1", "place", "encplace", map[string]any{"name": fakeSeal("place", "encplace", "name", "Secret"), "geo": fakeSeal("place", "encplace", "geo", `{"lat":47.37,"lon":8.54}`), "position": 3, "created_at": 1})
+	f.task("u1", "pin", "Buy milk", map[string]any{"location": map[string]any{"name": "Grocer", "lat": 47.3769, "lon": 8.5417}})
+	f.task("u1", "plain", "Call mom", nil)
+	f.task("u1", "named", "Visit dentist", map[string]any{"location": map[string]any{"name": "Dentist", "address": "Main St 1"}})
+	f.task("u1", "at-nogeo", "Pick up parcel", map[string]any{"location": map[string]any{"name": "No geo", "place_id": "nogeo"}})
+	f.task("u1", "at-gone", "Return badge", map[string]any{"location": map[string]any{"name": "Old office", "place_id": "gone"}})
+	f.task("u1", "enc", fakeSeal("task", "enc", "title", "Secret"), map[string]any{"location": fakeSeal("task", "enc", "location", `{"name":"Vault","lat":47.37,"lon":8.54}`)})
+	f.task("u1", "at-encplace", "Pick up keys", map[string]any{"location": map[string]any{"name": "Secret", "place_id": "encplace"}})
+
+	before := f.opsOn("reminder")
+	badArgs := []map[string]any{
+		{"task_id": "pin", "kind": "leave"},
+		{"task_id": "pin", "kind": "arrive", "radius_m": opsync.MinReminderRadius - 1},
+		{"task_id": "pin", "kind": "arrive", "radius_m": 0},
+		{"task_id": "pin", "kind": "arrive", "radius_m": -100},
+		{"task_id": "pin", "kind": "arrive", "radius_m": opsync.MaxReminderRadius + 1},
+		{"task_id": "pin", "kind": "arrive", "radius_m": 150.5},
+		{"task_id": "pin", "kind": "arrive", "radius_m": "150"},
+		{"task_id": "pin", "kind": "arrive", "radius_m": true},
+		{"task_id": "pin", "kind": "relative", "radius_m": 150},
+		{"task_id": "pin", "kind": "deadline", "radius_m": 150},
+		{"task_id": "pin", "kind": "absolute", "at": map[string]any{"date": "2026-11-02", "time": "08:00"}, "radius_m": 150},
+		{"task_id": "pin", "kind": "arrive", "at": map[string]any{"date": "2026-11-02", "time": "08:00"}},
+		{"task_id": "pin", "kind": "arrive", "offset_minutes": 0},
+		{"task_id": "pin", "kind": "arrive", "offset_minutes": -30},
+		{"task_id": "pin", "kind": "arrive", "urgent": true},
+		{"task_id": "pin", "kind": "arrive", "urgent": false},
+	}
+	for _, bad := range badArgs {
+		if _, err := f.call(c, "add_reminders", map[string]any{"items": []any{bad}}); !isArgErr(err) {
+			t.Fatalf("%v: got %v, want argErr", bad, err)
+		}
+	}
+	// Step past the per-minute write limit window before the remaining refusals.
+	f.clock = f.clock.Add(2 * time.Minute)
+	for _, id := range []string{"plain", "named", "at-nogeo", "at-gone", "enc", "at-encplace"} {
+		_, err := f.call(c, "add_reminders", map[string]any{"items": []any{map[string]any{"task_id": id, "kind": "arrive"}}})
+		var te *ToolError
+		if toolCode(err) != "invalid" || !asToolErr(err, &te) || te.Data["task_id"] != id || !strings.Contains(te.Message, "update_tasks") {
+			t.Fatalf("task %s without point: got %v", id, err)
+		}
+	}
+	encCaller := c
+	encCaller.Encrypted = true
+	if _, err := f.call(encCaller, "add_reminders", map[string]any{"items": []any{map[string]any{"task_id": "enc", "kind": "arrive"}}}); toolCode(err) != "invalid" {
+		t.Fatalf("encrypted caller without readable point: got %v", err)
+	}
+	// Mixed batch with one valid and one without a point writes nothing.
+	if _, err := f.call(c, "add_reminders", map[string]any{"items": []any{
+		map[string]any{"task_id": "pin", "kind": "arrive"},
+		map[string]any{"task_id": "plain", "kind": "arrive"},
+	}}); toolCode(err) != "invalid" {
+		t.Fatalf("mixed batch: got %v", err)
+	}
+	// Unknown task stays not_found.
+	if _, err := f.call(c, "add_reminders", map[string]any{"items": []any{map[string]any{"task_id": "nope", "kind": "arrive"}}}); toolCode(err) != "not_found" {
+		t.Fatalf("unknown task: got %v", err)
+	}
+	if f.opsOn("reminder") != before {
+		t.Fatalf("bad inputs wrote %d reminder ops", f.opsOn("reminder")-before)
+	}
+}
+
+func TestReminderToolsArriveIdempotency(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	loc := map[string]any{"name": "Grocer", "lat": 47.3769, "lon": 8.5417}
+	f.task("u1", "idem", "Buy milk", map[string]any{"location": loc})
+	f.task("u1", "race", "Buy bread", map[string]any{"location": loc})
+	f.task("u1", "cancel", "Buy fruit", map[string]any{"location": loc})
+
+	// Same client_request_id twice creates one reminder and returns the same id.
+	req := map[string]any{
+		"items":             []any{map[string]any{"task_id": "idem", "kind": "arrive", "radius_m": 300}},
+		"client_request_id": "arrive-idem",
+	}
+	first := f.mustCall(c, "add_reminders", req)
+	opsAfterFirst := f.opsOn("reminder")
+	second := f.mustCall(c, "add_reminders", req)
+	id1, id2 := firstResult(first)["id"].(string), firstResult(second)["id"].(string)
+	if id1 == "" || id1 != id2 {
+		t.Fatalf("client_request_id ids = %q and %q", id1, id2)
+	}
+	if f.opsOn("reminder") != opsAfterFirst {
+		t.Fatalf("replay wrote ops: %d → %d", opsAfterFirst, f.opsOn("reminder"))
+	}
+	if rs := f.mustCall(c, "get_task", map[string]any{"id": "idem"})["reminders"].([]reminderOut); len(rs) != 1 || rs[0].ID != id1 || rs[0].RadiusM == nil || *rs[0].RadiusM != 300 {
+		t.Fatalf("replayed reminders = %+v", rs)
+	}
+
+	// A replay still answers once the task holds the most reminders.
+	var fill []any
+	for range MaxRemindersPerTask - 1 {
+		fill = append(fill, map[string]any{"task_id": "idem", "kind": "arrive"})
+	}
+	f.mustCall(c, "add_reminders", map[string]any{"items": fill})
+	if again := f.mustCall(c, "add_reminders", req); firstResult(again)["id"] != id1 {
+		t.Fatalf("replay on a full task = %v", again)
+	}
+
+	// Concurrent calls with the same client_request_id create one reminder.
+	const workers = 6
+	rawRace, err := json.Marshal(map[string]any{
+		"items":             []any{map[string]any{"task_id": "race", "kind": "arrive", "radius_m": 250}},
+		"client_request_id": "arrive-race",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	gotIDs := make([]string, workers)
+	errs := make([]error, workers)
+	for i := range workers {
+		wg.Go(func() {
+			<-start
+			out, err := f.reg.Call(context.Background(), c, "add_reminders", rawRace)
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			gotIDs[i] = firstResult(out)["id"].(string)
+		})
+	}
+	close(start)
+	wg.Wait()
+	for i, err := range errs {
+		if err != nil {
+			t.Fatalf("concurrent worker %d: %v", i, err)
+		}
+		if gotIDs[i] == "" || gotIDs[i] != gotIDs[0] {
+			t.Fatalf("concurrent worker %d id = %q, want %q", i, gotIDs[i], gotIDs[0])
+		}
+	}
+	if rs := f.mustCall(c, "get_task", map[string]any{"id": "race"})["reminders"].([]reminderOut); len(rs) != 1 || rs[0].ID != gotIDs[0] || rs[0].RadiusM == nil || *rs[0].RadiusM != 250 {
+		t.Fatalf("concurrent reminders = %+v", rs)
+	}
+
+	// A cancelled context writes nothing, and retrying with the same request id succeeds.
+	rawCancel, err := json.Marshal(map[string]any{
+		"items":             []any{map[string]any{"task_id": "cancel", "kind": "arrive", "radius_m": 400}},
+		"client_request_id": "arrive-cancel",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := f.opsOn("reminder")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := f.reg.Call(ctx, c, "add_reminders", rawCancel); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled call: got %v, want context.Canceled", err)
+	}
+	if f.opsOn("reminder") != before {
+		t.Fatalf("cancelled call wrote %d reminder ops", f.opsOn("reminder")-before)
+	}
+	out, err := f.reg.Call(context.Background(), c, "add_reminders", rawCancel)
+	if err != nil {
+		t.Fatalf("retry after cancel: %v", err)
+	}
+	id := firstResult(out)["id"].(string)
+	if rs := f.mustCall(c, "get_task", map[string]any{"id": "cancel"})["reminders"].([]reminderOut); len(rs) != 1 || rs[0].ID != id || rs[0].Kind != "arrive" || rs[0].RadiusM == nil || *rs[0].RadiusM != 400 {
+		t.Fatalf("retried reminders = %+v", rs)
 	}
 }
 

@@ -836,7 +836,7 @@ Each entry in `list_time_entries` results SHALL carry `focus: {mode, session, pl
 - **THEN** the entry is returned with `focus: null`
 
 ### Requirement: Reminder write tools
-`add_reminders` SHALL create reminders for the caller on tasks the caller can read, each with `kind` `relative` (`offset_minutes` ≤ 0 before the due time, 0 meaning at the due time), `deadline` (`offset_minutes` ≤ 0 before 09:00 on the deadline day) or `absolute` (`at`: a date, a time and an optional IANA time zone, the user's time zone otherwise). The server SHALL compute `fire_at` exactly as `POST /api/v1/reminders` does, in the user's time zone, and leave it empty while the task has no due date (relative) or deadline (deadline). `update_reminders` SHALL change `offset_minutes` or `at` of the caller's reminders, never their kind; `remove_reminders` SHALL tombstone the caller's reminders. Reminders are personal: another user's reminder SHALL be `not_found`, a viewer of a shared project MAY set reminders for themselves, and no other member sees them. A task SHALL hold at most 10 live reminders after a call of these tools, otherwise the call is the tool error `invalid` and nothing changes. The reminders SHALL be written as operations and converge with offline device edits per field.
+`add_reminders` SHALL create reminders for the caller on tasks the caller can read, each with `kind` `relative` (`offset_minutes` ≤ 0 before the due time, 0 meaning at the due time), `deadline` (`offset_minutes` ≤ 0 before 09:00 on the deadline day), `absolute` (`at`: a date, a time and an optional IANA time zone, the user's time zone otherwise) or `arrive` (`radius_m` from 100 to 5,000 metres, 150 unless given, never `at`, `offset_minutes` or `urgent`). An `arrive` reminder SHALL need a task whose location has coordinates the server can read, its linked saved location's or its own, otherwise the call is the tool error `invalid` and nothing changes. The server SHALL compute `fire_at` exactly as `POST /api/v1/reminders` does, in the user's time zone, and leave it empty while the task has no due date (relative) or deadline (deadline). `update_reminders` SHALL change `offset_minutes` or `at` of the caller's reminders, never their kind; `remove_reminders` SHALL tombstone the caller's reminders. Reminders are personal: another user's reminder SHALL be `not_found`, a viewer of a shared project MAY set reminders for themselves, and no other member sees them. A task SHALL hold at most 10 live reminders after a call of these tools, otherwise the call is the tool error `invalid` and nothing changes. The reminders SHALL be written as operations and converge with offline device edits per field.
 
 #### Scenario: Alert for a time block
 - **WHEN** an allowed assistant calls `add_reminders` with `{task_id: <block at 10:00>, kind: "relative", offset_minutes: 0}` for a user in Europe/Rome
@@ -849,6 +849,14 @@ Each entry in `list_time_entries` results SHALL carry `focus: {mode, session, pl
 #### Scenario: Absolute moment on an undated task
 - **WHEN** an allowed assistant adds `{kind: "absolute", at: {date: "2026-11-02", time: "08:15"}}` to a task without a due date
 - **THEN** the reminder fires at 08:15 on 2026-11-02 in the user's time zone
+
+#### Scenario: Arrival reminder
+- **WHEN** an allowed assistant adds `{kind: "arrive"}` to a task whose location has coordinates
+- **THEN** the reminder is stored with `radius_m` 150 and no `fire_at`, and a phone with location reminders on fires it on arrival
+
+#### Scenario: Arrival reminder without a map point
+- **WHEN** an assistant adds `{kind: "arrive"}` to a task with no location or only an address
+- **THEN** the result is the tool error `invalid` and no reminder is created
 
 #### Scenario: Another user's reminder
 - **WHEN** an assistant calls `update_reminders` with the id of a reminder another member set on a shared task
@@ -863,7 +871,7 @@ Each entry in `list_time_entries` results SHALL carry `focus: {mode, session, pl
 - **THEN** every device shows the reminder removed, because the deletion time is a tombstone field
 
 ### Requirement: Reminders in task details
-`get_task` and `opentodo://tasks/{id}` SHALL return the caller's own live reminders of the task as `reminders: [{id, kind, offset_minutes, fire_at, dismissed}]`, and never another user's reminders.
+`get_task` and `opentodo://tasks/{id}` SHALL return the caller's own live reminders of the task as `reminders: [{id, kind, offset_minutes, fire_at, dismissed, urgent, radius_m}]`, and never another user's reminders.
 
 #### Scenario: Reading reminders
 - **WHEN** a task carries two reminders of the caller and one of another member, and an assistant calls `get_task`
