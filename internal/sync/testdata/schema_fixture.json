@@ -23,7 +23,8 @@
       "deleted_at",
       "every",
       "name",
-      "position"
+      "position",
+      "rule"
     ],
     "comment": [
       "anchor",
@@ -177,14 +178,20 @@
     ],
     "person": [
       "about",
+      "archived",
+      "card",
       "circle_ids",
       "created_at",
       "dates",
       "deleted_at",
       "details",
+      "died_on",
+      "distinct_ids",
+      "every",
       "gifts",
       "heard_on",
       "lives_in",
+      "merged_ids",
       "name",
       "nickname",
       "pinned",
@@ -580,7 +587,8 @@
       "url"
     ],
     "circle": [
-      "name"
+      "name",
+      "rule"
     ],
     "comment": [
       "anchor",
@@ -625,8 +633,10 @@
     ],
     "person": [
       "about",
+      "card",
       "dates",
       "details",
+      "died_on",
       "gifts",
       "lives_in",
       "name",

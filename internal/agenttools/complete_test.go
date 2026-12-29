@@ -263,6 +263,36 @@ func TestReminderToolsArrive(t *testing.T) {
 	}
 }
 
+// agent-locations: a task whose address the server's search found takes an
+// arrive reminder; one whose address was not found is refused until it has a point.
+func TestReminderToolsArriveOnFoundAddress(t *testing.T) {
+	f := newFixture(t)
+	c := agent("u1")
+	g := &fakeGeocoder{ok: true, point: GeoPoint{Address: "Via Roma 1, 10121 Torino, Italia", Lat: 45.07, Lon: 7.68}}
+	f.reg.SetGeocoder(g)
+	loc := map[string]any{"address": "Via Roma 1, 10121 Torino"}
+	arrive := func(id string) error {
+		_, err := f.call(c, "add_reminders", map[string]any{"items": []any{map[string]any{"task_id": id, "kind": "arrive"}}})
+		return err
+	}
+	id, _ := createWithLocation(f, c, loc)
+	if err := arrive(id); err != nil {
+		t.Fatalf("arrive on a found address: %v", err)
+	}
+
+	g.ok = false
+	lost := map[string]any{"address": "Via Milano 2, 10122 Torino"}
+	id, _ = createWithLocation(f, c, lost)
+	if err := arrive(id); toolCode(err) != "invalid" {
+		t.Fatalf("arrive on an address not found: %v", err)
+	}
+	// The saved location made for it has no point; the one set later is the task's own.
+	f.mustCall(c, "update_tasks", map[string]any{"updates": []any{map[string]any{"id": id, "location": map[string]any{"address": lost["address"], "lat": 45.08, "lon": 7.69}}}})
+	if err := arrive(id); err != nil {
+		t.Fatalf("arrive after the point was set: %v", err)
+	}
+}
+
 func TestReminderToolsArriveBadInputs(t *testing.T) {
 	f := newFixture(t)
 	c := agent("u1")

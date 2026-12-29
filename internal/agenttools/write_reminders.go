@@ -161,12 +161,18 @@ func (a args) reminderAt(prefix string, loc *time.Location) (int64, bool, error)
 	return t.UnixMilli(), true, nil
 }
 
-// reminderFire is the firing time of a relative or deadline reminder on task t.
-func reminderFire(kind string, t opsync.Entity, offset json.RawMessage, loc *time.Location) json.RawMessage {
-	if kind == "deadline" {
-		return zoned.DeadlineFireAt(t["deadline"], offset, loc)
-	}
-	return zoned.RelativeFireAt(zoned.DecodeDue(t["due"]), offset, loc)
+// reminderFire is the firing time of a relative or deadline reminder on the
+// task id: from its own date, or the nearest task above with one
+// (subtask-reminders-follow-parent).
+func (snap *snapshot) reminderFire(kind, id string, offset json.RawMessage, loc *time.Location) json.RawMessage {
+	source, found := zoned.ReminderSource(id, kind, func(id string) (zoned.Dated, bool) {
+		t := snap.task(id)
+		if t == nil {
+			return zoned.Dated{}, false
+		}
+		return zoned.Dated{ParentID: str(t, "parent_id"), Due: t["due"], Deadline: t["deadline"]}, true
+	})
+	return zoned.SourceFireAt(kind, source, found, offset, loc)
 }
 
 func fireOut(v json.RawMessage) *string {
@@ -309,7 +315,7 @@ func (r *Registry) planAddReminders(ctx context.Context, c Caller, a args, overl
 		case "arrive":
 			fire, offset = nullRaw, nullRaw
 		default:
-			fire = reminderFire(kind, t, offset, loc)
+			fire = snap.reminderFire(kind, taskID, offset, loc)
 		}
 		patch := map[string]json.RawMessage{"task_id": raw(taskID), "kind": raw(kind), "offset_minutes": offset, "fire_at": fire,
 			"delivered_at": nullRaw, "dismissed_at": nullRaw, "created_at": raw(now), "deleted_at": nullRaw}
@@ -409,7 +415,7 @@ func (r *Registry) planUpdateReminders(ctx context.Context, c Caller, a args, ov
 			patch["fire_at"] = raw(at)
 		case hasOffset:
 			patch["offset_minutes"] = offset
-			patch["fire_at"] = reminderFire(kind, snap.task(rem.String("task_id")), offset, loc)
+			patch["fire_at"] = snap.reminderFire(kind, rem.String("task_id"), offset, loc)
 		}
 		if hasUrgent {
 			// ios-urgent-alarms D1: the flag alone moves nothing and keeps the delivery state.

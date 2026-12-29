@@ -1314,6 +1314,10 @@ var Schema = map[string]map[string]Field{
 		"about":    {Kind: kString, Default: `""`, Content: true},
 		"remember": {Kind: kString, Default: `""`, Content: true},
 		"pinned":   {Kind: kBool, Default: `false`},
+		// Out of the lists, with everything kept (OpenSpec change people-archive, D1).
+		"archived": {Kind: kBool, Default: `false`},
+		// "" while they live, else the day or year they died, or "yes" when it is not known.
+		"died_on": {Kind: kString, Default: `""`, Content: true},
 		// Kept out of anything but the user's own devices (people D4).
 		"private": {Kind: kBool, Default: `false`},
 		// Days that come round every year: [{kind, label, date}], one whole value
@@ -1322,6 +1326,13 @@ var Schema = map[string]map[string]Field{
 		"gifts": {Kind: kString, Default: `""`, Content: true},
 		// The circles they are in; an id without a live circle is ignored.
 		"circle_ids": {Kind: kIDList, Default: `[]`},
+		// The people merged into this one, so that a link to one of them still leads
+		// here, and those the user said are somebody else (OpenSpec change people-merge, D3).
+		"merged_ids":   {Kind: kIDList, Default: `[]`},
+		"distinct_ids": {Kind: kIDList, Default: `[]`},
+		// How often to hear from them in days, whatever their circles say: 0 for never,
+		// null for as their circles (OpenSpec change people-rhythm, D1).
+		"every": {Kind: kNullableNumber, Default: `null`},
 		// The day the user last heard from them, and until when not to say it is time to.
 		"heard_on":    {Kind: kDate, Default: `null`},
 		"quiet_until": {Kind: kDate, Default: `null`},
@@ -1329,7 +1340,10 @@ var Schema = map[string]map[string]Field{
 		"lives_in": {Kind: kString, Default: `""`, Content: true},
 		"timezone": {Kind: kString, Default: `""`, Content: true},
 		// The user's own lines about them: [{label, value}], one whole value.
-		"details":    {Kind: kPersonDetails, Default: `[]`, Content: true},
+		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
+		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
+		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
+		"card":       {Kind: kString, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1341,7 +1355,10 @@ var Schema = map[string]map[string]Field{
 		"name":  {Kind: kPersonName, Default: `""`, Content: true},
 		"color": {Kind: kString, Default: `""`},
 		// The rhythm in days, 0 for none.
-		"every":      {Kind: kNumber, Default: `0`},
+		"every": {Kind: kNumber, Default: `0`},
+		// Who is in it by themselves, as a JSON object of conditions that must all hold
+		// (OpenSpec change people-smart, design D1); "" for a circle filled by hand.
+		"rule":       {Kind: kCircleRule, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1351,10 +1368,12 @@ var Schema = map[string]map[string]Field{
 	"person_link": {
 		"person_id": {Kind: kString, Default: `""`},
 		"task_id":   {Kind: kString, Default: `""`},
-		// "waiting", "talk" or "about"; clients ignore any other value and keep it.
+		// "waiting", "talk", "about", "lent" or "borrowed", or "day" for the yearly task of one of their
+		// days (people-day-reminders D1); clients ignore any other value and keep it.
 		"role": {Kind: kString, Default: `""`},
 		// The name the task waited on when a "waiting" link was made: the link
-		// counts only while the task still waits on that name (people D2).
+		// counts only while the task still waits on that name (people D2). On a
+		// "day" link the label of the day, empty for the birthday.
 		"name":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},

@@ -453,7 +453,7 @@ Settings → Appearance SHALL offer **Text size** with Default, Large, Larger an
 - **THEN** "Boîte de réception" wraps to two lines inside the Inbox tab, a word too long for the tab ends in an ellipsis, and the tab bar is as tall as in English, where every name shows whole on one line
 
 ### Requirement: Background picture per device
-Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded, exported or requested from any server. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
+Settings → Appearance SHALL offer a Background picture row. The person SHALL be able to choose a picture file or one of the pictures that come with OpenTodo, change it and remove it, and with a picture kept choose Off, Veil or Header; without one the mode SHALL be Off. The picture SHALL be redrawn on the device as a JPEG of at most 1600 px on its longest side, kept in device storage, and SHALL NOT be synced, uploaded or exported; a picture that comes with OpenTodo SHALL be fetched only from the person's own server, and no picture SHALL be requested from anywhere else. A file that is not a raster picture, an SVG, or a file over 15 MB SHALL be refused with a message and change nothing; a picture device storage refuses SHALL leave the kept one as it was. The picture's strength SHALL be fixed.
 
 #### Scenario: Choosing the first picture
 - **WHEN** the person chooses a JPEG in the Background picture row with no picture kept
@@ -474,6 +474,18 @@ Settings → Appearance SHALL offer a Background picture row. The person SHALL b
 #### Scenario: Removing the picture
 - **WHEN** the person removes the picture
 - **THEN** it is deleted from the device and the mode is Off
+
+#### Scenario: Choosing a picture that comes with OpenTodo
+- **WHEN** the person taps the Dunes tile with no picture kept
+- **THEN** the picture is fetched from their server, redrawn and kept on the device, its tile is marked, and the mode is Header
+
+#### Scenario: A picture that cannot be fetched
+- **WHEN** the person taps a tile while the server cannot be reached
+- **THEN** the row says the picture could not be loaded, and the kept picture and the mode stay as they were
+
+#### Scenario: Back to one's own
+- **WHEN** a picture that comes with OpenTodo is kept and the person chooses a file of their own
+- **THEN** the file replaces it and the tile for one's own picture is marked
 
 ### Requirement: Tab bar places
 Each user SHALL be able to choose the four places of the phone's tab bar, in order, in Settings → Appearance → Layout under **Tab bar**, shown on a phone, on a touch tablet and in the native frame. Each of the four rows SHALL offer Inbox, Today, Upcoming, Anytime, Calendar, Projects, Notes and Habits (each of the last three only while its feature is on in the current workspace), the person's saved views and their open projects; choosing a place another row holds SHALL swap the two. Each row SHALL have Move up and Move down, and **Reset** SHALL return to the default once the bar differs from it. The tab bar, the touch tablet's rail and the native frames SHALL show the chosen places in that order.
@@ -540,3 +552,18 @@ The layout is an additive field of the user's preferences row, a setting and nev
 #### Scenario: Older client
 - **WHEN** a client that predates this change syncs a stored layout
 - **THEN** it shows its own layout and keeps the field unchanged
+
+### Requirement: API clients read the favourites
+`GET /api/v1/me` SHALL carry `favourites`, the account's stored favourites as a list of `kind:id` entries in the user's order, each entry once, and an empty list when there are none. Entries of an unknown kind or whose item is missing, archived or deleted SHALL be included as stored, so the client decides what it can show. The field is read-only here; the preference is written through sync like every preference. A token limited to chosen workspaces SHALL NOT receive the field, since an entry can name an item outside them.
+
+#### Scenario: Pinned items
+- **WHEN** the user pinned a project and then a label on any device and a REST client calls `GET /api/v1/me`
+- **THEN** the answer carries `favourites` with the project's entry followed by the label's
+
+#### Scenario: Nothing pinned
+- **WHEN** the account has no favourites
+- **THEN** the answer carries an empty `favourites` list
+
+#### Scenario: Limited token
+- **WHEN** a token limited to one workspace calls `GET /api/v1/me`
+- **THEN** the answer has no `favourites` field

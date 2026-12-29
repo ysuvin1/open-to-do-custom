@@ -47,7 +47,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `ios-quick-look` | An attached image or PDF opens in Quick Look in the iPhone app, without saving it first | In progress (4 of 5) |
 | `ios-web-location` | "Use my location" in a task's location editor works in the iPhone app | In progress (5 of 6) |
 | `home-assistant-zones` | Home Assistant's zones as saved locations, kept in step by Home Assistant; built, the integration's side follows | In progress (6 of 8) |
-| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (7 of 8) |
+| `address-search-key` | A new location's address is looked up as you type and fills its coordinates; results near you first; address search through Geoapify with the owner's own API key | In progress (8 of 9) |
 | `click-selects-title` | One click rule in every list: a first click selects the row (and shows it beside the list), a second click edits its title, `a` adds a subtask after a click; the device setting went, and the account's "Click a task to" (`click-default`) keeps Open details | Shipped in 1.18 |
 | `day-manual-order` | Arrange a day by hand in Today (any grouping) and Upcoming, one order for both; a day's tasks by part of the day under Due date | Shipped in 1.8 |
 | `new-project-top-level` | New project in the sidebar starts at the top level, whatever project is on screen | In progress (2 of 3) |
@@ -69,6 +69,21 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `people-address-book` | Import contacts from iCloud, Fastmail, Nextcloud and any CardDAV address book, choosing who comes across; nothing is kept | Shipped in 1.32 |
 | `people-in-touch` | Birthdays and gift ideas, circles with a rhythm, and whom to hear from in Today | Shipped in 1.32 |
 | `people-orbit` | Everyone around you, people by place, ties and details of your own | Shipped in 1.32 |
+| `people-in-notes` | Link a note to someone with `[[`, and see the notes about them on their page | Shipped in 1.32 |
+| `people-import` | Bring in an export of OpenTodo People, with circles, ties, dates and open tasks | Shipped in 1.32 |
+| `people-loans` | What you lent to someone and borrowed from them, with the day it should be back | Shipped in 1.33 |
+| `people-monica` | Bring in everything from Monica, with notes, ties, reminders and money owed | Shipped in 1.33 |
+| `people-smart` | Circles that fill themselves, such as friends in Berlin you have not heard from in three months | Shipped in 1.33 |
+| `people-update` | Importing contacts again shows what changed for the people already here, and you choose what to take over | Shipped in 1.33 |
+| `people-one-design` | What matters about a person comes first, and People looks like one place | Shipped in 1.32 |
+| `people-briefing` | Today's meetings with people you keep, and what is good to know before each | Shipped in 1.32 |
+| `people-merge` | Find the same person saved twice and make them one | Shipped in 1.32 |
+| `people-on-phone` | People in the phone's contacts, both ways (CardDAV) | Shipped in 1.32 |
+| `people-day-reminders` | A reminder before a birthday or another date of a person | Shipped in 1.32 |
+| `people-vcard` | Export people as vCards | Shipped in 1.32 |
+| `people-archive` | Archive a person, and note when somebody died | Shipped in 1.32 |
+| `people-rhythm` | How often to hear from one person, whatever their circles say, and a pause | Shipped in 1.32 |
+| `people-search` | Find a person from the command bar and open their page | Shipped in 1.32 |
 | `new-kinds-after-update` | A device that ran an older version fetches what it skipped once it is updated | Shipped in 1.32 |
 
 ## Next
@@ -187,7 +202,7 @@ Why each milestone exists, and the order inside it, is in [ROADMAP.md](../ROADMA
 | `japanese` | Japanese (日本語) as a community language, reviewed by a native speaker | In progress (8 of 9) |
 | `arabic-rtl` | Arabic (العربية) as a community language, and the app laid out right to left | In progress (16 of 17) |
 | `catalan` | Catalan (Català) as a community language, with quick add in Catalan | Shipped in 1.22 |
-| `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (6 of 7) |
+| `catalan-everywhere` | Catalan on every surface (emails, channels, extension, Android, iOS), as a maintained language | In progress (7 of 8) |
 | `priority-names` | Rename the four priorities | Shipped in 1.4 |
 
 ## 1.0 "Trust"

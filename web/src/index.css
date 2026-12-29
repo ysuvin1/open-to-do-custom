@@ -1173,6 +1173,8 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .linked-refs[data-folded] { @apply -mx-2 mt-0 mb-3; }
 /* Unlinked mentions (unlinked-mentions D4): right under Linked references, the same calm line. */
 .linked-refs + .linked-refs--mentions { @apply mt-1; }
+/* A person's notes are a group of their page (people-in-notes D4): its heading and room. */
+.linked-refs--group { @apply mt-0 mb-4; }
 .linked-refs__head { @apply flex items-center gap-1.5 px-2 text-meta font-medium text-muted; }
 .linked-refs__toggle { @apply -mx-0 min-h-8 rounded-control hover:bg-sunken hover:text-default dark:hover:bg-raised; }
 .linked-ref { @apply block min-w-0 space-y-0.5 rounded-control px-2 py-1.5 no-underline transition-colors duration-(--duration-ui) ease-calm hover:bg-sunken focus-visible:outline-2 focus-visible:outline-focus dark:hover:bg-raised; }
@@ -1243,8 +1245,11 @@ a.note-ref:focus-visible { @apply outline-2 outline-focus; }
 .notes-corner { @apply absolute end-0 top-0 z-raised flex items-center; }
 /* A viewer's Copy note control (copy-code-block D4): present for the keyboard and
    screen readers, out of sight — the corner has no room for another visible button.
-   It takes no room of its own, so a note without a code block reserves no corner. */
-.note-copy-action { @apply absolute size-px overflow-hidden opacity-0; }
+   It takes no room of its own, so a note without a code block reserves no corner.
+   Pinned inside the corner's end and truly 1 px (#3832): unpinned, its static place
+   put the button's own 32 px past the edge and a phone page scrolled sideways; the
+   frame in the selector lets 1 px win over the button size and the touch minimum. */
+.notes-frame .note-copy-action { @apply absolute end-0 top-0 size-px min-h-0 min-w-0 overflow-hidden opacity-0; }
 .note-copy-action:focus-visible { @apply relative size-8 overflow-visible opacity-100; }
 .notes-frame[data-corner] .notes-editor > :first-child:not(.md-code),
 .notes-frame[data-corner] .editor-toolbar,
@@ -2039,9 +2044,8 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
   /* Reserve the slot while the code that fits the labels loads. */
   [data-row-label-fallback] { visibility: hidden; }
   /* The trailing row actions can overlap the slot when the later slots are empty. */
-  /* The row shown in the panel (state-fixes): its actions are in the panel, so the cluster stays out of
-     the title's way unless a key reached it or its menu is open. */
-  [data-in-panel] > [data-row-actions]:not(:focus-within, :has([aria-expanded="true"])) { opacity: 0; pointer-events: none; }
+  /* The row shown in the panel reveals its actions on hover like every other row (#3724): with a mouse
+     they are one click away, and the panel's are across the screen. */
   @media (hover: hover) {
     [data-task-id]:has([data-row-cell="labels"]:hover [data-tip]) > [data-row-actions]:not(:focus-within) {
       opacity: 0; pointer-events: none;
@@ -2345,6 +2349,11 @@ html[dir='rtl'][data-phone-nav]::view-transition-old(root), html[dir='rtl'][data
 @utility ps-safe { padding-inline-start: var(--safe-start); }
 @utility pe-safe { padding-inline-end: var(--safe-end); }
 @layer utilities {
+/* Close the day under a group that ends on its own bar's line (Done today or Blocked
+   folded, or with no rows): that line already divides, so the row drops its own instead
+   of drawing a second line with nothing between. A phone's group name and a tinted bar
+   have no line, so there the row keeps its. Here among the utilities to outweigh border-t. */
+[data-group]:not(:has([data-task-id])):has([data-group-bar]:not([data-hue])) + [data-close-day] { border-top-width: 0; padding-top: 0; }
 /* A row that swipes sideways keeps the vertical pan for the browser. Said plainly: the composed value
    Tailwind writes (three variables with empty fallbacks) computes to `auto` in Android's WebView 113,
    where the browser then took the sideways pan and every row swipe was cancelled (seen in the 1.10.1 app
@@ -2793,6 +2802,8 @@ html[data-bg-picture="veil"] [data-app-shell] [data-phone-screen] { background-c
   /* The sidebar's sticky group headers take the column's colour: clear like it. */
   html[data-bg-picture="veil"] [data-app-shell] > aside[data-sidebar] [class*="bg-(--sidebar-bg"] { background-color: transparent; }
 }
+/* Settings rows highlight over the picture with a tint, not the solid hover colour (settings-see-and-try). */
+html[data-bg-picture="veil"] :is([data-settings-home], [data-settings-list]) { --ot-hover: color-mix(in oklab, var(--ot-text-strong) 8%, transparent); }
 html[data-bg-picture="header"] [data-page-head="day"],
 html[data-bg-picture="header"] [data-phone-head][data-day-head] {
   position: relative;

@@ -269,6 +269,10 @@
     "message": "먼저 서버 주소를 저장하세요.",
     "description": "A token was given before a server address."
   },
+  "tokenEmpty": {
+    "message": "먼저 토큰을 붙여넣으세요.",
+    "description": "Check and save token was pressed with the token field empty."
+  },
   "tokenHttp": {
     "message": "토큰은 https로만 전송됩니다. https 주소(또는 localhost)를 사용하세요. 캡처 화면은 계속 사용할 수 있습니다.",
     "description": "A token for a plain http address."

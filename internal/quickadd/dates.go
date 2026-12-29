@@ -9,7 +9,6 @@ import (
 
 	"github.com/OpenTodoApp/opentodo/internal/recurrence"
 	"github.com/OpenTodoApp/opentodo/internal/sector"
-	"golang.org/x/text/unicode/norm"
 )
 
 // dateCtx mirrors DateContext in web/src/lib/nlp/dates.ts.
@@ -22,6 +21,9 @@ type dateCtx struct {
 	// dashRanges marks a quick-add line, where "3-4 tomatoes" is a quantity range
 	// (dash-ranges D1); off for a phrase that only takes a date (ParseReminder).
 	dashRanges bool
+	// dottedAt is the token right after a date phrase, where a dotted time
+	// ("today 17.00") needs no "at" word (#3870); -1 elsewhere.
+	dottedAt int
 }
 
 type dateMatch struct {
@@ -716,10 +718,6 @@ func monthDayAt(tokens []token, j int, v *Vocab, ctx *dateCtx) (string, int, boo
 }
 
 var (
-	koreanMonthRE = regexp.MustCompile(`^(\d{1,2})월$`)
-	koreanDayRE   = regexp.MustCompile(`^(\d{1,2})일$`)
-	koreanHourRE  = regexp.MustCompile(`^(\d{1,2})시$`)
-	koreanMinRE   = regexp.MustCompile(`^(\d{1,2})분$`)
 	isoRE = regexp.MustCompile(`^(\d{4})-(\d{1,2})-(\d{1,2})$`)
 	// numericRE stands in for the JS /^(\d{1,2})([/.-])(\d{1,2})(?:\2(\d{2}|\d{4}))?\.?$/:
 	// RE2 has no back-reference, so the separators are compared below.
@@ -819,7 +817,7 @@ func matchTimeAt(tokens []token, i int, ctx *dateCtx) *timeMatch {
 		if n, t, ok := lookupAt(tokens, j, v.TimeWords); ok {
 			consider(&timeMatch{time: t, from: i, to: j + n})
 		}
-		if t, n, ok := clockAt(tokens, j, v, at > 0, anyHourSuffix); ok {
+		if t, n, ok := clockAt(tokens, j, v, at > 0, anyHourSuffix, j == ctx.dottedAt); ok {
 			consider(&timeMatch{time: t, from: i, to: j + n})
 		}
 		if t, mins, n, ok := rangeAt(tokens, j, at > 0); ok {
@@ -1000,39 +998,7 @@ func to24(h int, pm bool) int {
 	return h
 }
 
-func koreanToken(tokens []token, j int) string {
-	if t := tok(tokens, j); t != nil {
-		return norm.NFC.String(t.norm)
-	}
-	return ""
-}
-
-func koreanClockAt(tokens []token, j int, v *Vocab) (string, int, bool) {
-	offset, pm, period := meridiem(tokens, j, v)
-	hour := koreanHourRE.FindStringSubmatch(koreanToken(tokens, j+offset))
-	if hour == nil {
-		return "", 0, false
-	}
-	h, _ := strconv.Atoi(hour[1])
-	n, m := offset+1, 0
-	next := koreanToken(tokens, j+n)
-	if next == "반" {
-		n++
-		m = 30
-	} else if minute := koreanMinRE.FindStringSubmatch(next); minute != nil {
-		n++
-		m, _ = strconv.Atoi(minute[1])
-	}
-	if m > 59 || h > 23 || (period && (h < 1 || h > 12)) {
-		return "", 0, false
-	}
-	if period {
-		h = to24(h, pm)
-	}
-	return clock(h, m), n, true
-}
-
-func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string, int, bool) {
+func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix, dotted bool) (string, int, bool) {
 	t := tok(tokens, j)
 	if t == nil {
 		return "", 0, false
@@ -1044,6 +1010,11 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string,
 	}
 	if t, n, ok := halfAt(tokens, j, v, afterAt); ok {
 		return t, n, true
+	}
+	if afterAt {
+		if t, n, ok := spacedHourAt(tokens, j); ok {
+			return t, n, true
+		}
 	}
 	s := t.norm
 	atoi := func(x string) int { n, _ := strconv.Atoi(x); return n }
@@ -1073,8 +1044,13 @@ func clockAt(tokens []token, j int, v *Vocab, afterAt, hourSuffix bool) (string,
 	if m := hdotmRE.FindStringSubmatch(s); m != nil {
 		h, mins := atoi(m[1]), atoi(m[2])
 		hw := hourWord(j + 1)
-		if (!afterAt && hw == 0) || h > 23 || mins > 59 {
+		if (!afterAt && !dotted && hw == 0) || h > 23 || mins > 59 {
 			return "", 0, false
+		}
+		if v.DottedClockMeridiem && h >= 1 && h <= 12 {
+			if n, pm, ok := meridiem(tokens, j+1+hw, v); ok {
+				return clock(to24(h, pm), mins), 1 + hw + n, true
+			}
 		}
 		return clock(h, mins), 1 + hw, true
 	}

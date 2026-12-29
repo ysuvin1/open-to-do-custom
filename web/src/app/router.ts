@@ -137,7 +137,7 @@ export function offersQuickAdd(r: Route): boolean {
 /** Settings sections, each at /settings/<id> (settings-navigation), in list order (workspaces added Workspaces, settings-features-section Features; settings-regroup made Language and region a page of Account and set About apart). */
 export const SETTINGS_SECTION_IDS = [
   'account', 'appearance',
-  'general', 'features', 'notifications', 'capture',
+  'today', 'general', 'notifications', 'capture', 'features',
   'workspaces', 'ai', 'integrations', 'data',
   'people', 'server',
   'about',
@@ -179,6 +179,10 @@ export const LEGACY_SUBPAGES: Readonly<Record<string, string>> = {
   'general/focus': 'features/focus',
   'general/notes': 'features/notes',
   'general/maps': 'features/maps',
+  // settings-see-and-try: the start view, briefing, day parts and Today limit are the Today page.
+  'general/start': 'today/day',
+  'general/priorities': 'general/tasks#priorities-heading',
+  'general/keyboard': 'general/tasks#keyboard-heading',
   'integrations/caldav': 'integrations/calendars',
   'integrations/calendar-feeds': 'integrations/calendars',
   'integrations/calendar-sync': 'integrations/calendars',
@@ -589,6 +593,22 @@ export function routeBeforeFocus(): Route {
   return parseRoute(beforeFocus)
 }
 
+// Where a guide in Help was opened from (help-back-to-origin): its Back returns there. Kept from
+// guide to guide; none for a guide chosen on Help's own landing, or opened by its address.
+let beforeGuide: string | null = null
+resettable('beforeGuide', () => { beforeGuide = null })
+const isGuidePath = (p: string) => p.startsWith('/help/')
+function rememberGuideOrigin(from: string, to: string): void {
+  if (!isGuidePath(to) || isGuidePath(from)) return
+  beforeGuide = parseRoute(from).view === 'help' ? null : from
+}
+
+/** The page the open guide was reached from, or null when that was Help itself. */
+export function useRouteBeforeGuide(): Route | null {
+  const path = useSyncExternalStore((fn) => { listeners.add(fn); return () => listeners.delete(fn) }, () => beforeGuide, () => null)
+  return useMemo(() => (path === null ? null : parseRoute(path)), [path])
+}
+
 // How the current route was reached (native-chrome-android D3): the native frame mirrors history with it.
 let step: 'push' | 'pop' | 'replace' = 'replace'
 resettable('routeStep', () => { step = 'replace' })
@@ -632,6 +652,7 @@ export function navigate(r: Route, opts: { replace?: boolean; resetScroll?: bool
   else history.pushState(null, '', path)
   step = opts.replace ? 'replace' : 'push'
   const from = current
+  rememberGuideOrigin(from, path)
   track(path)
   show(opts.resetScroll ? () => {
     const scroller = document.querySelector<HTMLElement>('[data-main-scroller]')
