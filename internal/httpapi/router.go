@@ -181,6 +181,7 @@ func (s *Server) registerFeatureRoutes(mux *routes) {
 	// Read-only MCP endpoint and its owner toggle (OpenSpec `mcp-server`).
 	s.registerMCPRoutes(mux)
 	s.registerAgentAccountRoutes(mux)
+	s.registerAgentWorkspaceAccessRoutes(mux)
 	// Device relay for encrypted accounts' MCP calls (OpenSpec `mcp-device-relay`).
 	s.registerRelayRoutes(mux)
 	s.registerAppSignInRoutes(mux)
@@ -210,6 +211,7 @@ func (s *Server) registerDataRoutes(mux *routes) {
 	mux.handle("GET /api/v1/import/jobs/{id}", signedIn, s.handleImportJob)
 	mux.handle("GET /api/v1/import/jobs/{id}/items", signedIn, s.handleImportItems)
 	mux.handle("POST /api/v1/import/jobs/{id}/undo", signedIn.DemoDenied(), s.handleImportUndo)
+	mux.handle("POST /api/v1/import/jobs/{id}/reminders", signedIn.DemoDenied(), s.handleImportReminders)
 	// A saved view's tasks, evaluated on the server (rest-view-tasks).
 	mux.handle("GET /api/v1/views/{id}/tasks", signedIn.Workspaces(), s.handleViewTasks)
 	mux.handle("POST /api/v1/tasks/query", signedIn.Workspaces(), s.handleTaskQuery)

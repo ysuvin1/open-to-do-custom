@@ -111,6 +111,7 @@ export const SETTINGS_COPY = {
       // People (OpenSpec change people): synced user_prefs.people, off by default; off never deletes a person.
       people: { label: msg('People'), description: msg('The people in your life, and what is open with each of them.') },
       energy: { label: msg('Energy levels'), description: msg('Mark tasks Deep, Medium or Low and filter by the energy they need.') },
+      ownEnergy: { label: msg('One more level'), description: msg('Below Low, for days when only the bare minimum counts. Give it a name.') },
       billing: { label: msg('Billing'), description: msg('Mark tasks billable and write the text for the invoice.') },
       snippets: { label: msg('Billing snippets'), description: msg('Lines to reuse in billing texts, one per line.') },
       unlinked: { label: msg('Unlinked mentions'), description: msg('Notes that name a task, note or project without linking it, below Linked references.') },
@@ -250,6 +251,7 @@ export const SETTINGS_COPY = {
     description: msg('Light or dark, colour and row density, on all your devices.'),
     learnMore: 'settings/appearance',
     rows: {
+      ownColours: { label: msg('Own colours'), keywords: ['per device', 'e-ink'] },
       mode: { label: msg('Mode'), description: msg("System follows your device's light or dark setting.") },
       themes: { label: msg('Theme') },
       customThemes: { label: msg('Your themes'), description: msg('Make your own theme, or import a theme file.') },
@@ -442,6 +444,8 @@ export const SETTINGS_COPY = {
       shellOnTime: { label: msg('Ring on time'), description: msg('For phones that hold reminders back. Android lists them as alarms.') },
       // shell-push: the Android app as a push subscriber through the user's UnifiedPush app.
       shellPush: { label: msg('Deliver instantly through UnifiedPush') },
+      // ios-push-relay D9: the iPhone's own switch, offered while the owner's is on.
+      applePush: { label: msg('Deliver on time'), description: msg('<a>The relay</a> and Apple wake the app but never see a task, a name or an account.') },
     },
     notices: {
       noUnifiedPush: msg('Needs a UnifiedPush app such as ntfy'),
@@ -496,6 +500,17 @@ export const SETTINGS_COPY = {
       encrypted: msg('With end-to-end encryption, messages never name a task or a person.'),
     },
   },
+  // Settings → Notifications → Delivery channels → iPhone app (ios-push-relay D8): the owner's opt-in.
+  'iphone-push': {
+    title: msg('iPhone app'),
+    icon: 'bell',
+    description: msg('Reminders on time, also while the app is closed.'),
+    learnMore: 'settings/iphone-push',
+    rows: {
+      relay: { label: msg('Push through OpenTodo\'s relay'), description: msg('<a>The relay</a> and Apple wake iPhones but never see a task, a name or an account.') },
+    },
+    notices: { offline: msg('Changing this needs a connection.') },
+  },
   'email-digest': {
     title: msg('Weekly digest'),
     icon: 'mail',
@@ -521,13 +536,21 @@ export const SETTINGS_COPY = {
       keepDates: { label: msg('Keep dates in titles'), description: msg('"22 December Fix the car" is due on 22 December and keeps its whole title.') },
     },
   },
-  // The Android app's quick-add notification (android-quick-add-notification D1): the shell's switch for this phone.
-  'quick-add-notification': {
-    title: msg('Quick add notification'),
-    icon: 'bell',
-    description: msg('Add a task from the notification shade, in any app.'),
-    learnMore: 'android-app',
-    rows: { phone: { label: msg('On this phone') } },
+  // The fastest ways to add a task on this device (fastest-capture D2); the notification's switch is the shell's (android-quick-add-notification D1).
+  'fastest-capture': {
+    title: msg('Fastest on this device'),
+    icon: 'zap',
+    description: msg('Add a task without opening the app first.'),
+    rows: {
+      notification: { label: msg('Quick add notification'), keywords: ['android', 'notification', 'shade'] },
+      tile: { label: msg('Quick settings tile'), keywords: ['android', 'tile', 'shortcut'] },
+      widget: { label: msg('Home screen widget'), keywords: ['android', 'widget', 'launcher'] },
+      siri: { label: msg('Siri'), keywords: ['voice', 'shortcuts', 'iphone', 'ipad'] },
+      control: { label: msg('Control Center'), keywords: ['iphone', 'ipad', 'action button'] },
+      lock: { label: msg('Lock Screen'), keywords: ['iphone', 'ipad', 'widget'] },
+      extension: { label: msg('From the browser'), keywords: ['extension', 'chrome', 'firefox', 'edge'] },
+      buddy: { label: msg('From any app'), keywords: ['buddy', 'global shortcut', 'desktop'] },
+    },
     notices: { denied: msg('Android refused notifications for OpenTodo. Allow them in Android\'s settings.') },
   },
   // Default reminders (default-reminders D8): the synced user_prefs.reminder_default_*.
@@ -1228,8 +1251,16 @@ export const SHOWN_LINES: ReadonlySet<string> = new Set([
   'profile.picture', 'session.device', 'session.everywhere', 'password', 'location-reminders',
   'workspace-danger.transfer', 'workspace-danger.delete', 'workspace-danger.leave',
   'e2ee', 'email-inbox.address', 'backup-download.archive', 'server-archive.archive', 'outgoing-email.server',
+  'assistants.relay', 'assistants.relayConfirmReads', 'e2ee.routines',
+  'iphone-push', 'iphone-push.relay',
+  // Who wakes the iPhone and what they see (ios-push-relay, OT-1594).
+  'notifications.applePush',
   // A rule the label cannot carry.
-  'date-time.dayStart',
+  'date-time.dayStart', 'branding.name', 'branding.logo',
+  // How to use it: the syntax, the drag, the shortcut.
+  'quick-add.parse', 'capture.bookmarklet', 'data.import',
+  // A value: the domain passkeys are tied to.
+  'security.count',
 ])
 export function lineShown(id: string, row?: string, text?: CopyText): boolean {
   if (SHOWN_CARDS.has(id) || (text !== undefined && typeof text !== 'string')) return true

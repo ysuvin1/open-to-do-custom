@@ -489,7 +489,7 @@ UTF-8, with a header row. Comma, semicolon and tab separators are detected from 
 | `reminder` | `reminders` | one or more reminders separated by `;`, `,` or `\|`; see [Reminders](#reminders) |
 | `start` | `start_date` | `someday` parks the task, a date `YYYY-MM-DD` defers it until that day; with a `due_date` too, Someday is dropped with a warning |
 | `evening` | | `true`/`yes`/`x`/`1` marks the task for This Evening |
-| `energy` | | `deep`, `medium` or `low`, any letter case; another value is dropped with a warning on that row |
+| `energy` | | `deep`, `medium`, `low` or `minimal`, any letter case; another value is dropped with a warning on that row |
 | `deadline` | | the day the task must be finished by, `YYYY-MM-DD`; a date-time keeps its date (with a warning); anything else is a row error |
 | `attachment` | `attachments`, `files`, `links` | one or more `http(s)` addresses separated by `;`, `,` or `\|`, each kept as a link attachment; anything else is dropped with a warning |
 | `blocked_by` | `depends_on`, `waits_for` | the rows this task waits for, by `id` or by a unique title, separated by `;`, `,` or `\|`; a row that is not in the file, or one that would make tasks wait for each other, is dropped with a warning |
@@ -609,6 +609,10 @@ Reminders are created together with their task (a task that is skipped, for exam
 | `type: "location"` | dropped with a warning |
 
 A relative reminder fires at the due time plus its offset, with a date-only due counting as 09:00, in the chosen time zone. On a task without a due date it is kept but does not fire (the row says so). A reminder whose time has already passed at import time is imported dismissed, with a warning, so no stale notification is sent. Offsets beyond one year are dropped with a warning.
+
+With a [default reminder](default-reminders.md) set, a dated task from another app also gets it, by the same rule as a task you give a date in the app: not when the file gave it a reminder before its due time, nor when it is completed or a habit. One whose time has already passed is added dismissed, so an import sends no burst of notifications; it rings again once the task gets a new date. An OpenTodo export keeps only its own reminders.
+
+To give the default reminder to tasks you imported before you set it, or before OpenTodo did this, choose **Add reminders** beside that import under **Past imports**. Only its open, dated tasks that never had a reminder get one; a task whose reminder you deleted stays without. Running it again adds nothing, and **Undo** on the import removes them with its tasks.
 
 ### Origins
 

@@ -10,9 +10,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shellGeofences } from './geofences'
-import { ackCaptures, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic } from './shell'
+import { ackCaptures, addToPhone, allowUrgentAlarms, announcePainted, appLock, backgroundDone, forgetShellData, onRootBack, openAlarmSettings, ROOT_BACK_EVENT, setSystemBars, shellHaptic, shellVisible, takeOverPull, readCaptures, type OpenTodoShell, type ShellCapability, type ShellCapture, type ShellGeofencePayload, type ShellHaptic, type ShellPlace } from './shell'
 import { fileChunks } from './saveFile'
 import { shellUrlAction } from './shellActions'
+import { parseAppleRegistration, parseAppleState, parseAppleToken } from './applePush'
 import { parsePushState, parsePushSubscription, pushState, pushSubscribe, pushUnsubscribe } from './shellPush'
 import { shellCalendar, shellCompleted, shellInbox, shellProjects, shellReminders, shellUpcoming, shellWidget, shellWithdrawals } from './shellPublish'
 import { progressMap } from './subtasks'
@@ -494,7 +495,7 @@ function haptics() {
  * has a screen" from `links`, so no background run may list anything of visibleOnly.
  */
 function capabilities() {
-  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings']
+  const visibleOnly = ['share', 'links', 'obsidian-links', 'app-links', 'system-bars', 'microphone', 'files', 'haptics', 'completion-sound', 'alarm-settings', 'urgent-alarms', 'first-paint', 'focus', 'quick-add-notification', 'surfaces', 'frame', 'root-back', 'battery-settings', 'add-tile']
   const backgroundOnly = ['background']
   const both = ['reminders', 'widgets', 'workspace-lists', 'push']
   const called: string[] = []
@@ -506,7 +507,7 @@ function capabilities() {
   const background = { shellVisible: shellVisible(), openAlarmSettings: openAlarmSettings(), allowUrgentAlarms: allowUrgentAlarms(), backgroundDone: backgroundDone() }
   delete window.opentodoShell
   return {
-    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
+    description: 'Capabilities by kind of run (shell-reminders-on): visibleOnly is listed only by the app a person sees (biometric, app-lock, add-widget and geofences depend on the device and the store build and are not listed here), backgroundOnly only by a background run, both by either. methods names the capability each new method needs; expect is what the web app does in each run.',
     visibleOnly, backgroundOnly, both,
     methods: { openAlarmSettings: 'alarm-settings', allowUrgentAlarms: 'urgent-alarms', backgroundDone: 'background', playCompletionSound: 'completion-sound', painted: 'first-paint', openBatterySettings: 'battery-settings' },
     expect: { visible, background, called },
@@ -568,6 +569,24 @@ function pushBridge() {
   }
 }
 
+/** ios-push-relay D9: the answers of the iPhone's push methods, read by the web app and the iOS tests. */
+function applePushBridge() {
+  const token = { token: '0a1b2c3d'.repeat(8), environment: 'production' }
+  return {
+    description: 'Reminders on time through the push relay (ios-push-relay D9): a shell that lists apple-push answers applePushRegister() (the visible app only) with the JSON text of registration or of {"error": one of errors}, applePushRenew() with the JSON text of renewal, which never carries the due token, or of an error, and applePushState() with the JSON text of one of states; applePushForget() takes nothing and answers nothing.',
+    capability: 'apple-push' as const,
+    methods: ['applePushRegister', 'applePushRenew', 'applePushState', 'applePushForget'],
+    registration: { ...token, dueToken: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8' },
+    renewal: token,
+    errors: ['denied', 'unavailable', 'failed'],
+    states: [
+      { available: false, authorized: false, registered: false, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: false },
+      { available: true, authorized: true, registered: true, tokenChanged: true },
+    ],
+  }
+}
+
 const text = (v: unknown) => JSON.stringify(v, null, 2) + '\n'
 
 /**
@@ -606,6 +625,26 @@ function quickAdd() {
     answers: ['on', 'off', 'denied'],
     replies,
     done: done.map((json) => { const r = json ? (JSON.parse(json) as { added: string[]; failed?: boolean }) : null; return { json: json ?? null, added: r?.added ?? [], failed: r?.failed ?? false } }),
+  }
+}
+
+/** fastest-capture D3: the places the web app asks for, captured from the real calls, and the answers it reads. */
+async function addToPhoneCalls() {
+  const calls: string[] = []
+  const shellOf = (capabilities: string[], answer: string): OpenTodoShell => ({ bridge: 1, platform: 'android', app: '1.34.0', capabilities, addToPhone: (place: string) => { calls.push(place); return answer } })
+  window.opentodoShell = shellOf(['add-tile', 'add-widget'], 'added')
+  const added = [await addToPhone('tile'), await addToPhone('widget')]
+  window.opentodoShell = shellOf([], 'added')
+  // A shell that does not list the capability is never called.
+  const unlisted = await addToPhone('tile')
+  delete window.opentodoShell
+  if (!added.every(Boolean) || unlisted) throw new Error('addToPhone reads "added" only from a shell that lists the place')
+  return {
+    description: 'Add to the phone (fastest-capture D3): the visible Android app lists add-tile from Android 13 and add-widget where the launcher can ask. The web app calls the method with one of calls when the person presses Add; the shell asks the system and answers one of answers. An unknown place is answered not-added.',
+    capabilities: { tile: 'add-tile', widget: 'add-widget' } satisfies Record<ShellPlace, ShellCapability>,
+    method: 'addToPhone' as const,
+    calls,
+    answers: ['added', 'not-added'],
   }
 }
 
@@ -1037,7 +1076,7 @@ afterEach(() => {
 
 describe('Android bridge fixtures', () => {
   it('are current (mobile/contract/fixtures)', async () => {
-    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()) }
+    const want: Record<string, string> = { 'app-lock.json': text(await appLockCalls()), 'actions.json': text(actions()), 'external-links.json': text(externalLinks()), 'app-links.json': text(appLinks()), 'system-bars.json': text(systemBars()), 'save-file.json': text(saveFileCalls()), 'haptics.json': text(haptics()), 'capabilities.json': text(capabilities()), 'pull.json': text(pull()), 'painted.json': text(painted()), 'push-bridge.json': text(pushBridge()), 'apple-push-bridge.json': text(applePushBridge()), 'scroll-top.json': text(scrollTop()), 'root-back.json': text(rootBack()), 'quick-add-notification.json': text(quickAdd()), 'capture-queue.json': text(await captureQueue()), 'add-to-phone.json': text(await addToPhoneCalls()) }
     for (const [name, f] of Object.entries({ ...fixtures(), ...focusFixtures(), ...countsFixtures(), ...todayFixtures(), ...listFixtures(), ...quickAddFixtures(), ...taskSheetFixtures(), ...sidebarFixtures(), ...findFixtures(), ...channelFixtures(), ...themeFixtures() })) want[name] = text(f)
     if (update) {
       mkdirSync(dir, { recursive: true })
@@ -1069,6 +1108,13 @@ describe('Android bridge fixtures', () => {
     expect(validate('ShellPushSubscription', push.subscription)).toBeNull()
     for (const e of push.errors) expect(validate('ShellPushError', e)).toBeNull()
     for (const st of push.states) expect(validate('ShellPushState', st)).toBeNull()
+    const apple = applePushBridge()
+    expect(validate('ShellApplePushRegistration', apple.registration)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.renewal)).toBeNull()
+    expect(validate('ShellApplePushToken', apple.registration), 'a renewal never carries the due token').not.toBeNull()
+    for (const e of apple.errors) expect(validate('ShellApplePushError', e)).toBeNull()
+    for (const st of apple.states) expect(validate('ShellApplePushState', st)).toBeNull()
+    expect(validate('ShellCapability', apple.capability)).toBeNull()
     const caps = capabilities()
     for (const c of [...caps.visibleOnly, ...caps.backgroundOnly, ...caps.both]) expect(validate('ShellCapability', c), c).toBeNull()
     expect(validate('ShellHaptic', haptics().unknown)).not.toBeNull()
@@ -1151,6 +1197,16 @@ describe('Android bridge fixtures', () => {
     expect(await pushState()).toEqual(f.states[2])
     expect(pushUnsubscribe()).toBe(true)
     expect(called).toEqual(['pushSubscribe:key', 'pushState', 'pushUnsubscribe'])
+  })
+
+  it('the web app reads every answer of the iPhone\'s push methods, and a malformed one changes nothing', () => {
+    const f = applePushBridge()
+    expect(parseAppleRegistration(JSON.stringify(f.registration))).toEqual(f.registration)
+    expect(parseAppleToken(JSON.stringify(f.renewal))).toEqual(f.renewal)
+    for (const error of f.errors) expect(parseAppleRegistration(JSON.stringify({ error }))).toEqual({ error })
+    for (const state of f.states) expect(parseAppleState(JSON.stringify(state))).toEqual(state)
+    for (const bad of ['not json', 'null', '{}', JSON.stringify(f.renewal), JSON.stringify({ ...f.registration, environment: 'beta' })]) expect(parseAppleRegistration(bad)).toEqual({ error: 'failed' })
+    for (const bad of ['not json', '{}', '{"available":true}']) expect(parseAppleState(bad)).toBeNull()
   })
 
   it('every address the shell opens is read back by the web app', () => {

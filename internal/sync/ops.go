@@ -121,7 +121,7 @@ var Schema = map[string]map[string]Field{
 		// flag set reads as Evening whatever this holds. Not content; additive.
 		"day_part": {Kind: kDayPart, Default: `null`},
 		// The energy the task asks for (OpenSpec change task-energy, design
-		// D1): "" (none), "deep", "medium" or "low". Chosen from a menu, never
+		// D1): "" (none), "deep", "medium", "low" or "minimal". Chosen from a menu, never
 		// written text, so not content (D2); additive.
 		"energy": {Kind: kEnergy, Default: `""`},
 		// The period the task is planned for without a date (OpenSpec change
@@ -793,6 +793,10 @@ var Schema = map[string]map[string]Field{
 		"completed": {Kind: kString, Default: `""`},
 		// Keep completed tasks in place in the list: "on" or "off"; "" reads as off.
 		"completed_in_place": {Kind: kString, Default: `""`},
+		// Empty sections of the project's List (OpenSpec change hide-empty-sections):
+		// "hidden" hides the sections with nothing shown in them; "" or an unknown
+		// value reads as shown. Personal like the row, also on a shared project.
+		"empty_sections": {Kind: kString, Default: `""`},
 		// Notify me of changes (OpenSpec change shared-list-alerts, design D1):
 		// the server tells this user when someone else changes the tasks of this
 		// shared project. Personal like the row; missing reads as off.
@@ -1052,6 +1056,10 @@ var Schema = map[string]map[string]Field{
 		// a task's energy in the task page, the row menu and quick add; clients
 		// read an empty or unknown value as off and keep the stored value.
 		"energy": {Kind: kString, Default: `""`},
+		// The person's name for the energy level below Low (OpenSpec change
+		// own-energy-level, design D2): "" does not offer the level. The
+		// person's own words, so content; a task stores "minimal", never the name.
+		"energy_own": {Kind: kString, Default: `""`, Content: true},
 		// The Bento order (bento-daily-check D4, D6): "summit" lists Medium,
 		// Large, Small; empty or unknown reads as Frog (Large, Medium, Small)
 		// and is kept.
@@ -1119,6 +1127,9 @@ var Schema = map[string]map[string]Field{
 		// Task IDs placed by hand in the day order Today and Upcoming share
 		// (day-manual-order), in personal order; whole-list last-writer-wins.
 		"today_manual_order": {Kind: kOrderList, Default: `[]`},
+		// Habit IDs placed by hand within their part of the day on the Habits
+		// screen (habit-own-order D1), in personal order; whole-list last-writer-wins.
+		"habits_manual_order": {Kind: kOrderList, Default: `[]`},
 		// Today's order direction: "asc" or "desc"; empty or unknown reads as "asc".
 		"today_sort_dir": {Kind: kString, Default: `""`},
 		// Today's row layout (row-layouts): "line" or "detailed"; empty or
@@ -1343,7 +1354,11 @@ var Schema = map[string]map[string]Field{
 		"details": {Kind: kPersonDetails, Default: `[]`, Content: true},
 		// The card as a contacts app sent it, so that what OpenTodo has no place for goes
 		// back to it: {name, uid, lines}, "" for none (OpenSpec change people-on-phone, D3).
-		"card":       {Kind: kString, Default: `""`, Content: true},
+		"card": {Kind: kString, Default: `""`, Content: true},
+		// A photo of their face and the picture on top of their page, shrunk on the
+		// device: "" for none (OpenSpec change person-pictures, design D1).
+		"photo":      {Kind: kPersonPicture, Default: `""`, Content: true},
+		"cover":      {Kind: kPersonPicture, Default: `""`, Content: true},
 		"position":   {Kind: kNumber, Default: `0`},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
@@ -1385,6 +1400,20 @@ var Schema = map[string]map[string]Field{
 		"other_id":  {Kind: kString, Default: `""`},
 		// A word of persons.TieKinds or the user's own.
 		"kind":       {Kind: kString, Default: `""`, Content: true},
+		"created_at": {Kind: kNumber, Default: `0`},
+		"deleted_at": {Kind: kNullableNumber, Default: `null`},
+	},
+	// person_touch: a day the user was in touch with a person and, when they say so, how
+	// and what about (OpenSpec change people-history, design D1). Personal. The one of a
+	// calendar meeting has an id derived from the person and the event, so two devices
+	// make the same row, and one that is deleted is not offered again.
+	"person_touch": {
+		"person_id": {Kind: kString, Default: `""`},
+		"on":        {Kind: kDate, Default: `null`},
+		// "met", "call" or "message"; "" or any other value says nothing.
+		"how": {Kind: kString, Default: `""`, Content: true},
+		// One short line.
+		"what":       {Kind: kString, Default: `""`, Content: true},
 		"created_at": {Kind: kNumber, Default: `0`},
 		"deleted_at": {Kind: kNullableNumber, Default: `null`},
 	},

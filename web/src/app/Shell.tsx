@@ -6,7 +6,7 @@ import { useHabitsEnabled } from '../lib/habitPrefs'
 import { isOpenHabit } from '../lib/habits'
 import { resettable } from '../lib/moduleState'
 import { openHabitForm, useHabitForm } from './habits/habitFormStore'
-import { setPersonForm } from './people/personFormStore'
+import { setPersonAdd, setPersonForm } from './people/personFormStore'
 import { usePeopleEnabled } from '../lib/peoplePrefs'
 import { useGoalsEnabled } from '../lib/goalPrefs'
 import { useNoteComposer } from './notes/noteComposer'
@@ -16,6 +16,7 @@ import { useCommandBar } from './palette/useCommandBar'
 import { Suspense, useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { lazy, preloadable } from '../lib/lazy'
 import type { User } from '../lib/types'
+import { useSpacePositionKeys } from './SpaceSwitch'
 import { openStartView, recordList } from './startView'
 import { describeRejected } from '../lib/sharing'
 import { useSyncStatus } from '../lib/sync'
@@ -319,14 +320,15 @@ function scrollerRoom(phoneChrome: boolean, addRoom: boolean): CSSProperties | u
   return phoneChrome ? { paddingBottom: addRoom ? `calc(${TAB_BAR_ROOM} + var(--add-room))` : TAB_BAR_ROOM } : undefined
 }
 
-/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People; with the feature off, its screen offers no add. */
+/** The screens whose add button starts their own kind (notes-home, phone-steady-places D1): a note on Notes, a habit on Habits, a person on People, something with them on their page; with the feature off, its screen offers no add. */
 function screenAddOf(route: Route): ScreenAdd | null {
-  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? 'person' : null
+  return route.view === 'notes' ? 'note' : route.view === 'habits' ? 'habit' : route.view === 'people' ? (route.id ? 'with' : 'person') : null
 }
 function startAdd(kind: ScreenAdd | null): void {
   if (kind === 'note') navigate({ view: 'notes', create: true })
   else if (kind === 'habit') openHabitForm()
   else if (kind === 'person') setPersonForm(true)
+  else if (kind === 'with') setPersonAdd(true)
 }
 
 export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) {
@@ -420,6 +422,7 @@ export function Shell({ user, onLogout }: { user: User; onLogout: () => void }) 
   const on = useFeatures(), go = (r: Parameters<typeof navigate>[0]) => () => (on(ROUTE_FEATURES[r.view]) ? navigate(r) : false) // off in the workspace: the key does nothing (workspace-feature-switches D4)
   // Off means off (habits-home D2, daily-notes D5): `g Shift+H` and `g j` do nothing unless Habits or Daily notes is on (habitsOn, dailyOn above).
   const habitForm = useHabitForm()
+  useSpacePositionKeys()
   useShortcutScope('global', {
     'go.inbox': go({ view: 'inbox' }), 'go.today': go({ view: 'today' }), 'go.upcoming': go({ view: 'upcoming' }), 'go.someday': go({ view: 'someday' }),
     'go.anytime': go({ view: 'anytime' }), 'go.completed': go({ view: 'completed' }), 'go.assigned': go({ view: 'assigned' }), 'go.labels': go({ view: 'labels' }), 'go.projects': go({ view: 'projects' }),

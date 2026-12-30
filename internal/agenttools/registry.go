@@ -224,6 +224,8 @@ type Registry struct {
 	eventEditor EventEditor
 	// geocoder finds the point of an address an assistant wrote (agent-locations); nil: none.
 	geocoder Geocoder
+	// applied runs after a write applied ops (Options.Applied).
+	applied func(ctx context.Context, uid string, ops []opsync.Op)
 }
 
 // Options configure a Registry.
@@ -246,6 +248,9 @@ type Options struct {
 	UserZone func(ctx context.Context, uid string) *time.Location
 	// Events are the user's calendar events find_free_time counts (nil: none).
 	Events EventSource
+	// Applied runs after a write applied ops, with the ops (nil: nothing):
+	// the server reconciles agent workspace access when a project changed.
+	Applied func(ctx context.Context, uid string, ops []opsync.Op)
 }
 
 // userDay is "today" for the caller's recurring tasks (#3501).
@@ -258,7 +263,7 @@ func (r *Registry) userDay(ctx context.Context, uid string) string {
 
 // New wires a Registry.
 func New(syncSvc *opsync.Service, opts Options) *Registry {
-	r := &Registry{sync: syncSvc, now: opts.Now, audit: opts.Audit, limits: opts.Limits, extraOps: opts.ExtraOps, log: opts.Log, today0: opts.LocalToday, userToday: opts.UserToday, exclusions: opts.Exclusions, userZone: opts.UserZone, events: opts.Events}
+	r := &Registry{sync: syncSvc, now: opts.Now, audit: opts.Audit, limits: opts.Limits, extraOps: opts.ExtraOps, log: opts.Log, today0: opts.LocalToday, userToday: opts.UserToday, exclusions: opts.Exclusions, userZone: opts.UserZone, events: opts.Events, applied: opts.Applied}
 	if r.now == nil {
 		r.now = time.Now
 	}
@@ -474,8 +479,10 @@ func (r *Registry) write(ctx context.Context, c Caller, name string, rawArgs jso
 	if p.exec != nil {
 		return r.execute(ctx, c, p, count)
 	}
+	var planned []map[string]json.RawMessage
 	if c.relayed() {
-		if err := relayEncrypt(ctx, c, name, p.Changes); err != nil {
+		planned = copyPatches(p.Changes)
+		if err := relayEncrypt(ctx, c, name, p.Changes, 0); err != nil {
 			return nil, err
 		}
 	}
@@ -483,6 +490,16 @@ func (r *Registry) write(ctx context.Context, c Caller, name string, rawArgs jso
 		return nil, rateLimited(retry, fmt.Sprintf("at most %d changed items per UTC day for each token and %d for each account", PerDay, AccountPerDay))
 	}
 	res, ts, err := r.applyAt(ctx, c, p.Changes)
+	if cur, stale := staleCurrentTs(err); stale && planned != nil {
+		// A field changed after the device sealed: it seals again past it,
+		// once (e2ee-rollback D3).
+		for i := range p.Changes {
+			p.Changes[i].Patch = planned[i]
+		}
+		if err = relayEncrypt(ctx, c, name, p.Changes, cur); err == nil {
+			res, ts, err = r.applyAt(ctx, c, p.Changes)
+		}
+	}
 	if err != nil {
 		r.limits.RefundFor(c.UserID, c.TokenID, p.Count)
 		return nil, err

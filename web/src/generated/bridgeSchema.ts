@@ -688,6 +688,10 @@ export const DEFS: Record<string, Node> = {
       "across": {
         "type": "boolean"
       },
+      "together": {
+        "type": "boolean",
+        "x-since": 4
+      },
       "actions": {
         "type": "array",
         "items": {
@@ -881,6 +885,35 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 1
   },
+  "ShellListSelect": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "done": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ShellRowAction"
+        },
+        "maxItems": 4
+      }
+    },
+    "required": [
+      "title",
+      "done",
+      "actions"
+    ],
+    "additionalProperties": false,
+    "x-since": 4
+  },
   "ShellListView": {
     "type": "object",
     "properties": {
@@ -953,6 +986,10 @@ export const DEFS: Record<string, Node> = {
       "mark": {
         "type": "string",
         "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "select": {
+        "$ref": "#/$defs/ShellListSelect",
+        "x-since": 4
       }
     },
     "required": [
@@ -2099,6 +2136,92 @@ export const DEFS: Record<string, Node> = {
     "additionalProperties": false,
     "x-since": 0
   },
+  "ShellApplePushEnvironment": {
+    "type": "string",
+    "enum": [
+      "production",
+      "development"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushRegistration": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      },
+      "dueToken": {
+        "type": "string",
+        "minLength": 43,
+        "maxLength": 43
+      }
+    },
+    "required": [
+      "token",
+      "environment",
+      "dueToken"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushToken": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "pattern": "^[0-9a-f]+$",
+        "maxLength": 200
+      },
+      "environment": {
+        "$ref": "#/$defs/ShellApplePushEnvironment"
+      }
+    },
+    "required": [
+      "token",
+      "environment"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
+  "ShellApplePushError": {
+    "type": "string",
+    "enum": [
+      "denied",
+      "unavailable",
+      "failed"
+    ],
+    "x-since": 5
+  },
+  "ShellApplePushState": {
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "boolean"
+      },
+      "authorized": {
+        "type": "boolean"
+      },
+      "registered": {
+        "type": "boolean"
+      },
+      "tokenChanged": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "available",
+      "authorized",
+      "registered",
+      "tokenChanged"
+    ],
+    "additionalProperties": false,
+    "x-since": 5
+  },
   "ShellReminder": {
     "type": "object",
     "properties": {
@@ -2204,10 +2327,14 @@ export const DEFS: Record<string, Node> = {
       "withdraw-reminders",
       "list-reorder",
       "list-move",
+      "list-select",
       "row-details",
       "capture",
       "battery-settings",
-      "workspace-lists"
+      "workspace-lists",
+      "add-tile",
+      "add-widget",
+      "apple-push"
     ],
     "x-since": 0
   },
@@ -2273,6 +2400,22 @@ export const DEFS: Record<string, Node> = {
       "denied"
     ],
     "x-since": 0
+  },
+  "ShellPlace": {
+    "type": "string",
+    "enum": [
+      "tile",
+      "widget"
+    ],
+    "x-since": 5
+  },
+  "ShellPlaced": {
+    "type": "string",
+    "enum": [
+      "added",
+      "not-added"
+    ],
+    "x-since": 5
   },
   "ShellCaptureSource": {
     "type": "string",
@@ -2957,6 +3100,7 @@ export const METHODS: Record<string, string> = {
   "withdrawReminders": "ShellReminderWithdrawals",
   "setSystemBars": "ShellSystemBars",
   "quickAddNotification": "ShellQuickAddRequest",
+  "addToPhone": "ShellPlace",
   "ackCaptures": "ShellCaptureIds",
   "publishWidget": "ShellWidgetData"
 }
