@@ -6128,6 +6128,7 @@
         "outgoingEmail.enabled": "boolean",
         "passkeyDomain": "string",
         "passkeysAvailable": "boolean",
+        "privateFont": "boolean",
         "rowClick": "object",
         "rowClick.default": "string",
         "setupCodeForHost": "boolean",
@@ -8021,6 +8022,9 @@
       "statuses": [
         "200"
       ]
+    },
+    "GET /api/v1/private-font/{face}": {
+      "policy": "owner-only.session-only"
     },
     "GET /api/v1/project-invites/{token}": {
       "policy": "public",

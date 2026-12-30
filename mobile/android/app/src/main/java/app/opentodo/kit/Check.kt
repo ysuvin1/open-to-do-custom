@@ -37,8 +37,8 @@ object Check {
         else -> "borderInput"
     }
 
-    /** The fill's role and the mark's: done is the faint fill with the on-accent mark. */
-    const val FILL = "faint"
+    /** PAPER completion checkbox: checked filled emphasis1 (accent) with contrasting stroke (onAccent). */
+    const val FILL = "accent"
     const val MARK = "onAccent"
 
     fun filled(state: CheckState): Boolean = state != CheckState.OPEN
@@ -47,13 +47,14 @@ object Check {
     fun pops(from: CheckState, to: CheckState): Boolean = !filled(from) && filled(to)
 
     /** The pop's keyframes: the scale at the start, at [POP_PEAK_AT] of the time and at the end, over Tokens.Duration.EMPHASIS. */
-    const val POP_FROM = 0.8f
-    const val POP_PEAK = 1.15f
+    const val POP_FROM = 0.94f
+    const val POP_PEAK = 1.04f
     const val POP_PEAK_AT = 0.6f
 
-    /** The check's sizes in dp: the circle, its ring, the pressed circle and the target's width (the row is its height). */
-    const val CIRCLE = 24f
-    const val RING_WIDTH = 2f
+    /** PAPER check sizes in dp: 18x18 rx4 box, 1.5dp unchecked stroke, 32dp press highlight, 44dp minimum hit target. */
+    const val CIRCLE = 18f
+    const val CORNER_RADIUS = 4f
+    const val RING_WIDTH = 1.5f
     const val PRESSED = 32f
-    const val TARGET_WIDTH = 48f
+    const val TARGET_WIDTH = 44f
 }

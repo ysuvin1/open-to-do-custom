@@ -59,6 +59,7 @@ func (s *Server) registerAccountRoutes(mux *routes) {
 	// The Outlook add-in (outlook-add-in): its manifest and its static pages.
 	s.registerOutlookRoutes(mux)
 
+	mux.handle("GET /api/v1/private-font/{face}", ownerOnly("use the private font").SessionOnly().DemoDenied(), s.handlePrivateFont)
 	mux.handle("GET /api/v1/me", signedIn.Workspaces(), s.handleMe)
 	mux.handle("GET /api/v1/tokens", signedIn.FullTokens(), s.handleListTokens)
 	mux.handle("POST /api/v1/tokens", signedIn.Sensitive().DemoDenied(), s.handleCreateToken)

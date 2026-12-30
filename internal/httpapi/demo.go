@@ -315,6 +315,7 @@ var demoRules = []demoRule{
 	{"Import", true, prefix("/api/v1/import")},
 	// The whole-server archive (backups, multi-tenant-host): never on a demo.
 	{"Backups", false, exact("/api/v1/export/archive")},
+	{"Private font", false, prefix("/api/v1/private-font")},
 	{"End-to-end encryption", true, prefix("/api/v1/encryption")},
 	// iPhone push through the relay (ios-push-relay): every method, the due
 	// route too; the switch is fixed off on a demo instance.

@@ -16,7 +16,7 @@
 // the label in a lighter weight and tone, so "Wednesday 9 Dec" and "3" never read as one.
 import { createContext, use, type ReactNode } from 'react'
 import type { HueName } from '../tokens/palette'
-import { Icon } from '../Icon'
+import { PaperTriangle } from '../PaperMarks'
 import { CatalogueIcon } from '../CatalogueIcon'
 import { ReadAs } from '../Chips'
 import { t } from '../../lib/i18n'
@@ -59,7 +59,7 @@ export interface ListGroupHeaderProps {
 }
 
 /** The label's classes (precision-rows D4): one style whether the view or the user named the group; `kind` stays a hook for tests and drop targets. */
-const GROUP_LABEL = 'min-w-0 truncate text-meta font-semibold text-muted'
+const GROUP_LABEL = 'min-w-0 truncate text-body font-bold text-strong'
 
 
 /**
@@ -99,7 +99,7 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
             {/* In the checkboxes' column, the label then where the titles start (list-alignment D1). */}
             {/* On a board column and a phone's quiet heading, the chevron stays beside the label. */}
             {/* In a bar the 12 px glyph is centred over the 20 px checkboxes (4 px each side) and the label starts 8 px after them. */}
-            <Icon name="chevron-right" size="xs" className={`shrink-0 text-faint transition-transform duration-(--duration-ui) ${columns ? 'ms-1 me-1.5' : ''} ${collapsed ? '' : 'rotate-90'}`} />
+            <PaperTriangle expanded={!collapsed} className={columns ? 'ms-0.5 me-1.5' : ''} />
             {text}
           </button>
         ) : (

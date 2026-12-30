@@ -61,11 +61,11 @@ export default defineConfig({
         name: 'OpenTodo',
         short_name: 'OpenTodo',
         description: 'Your tasks, your server. Open-source, local-first task manager.',
-        theme_color: '#047857',
+        theme_color: '#ffffff',
         // The dark canvas (DARK_BAR in src/ui/tokens/accents.ts): a manifest has one splash
         // colour, and a bright flash on a phone in dark mode is worse than a dark splash
         // before a light app. appearance.test.ts pins it to DARK_BAR.
-        background_color: '#080d1d',
+        background_color: '#1b1d24',
         display: 'standalone',
         start_url: '/',
         scope: '/',

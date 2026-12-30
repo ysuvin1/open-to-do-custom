@@ -8,7 +8,7 @@ import { block, declarations, parseConstants, parseThemes } from '../../ui/token
 import { DERIVED_TOKENS } from '../../ui/tokens/pairs'
 import { parseRgba, substitute, toHex } from '../../ui/tokens/resolve'
 import { composite, rgbToLab } from '../colourMath'
-import { DARK_BAR, ACCENTS } from '../../ui/tokens/accents'
+import { DARK_BAR, LIGHT_BAR } from '../../ui/tokens/accents'
 import { CSS_TOKENS, THEME_TOKENS, cssName } from './tokens'
 import type { ThemeDocument, ThemeKind } from './format'
 
@@ -79,7 +79,7 @@ export function opentodoDocument(css: string, kind: ThemeKind): ThemeDocument {
     kind,
     seeds: { canvas: lit('canvas'), surface: lit('surface'), text: lit('text'), accent: lit('accent') },
     tokens: Object.fromEntries(THEME_TOKENS.map((n) => [n, resolvedHex(tokens, cssName(n))])),
-    bar: kind === 'light' ? ACCENTS[0].bar : DARK_BAR,
+    bar: kind === 'light' ? LIGHT_BAR : DARK_BAR,
   }
 }
 

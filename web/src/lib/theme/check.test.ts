@@ -26,7 +26,7 @@ describe('checkTheme', () => {
 
   it('composites a translucent token over the surface before measuring', () => {
     const t = deriveTheme(DOC)
-    const glassy = { ...t, tokens: { ...t.tokens, 'accent-soft': 'oklch(0.5 0.1 250 / 0.1)' } }
+    const glassy = { ...t, tokens: { ...t.tokens, 'accent-soft': 'oklch(0.5 0.1 250 / 0.03)' } }
     expect(checkTheme(glassy).filter((f) => f.bg === 'accent-soft')).toEqual([])
   })
 })

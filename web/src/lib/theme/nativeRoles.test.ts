@@ -87,7 +87,7 @@ describe('the theme event', () => {
     const probed: string[] = []
     const t = nativeTheme({ themes: {}, mode: 'system', density: 'comfortable', shown: 'light', probe: (s) => (probed.push(s), probe(s)) })
     expect(probed).toEqual(['light', 'dark'])
-    expect(t).toMatchObject({ light: stylesheetRoles('light'), dark: stylesheetRoles('dark'), radius: { chip: 6, control: 7, card: 8, surface: 10, popover: 12, phoneCard: 16 }, density: 'comfortable', typeface: 'inter' })
+    expect(t).toMatchObject({ light: stylesheetRoles('light'), dark: stylesheetRoles('dark'), radius: { chip: 6, control: 8, card: 10, surface: 10, popover: 10, phoneCard: 10 }, density: 'comfortable', typeface: 'inter' })
     expect(t).not.toHaveProperty('side')
     expect(validate('ShellTheme', t)).toBeNull()
   })
@@ -98,7 +98,7 @@ describe('the theme event', () => {
     const t = nativeTheme({ themes: { dark }, mode: 'dark', density: 'compact', shown: 'dark', probe: (s) => (probed.push(s), probe(s)) })
     expect(probed).toEqual(['light'])
     expect(t.dark).toEqual(rolesFromTokens(dark.tokens))
-    expect(t).toMatchObject({ side: 'dark', density: 'compact', typeface: 'serif', listSize: 15, titleWeight: 600, radius: { chip: 2, popover: 6, phoneCard: 16 } })
+    expect(t).toMatchObject({ side: 'dark', density: 'compact', typeface: 'serif', listSize: 15, titleWeight: 600, radius: { chip: 2, popover: 6, phoneCard: 10 } })
     expect(validate('ShellTheme', t)).toBeNull()
   })
 

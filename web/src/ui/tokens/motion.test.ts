@@ -8,7 +8,7 @@ const declarations = (name: string) => [...css.matchAll(new RegExp(`${name}\\s*:
 
 describe('motion tokens', () => {
   it('declares the moment and the spring exactly once, outside the no-motion block', () => {
-    expect(declarations('--duration-moment')).toEqual(['400ms', '0ms'])
+    expect(declarations('--duration-moment')).toEqual(['150ms', '0ms'])
     expect(declarations('--ease-spring')).toHaveLength(1)
   })
 

@@ -26,14 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -67,54 +65,52 @@ import app.opentodo.kit.Tokens
  * comes from the view; only the drawing is here.
  */
 
-/** The phone's card fill: the surface, raised in the dark (`bg-surface dark:bg-raised`). */
+/** PAPER single smooth sheet: rows sit directly on the canvas with 1dp dividers. */
 @Composable
-internal fun cardColor(): Color = Kit.current.let { it.color(if (it.dark) "raised" else "surface") }
+internal fun cardColor(): Color = Kit.current.color("canvas")
 
-internal val CARD_SHAPE = RoundedCornerShape(Tokens.Radius.PHONE_CARD.dp)
+internal val CARD_SHAPE = RoundedCornerShape(Tokens.Radius.CHIP.dp)
 
 /** Above this font scale the glance's cards stack, each the width of the page (2.5). */
 private const val STACK_SCALE = 1.3f
 
 /**
- * Today at a glance (TodayGlance): Up next the wide card on top, its time large, how soon and its
- * title; under it Done today with its ring, and Late in the danger tone. Either of the two takes
- * the whole row when the other is not there.
+ * Today at a glance (PAPER): one understated tinted core block when Up next exists
+ * (#E5E7EB99 light / #3D425099 dark, radius 6dp, padding 13dp/14dp, no border, no gradients/shadows),
+ * followed by a flat summary strip for Done today / Late.
  */
 @Composable
 internal fun Glance(tiles: List<ShellListTile>, modifier: Modifier, onTap: (ShellListTile) -> Unit) {
     val stacked = LocalDensity.current.fontScale > STACK_SCALE
     val next = tiles.firstOrNull { it.kind == "next" }
     val rest = tiles.filter { it.kind != "next" }
-    Column(modifier.fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         next?.let { NextCard(it, stacked) { onTap(it) } }
         if (stacked || rest.size < 2) rest.forEach { t -> SmallCard(t, Modifier.fillMaxWidth()) { onTap(t) } }
-        else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             rest.forEach { t -> SmallCard(t, Modifier.weight(1f)) { onTap(t) } }
         }
     }
 }
 
 @Composable
-private fun Modifier.glanceCard(t: ShellListTile, tappable: Boolean, fill: Brush, onTap: () -> Unit): Modifier {
+private fun Modifier.glanceCard(t: ShellListTile, tappable: Boolean, fill: Color, onTap: () -> Unit): Modifier {
     val kit = Kit.current
     return this
-        .shadow(2.dp, CARD_SHAPE, clip = false, ambientColor = kit.color("scrim"), spotColor = kit.color("scrim"))
         .clip(CARD_SHAPE)
         .background(fill)
         .let { if (tappable) it.clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onTap) else it }
         .semantics(mergeDescendants = true) { contentDescription = t.a11y }
-        .padding(16.dp)
+        .padding(horizontal = 14.dp, vertical = 13.dp)
 }
 
-/** A card's name above its figure: small capitals (`KICKER`). */
+/** A card's name above its figure. */
 @Composable
 private fun Kicker(text: String, color: String) {
     val kit = Kit.current
-    val locale = LocalConfiguration.current.locales[0]
     BasicText(
-        text.uppercase(locale),
-        style = kit.text(Tokens.Type.HINT, color).copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+        text,
+        style = kit.text(Tokens.Type.META, color).copy(fontWeight = FontWeight.Bold),
         maxLines = 2, overflow = TextOverflow.Ellipsis,
     )
 }
@@ -122,24 +118,30 @@ private fun Kicker(text: String, color: String) {
 @Composable
 private fun NextCard(t: ShellListTile, stacked: Boolean, onTap: () -> Unit) {
     val kit = Kit.current
-    val fill = Brush.verticalGradient(listOf(kit.color("accentSoft"), cardColor(), cardColor()))
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 88.dp).glanceCard(t, t.route != null, fill, onTap),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    // PAPER core background: line color at 60% alpha (#E5E7EB99 light / #3D425099 dark), no border.
+    val coreFill = kit.color("border").copy(alpha = 0.6f)
+    Column(
+        Modifier.fillMaxWidth().glanceCard(t, t.route != null, coreFill, onTap),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column {
-            Kicker(t.label, "accent")
-            if (t.value.isNotEmpty()) BasicText(t.value, style = kit.text(Tokens.Type.DISPLAY, "textStrong").copy(fontFeatureSettings = "tnum"), maxLines = 1)
-            // No time: the web card's sun badge (`sun` on the accent).
-            else Box(Modifier.padding(top = 4.dp).size(36.dp).clip(CircleShape).background(kit.color("accent")), contentAlignment = Alignment.Center) {
-                GlyphIcon(Glyph.SUN, kit.color("onAccent"), Modifier.size(16.dp))
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Kicker(t.label, "muted")
             t.note?.let { BasicText(it, style = kit.text(Tokens.Type.META, "muted"), maxLines = 1) }
         }
-        Box(Modifier.width(2.dp).heightIn(min = 56.dp).fillMaxHeight().clip(CircleShape).background(kit.color("accent").copy(alpha = 0.3f)))
-        BasicText(t.detail ?: "", Modifier.weight(1f), style = kit.text(Tokens.Type.TITLE, "textStrong"), maxLines = if (stacked) 4 else 2, overflow = TextOverflow.Ellipsis)
-        Chevron(kit.color("faint"), Modifier.size(16.dp))
+        if (t.value.isNotEmpty()) {
+            BasicText(
+                t.value,
+                style = kit.text(Tokens.Type.DISPLAY, "textStrong").copy(
+                    fontSize = 30.sp,
+                    lineHeight = 38.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.045f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Em) },
+                    fontFeatureSettings = "tnum",
+                ),
+                maxLines = 1,
+            )
+        }
+        BasicText(t.detail ?: "", style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.Bold), maxLines = if (stacked) 4 else 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -147,42 +149,37 @@ private fun NextCard(t: ShellListTile, stacked: Boolean, onTap: () -> Unit) {
 private fun SmallCard(t: ShellListTile, modifier: Modifier, onTap: () -> Unit) {
     val kit = Kit.current
     val late = t.kind == "late"
-    val fill = if (late) Brush.verticalGradient(listOf(kit.color("dangerSoft"), cardColor())) else Brush.verticalGradient(listOf(cardColor(), cardColor()))
     val tappable = t.route != null || t.section != null
-    Column(modifier.heightIn(min = 104.dp).glanceCard(t, tappable, fill, onTap), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.glanceCard(t, tappable, kit.color("canvas"), onTap), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Kicker(t.label, if (late) "danger" else "muted")
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (late) {
-                Box(Modifier.size(48.dp).clip(CircleShape).background(kit.color("danger")), contentAlignment = Alignment.Center) {
-                    AlertMark(kit.color("onAccent"), Modifier.size(20.dp))
-                }
-                BasicText(t.value, style = kit.text(Tokens.Type.DISPLAY, "danger").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                BasicText(t.value, style = kit.text(Tokens.Type.H2, "danger").copy(fontFeatureSettings = "tnum"), maxLines = 1)
             } else {
                 val done = t.done ?: 0L
                 val total = t.total ?: 0L
-                Ring(done, total, Modifier.size(48.dp))
+                Ring(done, total, Modifier.size(24.dp))
                 val figure = if (t.total != null) "$done" else t.value
                 Row(verticalAlignment = Alignment.Bottom) {
-                    BasicText(figure, style = kit.text(Tokens.Type.DISPLAY, "textStrong").copy(fontFeatureSettings = "tnum"), maxLines = 1)
-                    if (t.total != null) BasicText("/$total", Modifier.padding(bottom = 3.dp), style = kit.text(Tokens.Type.H2, "faint").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                    BasicText(figure, style = kit.text(Tokens.Type.H2, "textStrong").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+                    if (t.total != null) BasicText("/$total", Modifier.padding(bottom = 1.dp), style = kit.text(Tokens.Type.BODY, "muted").copy(fontFeatureSettings = "tnum"), maxLines = 1)
                 }
             }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                when {
-                    late -> Chevron(kit.color("faint"), Modifier.size(16.dp))
-                    t.note != null -> BasicText(t.note!!, style = kit.text(Tokens.Type.META, "muted").copy(fontFeatureSettings = "tnum"), maxLines = 1)
+            if (!late && t.note != null) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    BasicText(t.note!!, style = kit.text(Tokens.Type.META, "muted").copy(fontFeatureSettings = "tnum"), maxLines = 1)
                 }
             }
         }
     }
 }
 
-/** The day's progress (Ring): a faint track and the done share in the accent. */
+/** The day's progress (Ring): flat monochrome track and accent arc (no gradients). */
 @Composable
 private fun Ring(done: Long, total: Long, modifier: Modifier) {
     val kit = Kit.current
-    val track = kit.color("muted").copy(alpha = 0.15f)
-    val arc = Brush.linearGradient(listOf(kit.color("accent"), kit.color("info")))
+    val track = kit.color("border")
+    val arc = kit.color("accent")
     val share = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
     Canvas(modifier) {
         val w = size.minDimension * 3.5f / 36f
@@ -202,6 +199,21 @@ private fun AlertMark(color: Color, modifier: Modifier) {
         drawCircle(color, s / 2 - w / 2, style = Stroke(w))
         drawLine(color, Offset(s / 2, s * 0.3f), Offset(s / 2, s * 0.55f), w, StrokeCap.Round)
         drawCircle(color, w * 0.6f, Offset(s / 2, s * 0.72f))
+    }
+}
+
+/** PAPER disclosure triangle (M3 5.5H15L9 13.5Z in 18x18 coordinates), rotated -90deg when closed. */
+@Composable
+internal fun PaperTriangleIcon(color: Color, open: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier.rotate(if (open) 0f else -90f)) {
+        val s = size.minDimension
+        val p = Path().apply {
+            moveTo(s * (3f / 18f), s * (5.5f / 18f))
+            lineTo(s * (15f / 18f), s * (5.5f / 18f))
+            lineTo(s * (9f / 18f), s * (13.5f / 18f))
+            close()
+        }
+        drawPath(p, color)
     }
 }
 
@@ -280,12 +292,10 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Chevron(kit.color("muted"), Modifier.size(12.dp).rotate(if (open) 90f else 0f))
-            BasicText(section.title ?: "", Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.META, "textStrong").copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PaperTriangleIcon(kit.color("textStrong"), open, Modifier.size(14.dp))
+            BasicText(section.title ?: "", Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.H3, "textStrong"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             section.count?.let { n ->
-                Box(Modifier.heightIn(min = 18.dp).clip(CircleShape).background(kit.color("selected")).padding(horizontal = 7.dp), contentAlignment = Alignment.Center) {
-                    BasicText("$n", style = kit.text(Tokens.Type.HINT, "muted").copy(fontFeatureSettings = "tnum"))
-                }
+                BasicText("$n", style = kit.text(Tokens.Type.META, "muted").copy(fontFeatureSettings = "tnum"))
             }
         }
         if (open && actions.isNotEmpty()) {
@@ -311,24 +321,21 @@ internal fun GroupHeading(section: ShellListSection, open: Boolean, modifier: Mo
     }
 }
 
-/** "Reschedule ▾": a pill in the danger tone that opens its actions. */
+/** "Reschedule ▾": flat badge-radius button in the danger tone. */
 @Composable
 private fun MenuPill(label: String, onClick: () -> Unit) {
     val kit = Kit.current
     Row(
-        Modifier.heightIn(min = 32.dp).clip(CircleShape).background(kit.color("dangerSoft"))
+        Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(Tokens.Radius.CHIP.dp)).background(kit.color("dangerSoft"))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BasicText(label, style = kit.text(Tokens.Type.META, "danger").copy(fontWeight = FontWeight.Medium), maxLines = 1)
-        Chevron(kit.color("danger"), Modifier.size(10.dp).rotate(90f))
+        BasicText(label, style = kit.text(Tokens.Type.META, "danger").copy(fontWeight = FontWeight.Bold), maxLines = 1)
+        PaperTriangleIcon(kit.color("danger"), open = true, Modifier.size(10.dp))
     }
 }
 
-/** The shape of a row on its group's card: the first rounds the top, the last the bottom. */
-internal fun rowShape(first: Boolean, last: Boolean): Shape {
-    val r = Tokens.Radius.PHONE_CARD.dp
-    return RoundedCornerShape(topStart = if (first) r else 0.dp, topEnd = if (first) r else 0.dp, bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp)
-}
+/** PAPER single smooth sheet: rows are flat rectangles separated by 1dp hairlines, not nested rounded cards. */
+internal fun rowShape(first: Boolean, last: Boolean): Shape = RectangleShape

@@ -66,8 +66,8 @@ describe('derivation from seeds', () => {
   })
 
   it('fills a partial radius scale in proportion to the nearest given step', () => {
-    expect(radiusScale({ card: 4 })).toEqual({ chip: 3, control: 4, card: 4, surface: 5, popover: 6 })
-    expect(radiusScale({ chip: 0, popover: 20 })).toEqual({ chip: 0, control: 0, card: 0, surface: 17, popover: 20 })
+    expect(radiusScale({ card: 4 })).toEqual({ chip: 2, control: 3, card: 4, surface: 4, popover: 4 })
+    expect(radiusScale({ chip: 0, popover: 20 })).toEqual({ chip: 0, control: 0, card: 0, surface: 20, popover: 20 })
   })
 
   it('maps type to a font stack and a list size, never a remote font', () => {

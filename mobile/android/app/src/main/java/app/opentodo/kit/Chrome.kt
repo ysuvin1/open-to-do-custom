@@ -54,9 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -89,54 +86,112 @@ fun rememberHaptics(): (String) -> Unit {
 }
 
 /**
- * The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft
- * washes behind the title, the accent at the start and info at the end. It rises from the canvas
- * under the status bar ([Gestures.Header.GLOW_MASK]) and fades out before the rows.
+ * PAPER theme uses a clean flat paper sheet with no decorative header gradients.
+ * Kept as a no-op composable so existing call sites stay source-compatible.
  */
 @Composable
 fun PageGlow(modifier: Modifier = Modifier, hue: Color? = null) {
-    val kit = Kit.current
-    // A project's or a label's colour takes the accent's place (`.phone-glow[data-hue]`).
-    val accent = hue ?: kit.color("accent")
-    val info = kit.color("info")
-    Box(
-        modifier.fillMaxWidth().height(Gestures.Header.GLOW_HEIGHT.dp)
-            // The mask needs its own layer: DstIn keeps the washes only where the mask is opaque.
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawBehind {
-                fun wash(color: Color, alpha: Float, cx: Float, cy: Float, rx: Float, ry: Float) {
-                    val radius = size.width * rx
-                    // An ellipse: a circle of the horizontal radius, scaled down vertically to the vertical one.
-                    scale(1f, (size.height * ry) / radius, Offset(size.width * cx, size.height * cy)) {
-                        drawCircle(Brush.radialGradient(0f to color.copy(alpha = alpha), 0.7f to color.copy(alpha = 0f), center = Offset(size.width * cx, size.height * cy), radius = radius), radius, Offset(size.width * cx, size.height * cy))
-                    }
-                }
-                wash(accent, Gestures.Header.GLOW_ACCENT, 0.14f, 0.39f, 0.75f, 0.41f)
-                wash(info, Gestures.Header.GLOW_INFO, 0.92f, 0.43f, 0.6f, 0.36f)
-                val (from, full, hold, gone) = Gestures.Header.GLOW_MASK.toList()
-                drawRect(
-                    Brush.verticalGradient(0f to Color.Transparent, from to Color.Transparent, full to Color.Black, hold to Color.Black, gone to Color.Transparent),
-                    blendMode = BlendMode.DstIn,
-                )
-            },
-    )
+    // Intentionally empty: PAPER forbids header wash gradients.
 }
 
 /**
- * A page's large title with its lead line (`PhonePageHeader`): the display size, 4 dp inside the
- * 16 dp gutter. A screen frosts [PageHeader] once it has scrolled past it (`Gestures.Header.barShown`).
+ * PAPER 68x68 thin line title icon (viewBox 0..60, stroke 1.32, round cap/join, fit x 10..50, y 5..55,
+ * offset -10dp left) drawn above the page heading using straight lines and circles only.
+ */
+@Composable
+fun PaperTitleIcon(title: String, modifier: Modifier = Modifier) {
+    val color = Kit.current.color("textStrong")
+    val kind = remember(title) {
+        val k = title.lowercase()
+        when {
+            k.contains("today") || k.contains("오늘") -> "today"
+            k.contains("inbox") || k.contains("받은") -> "inbox"
+            k.contains("upcoming") || k.contains("예정") || k.contains("calendar") || k.contains("캘린더") -> "calendar"
+            k.contains("project") || k.contains("프로젝트") -> "projects"
+            k.contains("note") || k.contains("노트") || k.contains("메모") -> "notes"
+            else -> "default"
+        }
+    }
+    Canvas(modifier.offset(x = (-10).dp).size(68.dp)) {
+        val u = size.minDimension / 60f
+        val stroke = Stroke(width = 1.32f * u, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        fun pt(x: Float, y: Float) = Offset(x * u, y * u)
+        when (kind) {
+            "today" -> {
+                drawCircle(color, 10f * u, pt(30f, 30f), style = stroke)
+                drawLine(color, pt(30f, 9f), pt(30f, 15f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(30f, 45f), pt(30f, 51f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(11f, 30f), pt(17f, 30f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(43f, 30f), pt(49f, 30f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(16.5f, 16.5f), pt(20.5f, 20.5f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(39.5f, 39.5f), pt(43.5f, 43.5f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(43.5f, 16.5f), pt(39.5f, 20.5f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(20.5f, 39.5f), pt(16.5f, 43.5f), stroke.width, StrokeCap.Round)
+            }
+            "inbox" -> {
+                drawLine(color, pt(12f, 32f), pt(12f, 48f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(12f, 48f), pt(48f, 48f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(48f, 48f), pt(48f, 32f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(12f, 32f), pt(22f, 32f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(38f, 32f), pt(48f, 32f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(22f, 32f), pt(25f, 38f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(25f, 38f), pt(35f, 38f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(35f, 38f), pt(38f, 32f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(30f, 11f), pt(30f, 28f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(23f, 22f), pt(30f, 29f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(30f, 29f), pt(37f, 22f), stroke.width, StrokeCap.Round)
+            }
+            "calendar" -> {
+                drawRect(color, pt(12f, 14f), androidx.compose.ui.geometry.Size(36f * u, 36f * u), style = stroke)
+                drawLine(color, pt(12f, 24f), pt(48f, 24f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(22f, 9f), pt(22f, 17f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(38f, 9f), pt(38f, 17f), stroke.width, StrokeCap.Round)
+                drawCircle(color, 2f * u, pt(22f, 33f), style = stroke)
+                drawCircle(color, 2f * u, pt(30f, 33f), style = stroke)
+                drawCircle(color, 2f * u, pt(38f, 33f), style = stroke)
+            }
+            "projects" -> {
+                drawLine(color, pt(12f, 15f), pt(26f, 15f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(26f, 15f), pt(30f, 20f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(30f, 20f), pt(48f, 20f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(48f, 20f), pt(48f, 48f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(48f, 48f), pt(12f, 48f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(12f, 48f), pt(12f, 15f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(18f, 30f), pt(42f, 30f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(18f, 38f), pt(36f, 38f), stroke.width, StrokeCap.Round)
+            }
+            "notes" -> {
+                drawRect(color, pt(14f, 9f), androidx.compose.ui.geometry.Size(32f * u, 42f * u), style = stroke)
+                drawLine(color, pt(20f, 20f), pt(40f, 20f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(20f, 29f), pt(40f, 29f), stroke.width, StrokeCap.Round)
+                drawLine(color, pt(20f, 38f), pt(33f, 38f), stroke.width, StrokeCap.Round)
+            }
+            else -> {
+                drawCircle(color, 4f * u, pt(17f, 18f), style = stroke)
+                drawLine(color, pt(26f, 18f), pt(48f, 18f), stroke.width, StrokeCap.Round)
+                drawCircle(color, 4f * u, pt(17f, 30f), style = stroke)
+                drawLine(color, pt(26f, 30f), pt(48f, 30f), stroke.width, StrokeCap.Round)
+                drawCircle(color, 4f * u, pt(17f, 42f), style = stroke)
+                drawLine(color, pt(26f, 42f), pt(42f, 42f), stroke.width, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+/**
+ * A page's large title with its 68dp thin SVG-style title icon and lead line (PAPER 26/700, 20dp gutter).
  */
 @Composable
 fun PageTitle(title: String, modifier: Modifier = Modifier, lead: String? = null, mark: Color? = null) {
     val kit = Kit.current
-    Column(modifier.fillMaxWidth().padding(start = (Tokens.Space.PAGE_GUTTER + 4).dp, end = Tokens.Space.PAGE_GUTTER.dp, top = 4.dp, bottom = 16.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = Tokens.Space.PAGE_GUTTER.dp, end = Tokens.Space.PAGE_GUTTER.dp, top = 4.dp, bottom = 16.dp)) {
+        if (title.isNotEmpty()) PaperTitleIcon(title)
         if (mark == null) BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
-        // A project's dot before its name, as the phone's header leads with its mark (native-lists-polish D3).
         else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(12.dp).background(mark, CircleShape))
             BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.DISPLAY, "textStrong"))
         }
-        if (lead != null) BasicText(lead, Modifier.padding(top = 2.dp), style = kit.text(Tokens.Type.PROSE, "muted"))
+        if (lead != null) BasicText(lead, Modifier.padding(top = 4.dp), style = kit.text(Tokens.Type.BODY, "muted"))
     }
 }
 

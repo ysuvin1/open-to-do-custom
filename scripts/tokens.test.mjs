@@ -12,49 +12,49 @@ const reference = JSON.parse(readFileSync(join(ROOT, 'web/src/lib/theme/referenc
 const t = nativeTokens(css, reference)
 
 test('the static tokens are the stylesheet values', () => {
-  assert.deepEqual(t.space, { 'page-gutter': 16, 'page-top': 8, 'page-row': 40, 'page-gap': 12, 'page-section': 24 })
-  assert.deepEqual(t.radius, { chip: 6, control: 7, card: 8, surface: 10, popover: 12, 'phone-card': 16 })
-  assert.deepEqual(t.size, { row: 36, 'row-touch': 44, 'phone-row': 48, 'phone-row-compact': 44, 'hit-target': 44 })
-  assert.deepEqual(t.duration, { ui: 120, emphasis: 250, moment: 400 })
-  assert.deepEqual(t.ease, { calm: [0.2, 0.8, 0.2, 1], spring: [0.22, 1, 0.36, 1] })
-  assert.deepEqual(t.type.body, { size: 13, lineHeight: 20, weight: 400, tracking: 0 })
-  assert.deepEqual(t.type.hint, { size: 11.5, lineHeight: 16, weight: 500, tracking: 0 })
-  assert.deepEqual(t.type.display, { size: 28, lineHeight: 34, weight: 650, tracking: -0.025 })
+  assert.deepEqual(t.space, { 'page-gutter': 20, 'page-top': 8, 'page-row': 40, 'page-gap': 12, 'page-section': 20 })
+  assert.deepEqual(t.radius, { chip: 6, control: 8, card: 10, surface: 10, popover: 10, 'phone-card': 10 })
+  assert.deepEqual(t.size, { row: 38, 'row-touch': 44, 'phone-row': 48, 'phone-row-compact': 44, 'hit-target': 44 })
+  assert.deepEqual(t.duration, { ui: 150, emphasis: 150, moment: 150 })
+  assert.deepEqual(t.ease, { calm: [0, 0, 0.2, 1], spring: [0, 0, 0.2, 1] })
+  assert.deepEqual(t.type.body, { size: 15, lineHeight: 22, weight: 400, tracking: 0 })
+  assert.deepEqual(t.type.hint, { size: 12, lineHeight: 16, weight: 400, tracking: 0 })
+  assert.deepEqual(t.type.display, { size: 26, lineHeight: 34, weight: 700, tracking: -0.04 })
 })
 
 test('a token changed in the stylesheet changes the native one', () => {
-  const edited = css.replace('--duration-ui: 120ms;', '--duration-ui: 140ms;').replace('--spacing-page-gutter: 1rem;', '--spacing-page-gutter: 1.25rem;')
+  const edited = css.replace('--duration-ui: 150ms;', '--duration-ui: 140ms;').replace('--spacing-page-gutter: 1.25rem;', '--spacing-page-gutter: 1.5rem;')
   const e = nativeTokens(edited, reference)
   assert.equal(e.duration.ui, 140)
-  assert.equal(e.space['page-gutter'], 20)
+  assert.equal(e.space['page-gutter'], 24)
   assert.match(tokensKotlin(e), /const val UI = 140\n/)
-  assert.match(tokensSwift(e), /static let pageGutter: Double = 20\n/)
+  assert.match(tokensSwift(e), /static let pageGutter: Double = 24\n/)
 })
 
 test('a missing token fails instead of writing a guess', () => {
-  assert.throws(() => nativeTokens(css.replace('--duration-moment: 400ms;', ''), reference), /--duration-moment/)
+  assert.throws(() => nativeTokens(css.replace('--duration-moment: 150ms;', ''), reference), /--duration-moment/)
 })
 
 test('the fallback roles are OpenTodo Light and Dark in sRGB', () => {
   assert.equal(oklchHex([1, 0, 0, 1]), '#ffffff')
   assert.equal(oklchHex([0, 0, 0, 0.5]), '#00000080')
-  // Emerald, the default accent, as the web app draws it.
-  assert.equal(t.light.accent, '#047857')
-  assert.equal(t.light.surface, '#ffffff')
+  // PAPER Light default emphasis1 and card surface.
+  assert.equal(t.light.accent, '#111828')
+  assert.equal(t.light.surface, '#fffffe')
   const roles = nativeRoleNames(reference)
   assert.ok(roles.includes('p1') && roles.includes('hue-slate-text') && !roles.includes('chart-base'))
   assert.deepEqual(Object.keys(t.dark), roles.map(roleName))
   for (const side of [t.light, t.dark]) for (const [k, v] of Object.entries(side)) assert.match(v, /^#[0-9a-f]{6}([0-9a-f]{2})?$/, k)
-  // A translucent role keeps its alpha: the scrim.
+  // A translucent role keeps its alpha: the scrim (40% dark = 0x66).
   assert.equal(t.light.scrim.length, 9)
 })
 
 test('both files carry every role, as ARGB on Android and RGBA on iOS', () => {
   const kt = tokensKotlin(t)
   const sw = tokensSwift(t)
-  assert.match(kt, /"accent" to 0xFF047857L,/)
-  assert.match(sw, /"accent": 0x047857FF,/)
-  assert.match(kt, /"scrim" to 0x59[0-9A-F]{6}L,/)
+  assert.match(kt, /"accent" to 0xFF111828L,/)
+  assert.match(sw, /"accent": 0x111828FF,/)
+  assert.match(kt, /"scrim" to 0x66[0-9A-F]{6}L,/)
   for (const k of Object.keys(t.light)) {
     assert.ok(kt.includes(`"${k}" to `), k)
     assert.ok(sw.includes(`"${k}": `), k)

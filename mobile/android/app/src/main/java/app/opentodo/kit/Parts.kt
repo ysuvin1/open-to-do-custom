@@ -46,7 +46,7 @@ import app.opentodo.SurfaceChannel
 import org.json.JSONObject
 import kotlin.math.abs
 
-/** A text button of the kit: the label in the accent, the meta size, the press in the kit's ripple. */
+/** A text button of the kit: PAPER 44dp hit target, 15/700 or 13/700 weight, radius 8dp. */
 @Composable
 fun KitTextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, role: String = "accent") {
     val kit = Kit.current
@@ -56,40 +56,39 @@ fun KitTextButton(label: String, onClick: () -> Unit, modifier: Modifier = Modif
             .defaultMinSize(minHeight = Tokens.Size.HIT_TARGET.dp)
             .clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .clickable(remember { MutableInteractionSource() }, kit.ripple, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        style = kit.text(Tokens.Type.META, role).copy(fontWeight = FontWeight.Medium),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        style = kit.text(Tokens.Type.META, role).copy(fontWeight = FontWeight.Bold),
     )
 }
 
 /**
- * The phone's group header (native-kit D4, `ListGroupHeader`): the label in the meta size, its
- * count in a pill, and an optional text action (for example Reschedule). A heading for screen readers.
+ * The phone's group header (PAPER): 15/700 title, plain tabular count (no artificial pill badge), and optional action.
  */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, count: Int? = null, countLabel: String? = null, action: String? = null, onAction: () -> Unit = {}) {
     val kit = Kit.current
-    Row(modifier.fillMaxWidth().heightIn(min = 36.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BasicText(title, Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.META, "text").copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Row(modifier.fillMaxWidth().heightIn(min = 38.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BasicText(title, Modifier.weight(1f, fill = false), style = kit.text(Tokens.Type.H3, "textStrong"), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (count != null) {
-                Box(
-                    Modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).background(kit.color("selected"), CircleShape).padding(horizontal = 6.dp)
-                        .semantics { countLabel?.let { contentDescription = it } },
-                    contentAlignment = Alignment.Center,
-                ) { BasicText("$count", style = kit.text(Tokens.Type.HINT, "muted").copy(fontFeatureSettings = "tnum")) }
+                BasicText(
+                    "$count",
+                    Modifier.semantics { countLabel?.let { contentDescription = it } },
+                    style = kit.text(Tokens.Type.META, "muted").copy(fontFeatureSettings = "tnum"),
+                )
             }
         }
         if (action != null) KitTextButton(action, onAction)
     }
 }
 
-/** The phone's calm empty state (`EmptyState`): a title, an optional line and an optional text action. */
+/** The phone's calm empty state (PAPER): left-aligned title, optional line, and optional action. */
 @Composable
 fun EmptyState(title: String, modifier: Modifier = Modifier, detail: String? = null, action: String? = null, onAction: () -> Unit = {}) {
     val kit = Kit.current
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.BODY, "text").copy(fontWeight = FontWeight.Medium, textAlign = TextAlign.Center))
-        if (detail != null) BasicText(detail, Modifier.widthIn(max = 384.dp), style = kit.text(Tokens.Type.META, "muted").copy(textAlign = TextAlign.Center))
+    Column(modifier.fillMaxWidth().padding(horizontal = Tokens.Space.PAGE_GUTTER.dp, vertical = 24.dp), horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BasicText(title, Modifier.semantics { heading() }, style = kit.text(Tokens.Type.BODY, "textStrong").copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Start))
+        if (detail != null) BasicText(detail, Modifier.widthIn(max = 384.dp), style = kit.text(Tokens.Type.META, "muted").copy(textAlign = TextAlign.Start))
         if (action != null) KitTextButton(action, onAction)
     }
 }
@@ -137,7 +136,7 @@ fun UndoToast(message: String, undoLabel: String, onUndo: () -> Unit, onGone: ()
                     if (abs(offset.value) > width * Undo.DISMISS_AT) onGone() else offset.animateTo(0f)
                 },
             )
-            .shadow(8.dp, RoundedCornerShape(Tokens.Radius.CONTROL.dp))
+            .shadow(4.dp, RoundedCornerShape(Tokens.Radius.CONTROL.dp), ambientColor = kit.color("scrim"), spotColor = kit.color("scrim"))
             .border(BorderStroke(1.dp, kit.color("border")), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .background(kit.color("surface"), RoundedCornerShape(Tokens.Radius.CONTROL.dp))
             .padding(start = 12.dp, end = 4.dp)

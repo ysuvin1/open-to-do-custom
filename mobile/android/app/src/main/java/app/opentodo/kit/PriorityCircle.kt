@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -93,22 +95,29 @@ fun PriorityCircle(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // The pressed colour keeps to a 32 dp circle around the glyph (touch-pressed-states).
-        Box(Modifier.size(Check.PRESSED.dp).clip(CircleShape).indication(interaction, kit.ripple), contentAlignment = Alignment.Center) {
+        // PAPER 18x18 rx4 completion checkbox with 44dp hit target.
+        Box(Modifier.size(Check.PRESSED.dp).clip(RoundedCornerShape(Tokens.Radius.CONTROL.dp)).indication(interaction, kit.ripple), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(Check.CIRCLE.dp).scale(scale.value)) {
-                val r = size.minDimension / 2
+                val s = size.minDimension
+                val rx = CornerRadius(Check.CORNER_RADIUS.dp.toPx(), Check.CORNER_RADIUS.dp.toPx())
                 if (Check.filled(shown)) {
-                    drawCircle(fill, r)
-                    val s = size.minDimension
+                    drawRoundRect(fill, topLeft = Offset.Zero, size = Size(s, s), cornerRadius = rx)
                     val path = Path().apply {
-                        moveTo(s * 0.3f, s * 0.52f)
-                        lineTo(s * 0.44f, s * 0.66f)
-                        lineTo(s * 0.71f, s * 0.38f)
+                        // Exact PAPER check path M5 9.3L8 12L13 6.5 in 18x18 coordinates.
+                        moveTo(s * (5f / 18f), s * (9.3f / 18f))
+                        lineTo(s * (8f / 18f), s * (12f / 18f))
+                        lineTo(s * (13f / 18f), s * (6.5f / 18f))
                     }
                     drawPath(path, mark, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 } else {
                     val w = Check.RING_WIDTH.dp.toPx()
-                    drawCircle(ring, r - w / 2, Offset(r, r), style = Stroke(width = w))
+                    drawRoundRect(
+                        ring,
+                        topLeft = Offset(w / 2f, w / 2f),
+                        size = Size(s - w, s - w),
+                        cornerRadius = rx,
+                        style = Stroke(width = w),
+                    )
                 }
             }
         }

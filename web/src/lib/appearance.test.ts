@@ -119,7 +119,7 @@ describe('applyAppearance', () => {
     expect(root.getAttribute('data-theme')).toBe('dark')
     expect(root.getAttribute('data-accent')).toBe('orange')
     expect(document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!.content).toBe('dark')
-    expect(metas()).toEqual([['#080d1d', '']])
+    expect(metas()).toEqual([['#1b1d24', '']])
     expect(JSON.parse(localStorage.getItem(CACHE_KEY)!)).toEqual({ mode: 'dark', accent: 'orange', bar: '#c2410c' })
   })
 
@@ -130,7 +130,7 @@ describe('applyAppearance', () => {
     const root = document.documentElement
     expect(root.hasAttribute('data-theme')).toBe(false)
     expect(root.hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#ffffff', '(prefers-color-scheme: light)'], ['#1b1d24', '(prefers-color-scheme: dark)']])
   })
 })
 
@@ -181,9 +181,9 @@ describe('custom accent', () => {
     expect(cachedCustom('#1f6feb')).toBeNull()
     // System mode: the derived light accent in light, the dark canvas in dark.
     applyAppearance({ mode: 'system', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#080d1d', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([[v.light, '(prefers-color-scheme: light)'], ['#1b1d24', '(prefers-color-scheme: dark)']])
     applyAppearance({ mode: 'dark', accent: 'custom', custom: '#000080' }, document, v)
-    expect(metas()).toEqual([['#080d1d', '']])
+    expect(metas()).toEqual([['#1b1d24', '']])
     // Back to a built-in theme: the inline values are cleared.
     applyAppearance({ mode: 'light', accent: 'blue', custom: '#000080' })
     expect(root().getAttribute('data-accent')).toBe('blue')
@@ -194,7 +194,7 @@ describe('custom accent', () => {
   it('a custom accent without derived values shows the default accent', () => {
     applyAppearance({ mode: 'light', accent: 'custom', custom: '#1f6feb' })
     expect(root().hasAttribute('data-accent')).toBe(false)
-    expect(metas()).toEqual([['#047857', '']])
+    expect(metas()).toEqual([['#ffffff', '']])
   })
 
   it('a malformed cache is not used', () => {
@@ -313,7 +313,7 @@ describe('applyAppearance with a theme (theme-engine D4, D8)', () => {
     // happy-dom reports a light scheme: the light side is OpenTodo Light, exactly as without a theme.
     expect(document.documentElement.hasAttribute('data-ot-theme')).toBe(false)
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
-    expect(metas()).toEqual([['#047857', '(prefers-color-scheme: light)'], ['#2e3440', '(prefers-color-scheme: dark)']])
+    expect(metas()).toEqual([['#ffffff', '(prefers-color-scheme: light)'], ['#2e3440', '(prefers-color-scheme: dark)']])
   })
 
   it('the OpenTodo themes write no sheet and keep the bars as before', () => {

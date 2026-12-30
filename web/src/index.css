@@ -23,6 +23,42 @@
     U+2000-206F, U+20A0-20CF, U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* User-selected Apple SD Gothic Neo; local installed faces only in distributable source.
+   The private build can additionally bundle the user-provided/extracted faces. */
+@font-face {
+  font-family: "OpenTodo Apple Gothic";
+  src: local("AppleSDGothicNeo-Medium"), local("Apple SD Gothic Neo Medium");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenTodo Apple Gothic";
+  src: local("AppleSDGothicNeo-Bold"), local("Apple SD Gothic Neo Bold");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Optional same-origin font resource, activated only after confirmed owner login. */
+@font-face {
+  font-family: "OpenTodo Private Gothic";
+  src: local("AppleSDGothicNeo-Medium"), local("Apple SD Gothic Neo Medium"), url("/api/v1/private-font/medium") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "OpenTodo Private Gothic";
+  src: local("AppleSDGothicNeo-Bold"), local("Apple SD Gothic Neo Bold"), url("/api/v1/private-font/bold") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root[data-private-font] {
+  --ot-default-font: "OpenTodo Private Gothic", "OpenTodo Apple Gothic", "Apple SD Gothic Neo", "OpenTodo Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
 /* `dark:` follows the same two conditions as the tokens: the system preference
    (unless a [data-theme="light"] ancestor opts out) or a [data-theme="dark"] ancestor. */
 @custom-variant dark {
@@ -57,23 +93,25 @@
    width below. Use them as px-page-gutter, -mx-page-gutter, pt-page-top, min-h-page-row,
    mb-page-gap, space-y-page-section. */
 @theme {
-  --spacing-page-gutter: 1rem;
+  --spacing-page-gutter: 1.25rem;
   --spacing-page-top: 0.5rem;
   --spacing-page-row: 2.5rem;
   --spacing-page-gap: 0.75rem;
-  --spacing-page-section: 1.5rem;
+  --spacing-page-section: 1.25rem;
 }
 @media (min-width: 48rem) {
-  :root { --spacing-page-gutter: 1.5rem; }
+  :root { --spacing-page-gutter: 1.25rem; }
 }
 
 @theme inline {
   /* A theme may set --ot-font (theme-engine D1: a system, serif, monospace or installed
-     font, never one from another host); without it the bundled Inter applies. */
-  --font-sans: var(--ot-font, "OpenTodo Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+     font, never one from another host); Paper prefers the installed Apple Gothic with bundled Inter fallback. */
+  --font-sans: var(--ot-font, var(--ot-default-font, "OpenTodo Apple Gothic", "Apple SD Gothic Neo", "OpenTodo Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif));
   --color-canvas: var(--ot-canvas);
   --color-surface: var(--ot-surface);
   --color-raised: var(--ot-raised);
+  --color-inner: var(--ot-inner);
+  --color-core: var(--ot-core);
   /* Precision surfaces (precision-tokens D1): popovers, hover, the selected nav item and row. */
   --color-pop: var(--ot-pop);
   --color-hover: var(--ot-hover);
@@ -111,6 +149,7 @@
   --color-info-soft: var(--ot-info-soft);
   --color-muted: var(--ot-muted);
   --color-faint: var(--ot-faint);
+  --color-paper-muted: var(--ot-paper-muted);
   /* Buy Me a Coffee's brand yellow, for its one button (welcome-note); the same in every theme. */
   --color-coffee: var(--ot-coffee);
   --color-on-coffee: var(--ot-on-coffee);
@@ -135,41 +174,30 @@
   --border-color-soft: var(--ot-border-soft);
   --border-color-input: var(--ot-border-input);
   --border-color-strong: var(--ot-line-strong);
-  /* Precision type (precision-tokens D2): the list and control step is one token,
-     --ot-text-list (13 px); set it to 0.875rem for 14 px. Prose (notes, help, the
-     briefing) keeps 15 px through --text-prose. The steps under 16 px read --ot-text-*
-     variables, so a text field on a touch screen can raise them to 16 px (#724, the
-     base layer below). */
-  --text-hint: var(--ot-text-hint); --text-hint--line-height: 1rem; --text-hint--font-weight: 500;
-  --text-meta: var(--ot-text-meta); --text-meta--line-height: 1.125rem;
-  --text-body: var(--ot-text-list); --text-body--line-height: 1.25rem;
+  /* PAPER type scale: core 30/700, heading 26/700, subheading 18/700, body 15/400, label 13/400, min 12. */
+  --text-hint: var(--ot-text-hint); --text-hint--line-height: 1rem; --text-hint--font-weight: 400;
+  --text-meta: var(--ot-text-meta); --text-meta--line-height: 1.25rem;
+  --text-body: var(--ot-text-list); --text-body--line-height: 1.375rem;
   --text-prose: var(--ot-text-prose); --text-prose--line-height: 1.5rem;
-  /* Headings and the display step (tokens-v2 D7): weight 600, tighter tracking as the size grows. */
-  --text-h3: var(--ot-text-h3); --text-h3--line-height: 1.25rem; --text-h3--font-weight: 600;
-  /* The title step (sidebar-brand-and-row-grid D5): the docked task panel's title, between the section heading and the page's. */
-  --text-title: 1rem; --text-title--line-height: 1.5rem; --text-title--font-weight: 600; --text-title--letter-spacing: -0.005em;
-  --text-h2: 1.25rem; --text-h2--line-height: 1.75rem; --text-h2--font-weight: 600; --text-h2--letter-spacing: -0.01em;
-  --text-h1: 1.375rem; --text-h1--line-height: 1.75rem; --text-h1--font-weight: 600; --text-h1--letter-spacing: -0.015em;
-  --text-display: 1.75rem; --text-display--line-height: 2.125rem; --text-display--font-weight: 650; --text-display--letter-spacing: -0.025em;
-  /* Precision radii (precision-tokens D3): row 6, control 7, card 8, the inset surface 10, popover 12.
-     A theme may set its own scale through --ot-radius-* (theme-engine D1). */
+  --text-h3: var(--ot-text-h3); --text-h3--line-height: 1.375rem; --text-h3--font-weight: 700;
+  --text-title: 1.125rem; --text-title--line-height: 1.625rem; --text-title--font-weight: 700; --text-title--letter-spacing: -0.02em;
+  --text-h2: 1.125rem; --text-h2--line-height: 1.625rem; --text-h2--font-weight: 700; --text-h2--letter-spacing: -0.02em;
+  --text-h1: 1.625rem; --text-h1--line-height: 2.125rem; --text-h1--font-weight: 700; --text-h1--letter-spacing: -0.04em;
+  --text-display: 1.625rem; --text-display--line-height: 2.125rem; --text-display--font-weight: 700; --text-display--letter-spacing: -0.04em;
+  --text-core: 1.875rem; --text-core--line-height: 2.375rem; --text-core--font-weight: 700; --text-core--letter-spacing: -0.045em;
+  /* PAPER radii: badge 6, button 8, card/surface/popover 10, input 0. */
   --radius-chip: var(--ot-radius-chip, 6px);
-  --radius-control: var(--ot-radius-control, 7px);
-  --radius-card: var(--ot-radius-card, 8px);
+  --radius-control: var(--ot-radius-control, 8px);
+  --radius-card: var(--ot-radius-card, 10px);
   --radius-surface: var(--ot-radius-surface, 10px);
-  --radius-popover: var(--ot-radius-popover, 12px);
-  /* A card of phone rows and a phone tile (phone-modern-look D3): rounder than a desktop card, as a phone's grouped lists are. */
-  --radius-phone-card: var(--ot-radius-phone-card, 16px);
-  /* Lists and cards are flat (precision-tokens D4); only overlays keep a shadow. Each
-     elevation is a close and a far layer in the theme's shadow ink, so it also reads on a
-     dark canvas (floating-surfaces D2). */
+  --radius-popover: var(--ot-radius-popover, 10px);
+  --radius-phone-card: var(--ot-radius-phone-card, 10px);
+  /* Lists and cards are flat; popover only keeps shadow 0 4 16 #00000014. */
   --shadow-1: 0 0 #0000;
-  --shadow-2: 0 1px 2px var(--ot-shadow-near), 0 4px 12px -2px var(--ot-shadow-far);
-  --shadow-3: 0 2px 6px var(--ot-shadow-near), 0 12px 32px -4px var(--ot-shadow-far);
-  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* The spring (tokens-v2 D9, motion-v2 D1): an ease-out quint that settles without
-     overshoot, for the completion sequence, list reflow and overlay entrances. */
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-2: 0 4px 16px var(--ot-shadow-far);
+  --shadow-3: 0 4px 16px var(--ot-shadow-far);
+  --ease-calm: cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0, 0, 0.2, 1);
   /* The stacking layers (z-raised ... z-tooltip). Within a component 0 to 9 stay bare (z-1). */
   --z-index-raised: 10;
   --z-index-sticky: 20;
@@ -183,34 +211,37 @@
 }
 
 :root, [data-theme="light"] {
-  /* Calma "Luce" (calm-mobile D7): a near-white canvas and ink text. */
-  --ot-canvas: oklch(0.9789 0.0029 264.54);
+  /* PAPER Light: crisp white sheet (#FFFFFF), card (#FFFFFE), inner (#F9FAFB), line (#E5E7EB), ink (#111827). */
+  --ot-canvas: oklch(1 0 0);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(1 0 0);
-  --ot-raised: oklch(0.9757 0 0);
-  --ot-sunken: oklch(0.97 0.0029 264.54);
+  --ot-surface: oklch(0.9997 0.0013 106.42);
+  --ot-raised: oklch(0.9846 0.0017 247.84);
+  --ot-sunken: oklch(0.9846 0.0017 247.84);
+  --ot-inner: oklch(0.9846 0.0017 247.84);
+  --ot-core: oklch(0.9276 0.0058 264.53 / 0.6);
   /* The tone scale (tokens-v2 D6): to make text quieter, step down one tone. */
-  --ot-text-strong: oklch(0.1767 0.0114 260.64);
+  --ot-text-strong: oklch(0.2101 0.0318 264.66);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(1 0 0);
-  --ot-hover: oklch(0.9787 0 0);
-  --ot-selected: oklch(0.9333 0.0046 258.33);
-  --ot-selected-row: oklch(0.9632 0.0034 247.86);
+  --ot-pop: oklch(0.9997 0.0013 106.42);
+  --ot-hover: oklch(0.9789 0.0029 264.54);
+  --ot-selected: oklch(0.948 0.0063 255.48);
+  --ot-selected-row: oklch(0.9789 0.0029 264.54);
   --ot-line-strong: oklch(0.878 0.0064 255.48);
-  /* The shadow ink of the elevations (floating-surfaces D2). */
-  --ot-shadow-near: oklch(0.2126 0.03 265 / 0.06);
-  --ot-shadow-far: oklch(0.2126 0.03 265 / 0.14);
+  /* Popover shadow ink: 0 4 16 #00000014. */
+  --ot-shadow-near: oklch(0 0 0 / 0.08);
+  --ot-shadow-far: oklch(0 0 0 / 0.08);
   color-scheme: light;
-  --ot-text: oklch(0.1767 0.0114 260.64);
-  --ot-muted: oklch(0.491 0.0142 259.82);
-  --ot-faint: oklch(0.5145 0.0133 260.64);
-  /* Edges: a container, a softer divider, a control. */
-  --ot-border: oklch(0.905 0.0046 258.33);
-  --ot-border-soft: oklch(0.915 0.0046 258.33);
-  --ot-border-input: oklch(0.62 0.03 262);
-  /* Accent (tokens-v2 D4): derived from the theme's three values, emerald by default. */
-  --ot-accent: var(--ot-al-accent, oklch(0.5081 0.1049 165.61));
+  --ot-text: oklch(0.2101 0.0318 264.66);
+  --ot-muted: oklch(0.4461 0.0263 256.8);
+  --ot-faint: oklch(0.5264 0.0222 262.93);
+  --ot-paper-muted: oklch(0.6618 0.0209 262.97);
+  /* Edges: thin 1px PAPER lines (#E5E7EB) and accessible input border. */
+  --ot-border: oklch(0.9276 0.0058 264.53);
+  --ot-border-soft: oklch(0.9276 0.0058 264.53);
+  --ot-border-input: oklch(0.653 0.0209 262.97);
+  /* PAPER Light emphasis1 (#111828) on white (#FFFFFF); focus ONLY #2563EB. */
+  --ot-accent: var(--ot-al-accent, oklch(0.2107 0.0336 265.58));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
   --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
   --ot-accent-text: var(--ot-accent);
@@ -218,7 +249,7 @@
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0));
   --ot-chart-base: var(--ot-accent);
-  --ot-focus: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0));
+  --ot-focus: var(--ot-al-focus, oklch(0.5461 0.2152 262.88));
   --ot-p1: oklch(0.5771 0.2152 27.33);
   --ot-p2: oklch(0.6461 0.1943 41.12);
   --ot-p3: oklch(0.5461 0.2152 262.88);
@@ -227,19 +258,19 @@
   --ot-p2-soft: oklch(0.9796 0.0158 73.68);
   --ot-p3-soft: oklch(0.9705 0.0142 254.6);
   --ot-p4-soft: oklch(0.9842 0.0034 247.86);
-  --ot-success: oklch(0.5081 0.1049 165.61);
+  --ot-success: oklch(0.5273 0.1371 150.07);
   --ot-success-soft: oklch(0.9793 0.0207 166.11);
   --ot-success-soft-text: oklch(0.4318 0.0865 166.91);
-  --ot-warning: oklch(0.4921 0.1095 66.01);
+  --ot-warning: oklch(0.5553 0.1455 49);
   --ot-warning-soft: oklch(0.9869 0.0214 95.28);
   --ot-warning-soft-text: oklch(0.4732 0.1247 46.2);
-  --ot-danger: oklch(0.5283 0.1796 27.4);
-  --ot-danger-soft: oklch(0.9705 0.0129 17.38);
+  --ot-danger: oklch(0.5771 0.2152 27.33);
+  --ot-danger-soft: oklch(0.985 0.008 17.38);
   --ot-danger-soft-text: oklch(0.4437 0.1613 26.9);
-  --ot-info: oklch(0.5071 0.162 260.46);
+  --ot-info: oklch(0.5461 0.2152 262.88);
   --ot-info-soft: oklch(0.9771 0.0125 236.62);
   --ot-info-soft-text: oklch(0.4434 0.1 240.79);
-  --ot-scrim: oklch(0.1288 0.0406 264.7 / 0.35);
+  --ot-scrim: oklch(0 0 0 / 0.4);
   --ot-highlight: oklch(0.9243 0.1151 95.75);
   --ot-highlight-text: oklch(0.2077 0.0398 265.75);
   /* Palette (tokens-v2 D5): one solid per hue; the soft step is mixed into the surface, the text step toward black. */
@@ -274,31 +305,30 @@
 }
 :root[dir="rtl"] { --safe-start: var(--safe-right); --safe-end: var(--safe-left); }
 :root {
-  --duration-ui: 120ms;
-  --duration-emphasis: 250ms;
-  /* The moment (tokens-v2 D9, motion-v2 D1): the one longer duration, for the completion
-     sequence, list reflow and overlay entrances. Nothing lasts longer. */
-  --duration-moment: 400ms;
-  --size-row: 36px;
-  --ot-text-list: 0.8125rem;
+  --duration-ui: 150ms;
+  --duration-emphasis: 150ms;
+  /* PAPER motion: 150ms ease-out, no staggered enter effects. */
+  --duration-moment: 150ms;
+  --size-row: 38px;
+  --ot-text-list: 0.9375rem;
   /* The list size as the root resolves it (OpenTodo's or a theme's), for the touch-field rule,
      which redefines --ot-text-list on fields and cannot read its own value (text-size D4). */
   --ot-field-list: var(--ot-text-list);
   /* The weight of task titles in rows and on cards; a theme may raise it (theme-title-weight). */
   --ot-title-weight: 400;
-  --ot-text-hint: 0.71875rem;
-  --ot-text-meta: 0.78125rem;
+  --ot-text-hint: 0.75rem;
+  --ot-text-meta: 0.8125rem;
   --ot-text-prose: 0.9375rem;
-  --ot-text-h3: 0.875rem;
+  --ot-text-h3: 0.9375rem;
   /* Derivation ratios (tokens-v2 D4, D5): every accent and hue step is one of these
      mixes, so a theme or a hue is declared once. The contrast check reads them back.
      Soft steps mix into the surface in OKLab (a tinted dark surface would turn the
      hue in OKLCH); steps toward black or white mix in OKLCH, which keeps the hue. */
   --ot-mix-accent-hover: 86%;
-  --ot-mix-accent-soft-light: 10%;
+  --ot-mix-accent-soft-light: 3%;
   --ot-mix-accent-soft-text-light: 80%;
   --ot-mix-accent-focus-light: 85%;
-  --ot-mix-accent-soft-dark: 14%;
+  --ot-mix-accent-soft-dark: 6%;
   --ot-mix-accent-soft-text-dark: 80%;
   --ot-mix-hue-soft-light: 14%;
   --ot-mix-hue-text-light: 68%;
@@ -310,59 +340,62 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ot-canvas: oklch(0.1635 0.034 269.55);
+    --ot-canvas: oklch(0.2318 0.0138 272.72);
     --ot-coffee: oklch(0.9 0.19 100);
     --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-    --ot-surface: oklch(0.1959 0.036 269.55);
-    --ot-raised: oklch(0.2184 0.038 269.55);
-    --ot-sunken: oklch(0.1824 0.035 269.55);
-    --ot-text-strong: oklch(0.9576 0.0087 264.52);
+    --ot-surface: oklch(0.3069 0.0164 275.5);
+    --ot-raised: oklch(0.3069 0.0164 275.5);
+    --ot-sunken: oklch(0.2782 0.019 272.01);
+    --ot-inner: oklch(0.3572 0.0215 270.75);
+    --ot-core: oklch(0.38 0.0248 269.73 / 0.6);
+    --ot-text-strong: oklch(0.9517 0.0096 93.57);
     /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-    --ot-pop: oklch(0.2271 0.038 269.55);
-    --ot-hover: oklch(0.2141 0.037 269.55);
-    --ot-selected: oklch(0.2728 0.042 269.55);
-    --ot-selected-row: oklch(0.2389 0.04 269.55);
-    --ot-line-strong: oklch(0.3335 0.0495 269.5);
-    --ot-shadow-near: oklch(0 0 0 / 0.32);
-    --ot-shadow-far: oklch(0 0 0 / 0.48);
+    --ot-pop: oklch(0.3069 0.0164 275.5);
+    --ot-hover: oklch(0.2782 0.019 272.01);
+    --ot-selected: oklch(0.3427 0.0252 272.52);
+    --ot-selected-row: oklch(0.2863 0.0188 272.04);
+    --ot-line-strong: oklch(0.44 0.025 269.73);
+    --ot-shadow-near: oklch(0 0 0 / 0.08);
+    --ot-shadow-far: oklch(0 0 0 / 0.08);
     color-scheme: dark;
-    --ot-text: oklch(0.9576 0.0087 264.52);
-    --ot-muted: oklch(0.7413 0.0302 268.27);
-    --ot-faint: oklch(0.6696 0.0328 267.07);
-    --ot-border: oklch(0.2928 0.0437 268.95);
-    --ot-border-soft: oklch(0.2703 0.0374 269.55);
-    --ot-border-input: oklch(0.6 0.02 269.55);
-    /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+    --ot-text: oklch(0.9517 0.0096 93.57);
+    --ot-muted: oklch(0.7896 0.0145 272.65);
+    --ot-faint: oklch(0.7386 0.0178 271.17);
+    --ot-paper-muted: oklch(0.6273 0.0218 270.07);
+    --ot-border: oklch(0.38 0.0248 269.73);
+    --ot-border-soft: oklch(0.38 0.0248 269.73);
+    --ot-border-input: oklch(0.6273 0.0218 270.07);
+    /* PAPER Dark emphasis1 (#F4D67A) with ink (#1B1D24); focus ONLY #8DB8FF. */
+    --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.8822 0.1168 91.82)));
     --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
-    --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+    --ot-on-accent: var(--ot-a-on-accent, oklch(0.2318 0.0138 272.72));
+    --ot-accent-text: var(--ot-ad-accent-text, oklch(0.8822 0.1168 91.82));
     --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
     --ot-sidebar: var(--ot-canvas);
     --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
     --ot-chart-base: var(--ot-accent-text);
-    --ot-focus: var(--ot-accent-text);
-    --ot-p1: oklch(0.7106 0.1661 22.22);
-    --ot-p2: oklch(0.7576 0.159 55.93);
-    --ot-p3: oklch(0.7137 0.1434 254.62);
-    --ot-p4: oklch(0.5544 0.0407 257.42);
+    --ot-focus: var(--ot-ad-focus, oklch(0.7793 0.1122 260.16));
+    --ot-p1: oklch(0.7594 0.1435 26.08);
+    --ot-p2: oklch(0.7965 0.1303 72.07);
+    --ot-p3: oklch(0.7793 0.1122 260.16);
+    --ot-p4: oklch(0.6273 0.0218 270.07);
     --ot-p1-soft: oklch(0.2575 0.0886 26.04 / 0.4);
     --ot-p2-soft: oklch(0.2659 0.0762 36.26 / 0.4);
     --ot-p3-soft: oklch(0.2823 0.0874 267.94 / 0.4);
     --ot-p4-soft: oklch(0.2795 0.0368 260.03 / 0.4);
-    --ot-success: oklch(0.7729 0.1535 163.22);
+    --ot-success: oklch(0.7856 0.117 152.87);
     --ot-success-soft: oklch(0.2621 0.0487 172.55);
     --ot-success-soft-text: oklch(0.8452 0.1299 164.98);
-    --ot-warning: oklch(0.7665 0.1303 73.04);
+    --ot-warning: oklch(0.7965 0.1303 72.07);
     --ot-warning-soft: oklch(0.2791 0.0742 45.64);
     --ot-warning-soft-text: oklch(0.879 0.1534 91.61);
-    --ot-danger: oklch(0.6986 0.1576 23.81);
+    --ot-danger: oklch(0.7594 0.1435 26.08);
     --ot-danger-soft: oklch(0.2575 0.0886 26.04);
     --ot-danger-soft-text: oklch(0.8077 0.1035 19.57);
-    --ot-info: oklch(0.6988 0.133 259.53);
+    --ot-info: oklch(0.7793 0.1122 260.16);
     --ot-info-soft: oklch(0.2935 0.0632 243.16);
     --ot-info-soft-text: oklch(0.8276 0.1013 230.32);
-    --ot-scrim: oklch(0 0 0 / 0.55);
+    --ot-scrim: oklch(0 0 0 / 0.4);
     --ot-highlight: oklch(0.4762 0.1034 61.91);
     --ot-highlight-text: oklch(0.9619 0.058 95.62);
     /* Palette (tokens-v2 D5): one solid per hue; the soft step is mixed into the canvas, the text step toward white. */
@@ -381,60 +414,63 @@
   }
 }
 :root[data-theme="dark"], [data-theme="dark"] {
-  /* Calma "Notte" (calm-mobile D7): night blue surfaces, cool grey text, a brighter emerald. */
-  --ot-canvas: oklch(0.1635 0.034 269.55);
+  /* PAPER Dark: background #1B1D24, card #2D2F38, inner #383C48, line #3D4250, text #F1EFE8, emphasis1 #F4D67A. */
+  --ot-canvas: oklch(0.2318 0.0138 272.72);
   --ot-coffee: oklch(0.9 0.19 100);
   --ot-on-coffee: oklch(0.1701 0.0447 282.6);
-  --ot-surface: oklch(0.1959 0.036 269.55);
-  --ot-raised: oklch(0.2184 0.038 269.55);
-  --ot-sunken: oklch(0.1824 0.035 269.55);
-  --ot-text-strong: oklch(0.9576 0.0087 264.52);
+  --ot-surface: oklch(0.3069 0.0164 275.5);
+  --ot-raised: oklch(0.3069 0.0164 275.5);
+  --ot-sunken: oklch(0.2782 0.019 272.01);
+  --ot-inner: oklch(0.3572 0.0215 270.75);
+  --ot-core: oklch(0.38 0.0248 269.73 / 0.6);
+  --ot-text-strong: oklch(0.9517 0.0096 93.57);
   /* Precision (precision-tokens D1): popovers, hover, the selected nav item and row, the strong hairline. */
-  --ot-pop: oklch(0.2271 0.038 269.55);
-  --ot-hover: oklch(0.2141 0.037 269.55);
-  --ot-selected: oklch(0.2728 0.042 269.55);
-  --ot-selected-row: oklch(0.2389 0.04 269.55);
-  --ot-line-strong: oklch(0.3335 0.0495 269.5);
-  --ot-shadow-near: oklch(0 0 0 / 0.32);
-  --ot-shadow-far: oklch(0 0 0 / 0.48);
+  --ot-pop: oklch(0.3069 0.0164 275.5);
+  --ot-hover: oklch(0.2782 0.019 272.01);
+  --ot-selected: oklch(0.3427 0.0252 272.52);
+  --ot-selected-row: oklch(0.2863 0.0188 272.04);
+  --ot-line-strong: oklch(0.44 0.025 269.73);
+  --ot-shadow-near: oklch(0 0 0 / 0.08);
+  --ot-shadow-far: oklch(0 0 0 / 0.08);
   color-scheme: dark;
-  --ot-text: oklch(0.9576 0.0087 264.52);
-  --ot-muted: oklch(0.7413 0.0302 268.27);
-  --ot-faint: oklch(0.6696 0.0328 267.07);
-  --ot-border: oklch(0.2928 0.0437 268.95);
-  --ot-border-soft: oklch(0.2703 0.0374 269.55);
-  --ot-border-input: oklch(0.6 0.02 269.55);
-  /* Accent (tokens-v2 D4): buttons keep the light accent (or the theme's dark override); text, focus and soft steps use the bright accent. */
-  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)));
+  --ot-text: oklch(0.9517 0.0096 93.57);
+  --ot-muted: oklch(0.7896 0.0145 272.65);
+  --ot-faint: oklch(0.7386 0.0178 271.17);
+  --ot-paper-muted: oklch(0.6273 0.0218 270.07);
+  --ot-border: oklch(0.38 0.0248 269.73);
+  --ot-border-soft: oklch(0.38 0.0248 269.73);
+  --ot-border-input: oklch(0.6273 0.0218 270.07);
+  /* PAPER Dark emphasis1 (#F4D67A) with ink (#1B1D24); focus ONLY #8DB8FF. */
+  --ot-accent: var(--ot-ad-accent, var(--ot-al-accent, oklch(0.8822 0.1168 91.82)));
   --ot-accent-hover: color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-hover), oklch(0 0 0));
-  --ot-on-accent: var(--ot-a-on-accent, oklch(1 0 0));
-  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93));
+  --ot-on-accent: var(--ot-a-on-accent, oklch(0.2318 0.0138 272.72));
+  --ot-accent-text: var(--ot-ad-accent-text, oklch(0.8822 0.1168 91.82));
   --ot-accent-soft: color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface));
   --ot-sidebar: var(--ot-canvas);
   --ot-accent-soft-text: color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0));
   --ot-chart-base: var(--ot-accent-text);
-  --ot-focus: var(--ot-accent-text);
-  --ot-p1: oklch(0.7106 0.1661 22.22);
-  --ot-p2: oklch(0.7576 0.159 55.93);
-  --ot-p3: oklch(0.7137 0.1434 254.62);
-  --ot-p4: oklch(0.5544 0.0407 257.42);
+  --ot-focus: var(--ot-ad-focus, oklch(0.7793 0.1122 260.16));
+  --ot-p1: oklch(0.7594 0.1435 26.08);
+  --ot-p2: oklch(0.7965 0.1303 72.07);
+  --ot-p3: oklch(0.7793 0.1122 260.16);
+  --ot-p4: oklch(0.6273 0.0218 270.07);
   --ot-p1-soft: oklch(0.2575 0.0886 26.04 / 0.4);
   --ot-p2-soft: oklch(0.2659 0.0762 36.26 / 0.4);
   --ot-p3-soft: oklch(0.2823 0.0874 267.94 / 0.4);
   --ot-p4-soft: oklch(0.2795 0.0368 260.03 / 0.4);
-  --ot-success: oklch(0.7729 0.1535 163.22);
+  --ot-success: oklch(0.7856 0.117 152.87);
   --ot-success-soft: oklch(0.2621 0.0487 172.55);
   --ot-success-soft-text: oklch(0.8452 0.1299 164.98);
-  --ot-warning: oklch(0.7665 0.1303 73.04);
+  --ot-warning: oklch(0.7965 0.1303 72.07);
   --ot-warning-soft: oklch(0.2791 0.0742 45.64);
   --ot-warning-soft-text: oklch(0.879 0.1534 91.61);
-  --ot-danger: oklch(0.6986 0.1576 23.81);
+  --ot-danger: oklch(0.7594 0.1435 26.08);
   --ot-danger-soft: oklch(0.2575 0.0886 26.04);
   --ot-danger-soft-text: oklch(0.8077 0.1035 19.57);
-  --ot-info: oklch(0.6988 0.133 259.53);
+  --ot-info: oklch(0.7793 0.1122 260.16);
   --ot-info-soft: oklch(0.2935 0.0632 243.16);
   --ot-info-soft-text: oklch(0.8276 0.1013 230.32);
-  --ot-scrim: oklch(0 0 0 / 0.55);
+  --ot-scrim: oklch(0 0 0 / 0.4);
   --ot-highlight: oklch(0.4762 0.1034 61.91);
   --ot-highlight-text: oklch(0.9619 0.058 95.62);
   /* Palette (tokens-v2 D5): one solid per hue; the soft step is mixed into the canvas, the text step toward white. */
@@ -469,8 +505,8 @@
    counts the overrides. */
 [data-accent="emerald"] { --ot-al-accent: oklch(0.5081 0.1049 165.61); --ot-ad-accent-text: oklch(0.7834 0.1521 161.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="blue"] { --ot-al-accent: oklch(0.4882 0.2172 264.38); --ot-ad-accent-text: oklch(0.7137 0.1434 254.62); --ot-a-on-accent: oklch(1 0 0); }
-[data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.6801 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
-[data-accent="violet"] { --ot-al-accent: oklch(0.4907 0.2412 292.58); --ot-ad-accent-text: oklch(0.709 0.1592 293.54); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="indigo"] { --ot-al-accent: oklch(0.4568 0.2146 277.02); --ot-ad-accent-text: oklch(0.715 0.1583 276.93); --ot-a-on-accent: oklch(1 0 0); }
+[data-accent="violet"] { --ot-al-accent: oklch(0.4907 0.2412 292.58); --ot-ad-accent-text: oklch(0.715 0.1592 293.54); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="rose"] { --ot-al-accent: oklch(0.5143 0.1978 16.93); --ot-ad-accent-text: oklch(0.7192 0.169 13.43); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="orange"] { --ot-al-accent: oklch(0.5534 0.1739 38.4); --ot-ad-accent-text: oklch(0.7576 0.159 55.93); --ot-a-on-accent: oklch(1 0 0); }
 [data-accent="teal"] { --ot-al-accent: oklch(0.5109 0.0861 186.39); --ot-ad-accent-text: oklch(0.7845 0.1325 181.91); --ot-a-on-accent: oklch(1 0 0); }
@@ -883,42 +919,44 @@ body {
 }
 
 @layer components {
-/* Shared Input (src/ui/Field.tsx): 40 px tall, so it lines up with a medium button. */
+/* Shared Input (src/ui/Field.tsx): PAPER 48px inputs, radius 0, 2px focus outline. */
 .ui-input {
-  @apply w-full min-w-0 rounded-control border border-input bg-surface px-3 py-2 text-body text-default placeholder:text-faint
-    focus:border-focus focus:outline-none focus-ring:ring-2 focus-ring:ring-focus/30;
+  @apply min-h-12 w-full min-w-0 rounded-none border border-input bg-surface px-3 py-2 text-body text-default placeholder:text-faint
+    focus:border-focus focus:outline-none focus-ring:ring-2 focus-ring:ring-focus;
 }
 /* The three surfaces (ux-overhaul, design-system "Three surfaces"): a row, a card
-   and an overlay. Dark pairs a border with the elevation, which does not read on a
-   dark canvas on its own. */
-.surface-row { @apply rounded-chip hover:bg-hover; }
-/* The quick add's line field (quick-add-field-surface): a filled input surface with a resting
-   hairline, because the dark fill alone is about 1.03:1 on the surface. The sunken and surface
-   tokens are one colour in the high-contrast presentation, so it gets a stronger border there. */
-.quick-add-surface { @apply rounded-control border border-soft bg-sunken px-3 py-1.5 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30; }
+   and an overlay. PAPER uses flat sheets separated by 1px lines and no card shadows. */
+.surface-row { @apply hover:bg-hover; }
+/* PAPER understated tinted core summary block: radius 6, padding 13px 14px, no border. */
+.paper-core {
+  background-color: var(--ot-core);
+  border-radius: var(--radius-chip);
+  padding: 13px 14px;
+}
+/* The quick add's line field (quick-add-field-surface): a flat PAPER input surface. */
+.quick-add-surface { @apply rounded-none border border-soft bg-inner px-3.5 py-2 focus-within:border-focus focus-within:ring-2 focus-within:ring-focus; }
 .quick-add-surface:has(:disabled) { @apply opacity-60; }
 html:root[data-contrast="high"] .quick-add-surface:not(:focus-within) { @apply border-default; }
-.surface-card { @apply rounded-card border border-default bg-surface; }
+.surface-card { @apply rounded-card border border-default bg-surface p-3.5 shadow-1; }
 /* The rows of a floating list (floating-surfaces D3): a menu item, a suggestion, a picker
    option. 32 px with a mouse, 44 px on touch, inside the surface's 4 px inset. */
 .pop-option { @apply flex min-h-8 items-center gap-2 rounded-control px-2 py-1.5 text-body pointer-coarse:min-h-11; }
-/* Shared Button (src/ui/Button.tsx, OpenSpec change ui-primitives D3): the same
-   tokens as the legacy classes, plus sizes, icon-only and busy states. */
-/* Labels may wrap on narrow screens instead of pushing the page sideways; heights are minimums. */
+/* Shared Button (src/ui/Button.tsx, PAPER spec): 44px primary inline button, padding 0 20px, radius 8, 15/700, press scale .97. */
 .ui-btn {
-  @apply relative inline-flex max-w-full items-center justify-center gap-2 rounded-control text-center font-medium transition duration-(--duration-ui) ease-calm
+  @apply relative inline-flex max-w-full items-center justify-center gap-2 rounded-control text-center font-bold transition duration-(--duration-ui) ease-calm
+    active:scale-[0.97] motion-reduce:active:scale-100
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
-    disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress;
+    disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 aria-busy:cursor-progress;
 }
-.ui-btn--sm { @apply min-h-8 px-2.5 py-1 text-meta; }
-.ui-btn--md { @apply min-h-10 px-3.5 py-2 text-body; }
-.ui-btn--lg { @apply min-h-12 px-4 py-2.5 text-body; }
+.ui-btn--sm { @apply min-h-8 px-3 py-1 text-meta font-bold; }
+.ui-btn--md { @apply min-h-11 px-5 py-2 text-body font-bold; }
+.ui-btn--lg { @apply min-h-12 px-5 py-2.5 text-body font-bold; }
 .ui-btn--icon.ui-btn--sm { @apply h-8 w-8 p-0; }
-.ui-btn--icon.ui-btn--md { @apply h-10 w-10 p-0; }
+.ui-btn--icon.ui-btn--md { @apply h-11 w-11 p-0; }
 .ui-btn--icon.ui-btn--lg { @apply h-12 w-12 p-0; }
-.ui-btn--primary { @apply bg-accent text-on-accent shadow-1 hover:bg-accent-hover active:translate-y-px; }
+.ui-btn--primary { @apply bg-accent text-on-accent shadow-none hover:bg-accent-hover; }
 /* A disabled primary button loses the accent (state-fixes): at half opacity the dark theme's deep accent still read as enabled. */
-.ui-btn--primary:disabled { @apply translate-y-0 bg-selected text-muted shadow-none; }
+.ui-btn--primary:disabled { @apply bg-selected text-muted shadow-none; }
 .ui-btn--secondary { @apply border border-default bg-surface text-default hover:bg-hover active:bg-selected; }
 .ui-btn--ghost { @apply text-muted hover:bg-hover hover:text-default active:bg-selected; }
 /* A pressed ghost toggle (aria-pressed is its only source of truth): the canvas tone it sits on would hide a sunken fill (#2155). */
@@ -1705,24 +1743,23 @@ button.ui-column-add { @apply flex-row items-start justify-start px-3 py-2.5 hov
    content surface, the header included, so every title, first row and last action
    share the surface's padding. Only a form page keeps its fields at 42 rem from the
    left edge; its header still spans the surface. */
-.page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 42rem; }
-/* A list of rows on a very wide surface (wide-screen-list D1, GitHub issue #3260): past
-   115 rem of surface the page keeps to 64 rem from the same left edge, so a row's date
-   and project stay near its title; the space on the right stays empty. Below 115 rem,
-   laptops and every 1080p window, nothing changes (steady-list-width D2, #3769: at 100 rem
-   a maximised 1080p window sat on the edge). Board, timeline and Columns keep the surface.
-   The scroller keeps the scrollbar's room whether the list overflows or not, so a short
-   list and a long one get the same width (steady-list-width D1). */
+.page-frame[data-page-body="form"] > :not([data-page-header]) { max-width: 35rem; }
+/* PAPER single content reading column: 560px (35rem) centered >= 768px for standalone list/form
+   reading surfaces; full/wide/layout workspaces (calendar, board, timeline, table) keep full width. */
+@media (min-width: 48rem) {
+  .page-frame[data-page-body="list"][data-page-frame="standalone"],
+  .page-frame[data-page-body="form"][data-page-frame="standalone"] {
+    max-width: calc(35rem + var(--spacing-page-gutter) * 2);
+    margin-inline: auto;
+  }
+}
 [data-main-scroller]:has([data-list-room]) { scrollbar-gutter: stable; }
 [data-list-room] { container: list-room / inline-size; }
 @container list-room (width >= 115rem) {
   .page-frame[data-page-read] { max-width: 64rem; }
 }
-/* The selected row (inline-task-editing D5, precision-rows D4): a 2 px leading accent
-   bar on the neutral selected-row surface, no ring. Hovering another row gives it the
-   lighter hover surface; hovering the selected row adds nothing. */
+/* PAPER selected row: understated neutral tint, no decorative side stripe. */
 .row-selected { background-color: var(--ot-selected-row); }
-.row-selected::before { content: ''; position: absolute; inset-block: 0.375rem; inset-inline-start: 0; width: 2px; border-radius: 9999px; background-color: var(--text-color-accent); }
 @media (hover: hover) { .row-hover:hover { background-color: var(--ot-hover); } }
 /* Keyboard focus on a row marks the row, not its title column (inbox-row-polish D2): the open
    control draws no ring, and the row draws the token ring inside its edge and corners, around the
@@ -1902,23 +1939,10 @@ li[data-task-id][data-touch-hold] { background-color: color-mix(in oklab, var(--
    a screen lists phone rows, the rows of one list are one card, with hairlines that start
    at the text. The phone row exists only while the phone screens are on. No `:has()` over a
    list: it would restyle a 2,000-row list on every change (styleScope.perf.test). */
-[data-phone-rows] { @apply overflow-hidden rounded-phone-card; }
-/* A screen's own list of phone rows (Next, a saved view): the first and the last row round the card. */
-[data-phone-row]:first-child { border-top-left-radius: var(--radius-phone-card); border-top-right-radius: var(--radius-phone-card); }
-[data-phone-row]:last-child { border-bottom-left-radius: var(--radius-phone-card); border-bottom-right-radius: var(--radius-phone-card); }
-[data-phone-rows] [data-phone-row] { border-radius: 0; }
-/* The keyboard's cursor row, on a phone with a keyboard. */
-[data-phone-row][aria-current="true"] { box-shadow: inset 3px 0 0 var(--ot-accent); }
-/* The light at the top of a phone list (phone-modern-look D3, glow-and-widget-colours D1): two soft washes of the accent
-   and info behind the title. It starts under the status bar's backdrop and rises from the canvas, so the backdrop's edge
-   never shows, and it fades out before the first rows. Decoration only, under the content and never in a print. */
-.phone-glow {
-  position: absolute; inset-inline: 0; top: var(--safe-top); height: 20rem; z-index: -1; pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent 0, black 5rem, black 55%, transparent 100%);
-  background:
-    radial-gradient(75% 45% at 14% 32%, color-mix(in oklab, var(--glow-a, var(--ot-accent)) 20%, transparent), transparent 70%),
-    radial-gradient(60% 40% at 92% 36%, color-mix(in oklab, var(--glow-b, var(--ot-info)) 12%, transparent), transparent 70%);
-}
+/* PAPER single smooth sheet: flat repeated items separated by 1px lines, no nested card rounding, no gradients or side stripes. */
+[data-phone-rows] { @apply overflow-hidden border-t border-soft; }
+[data-phone-row][aria-current="true"] { background-color: var(--ot-selected-row); }
+.phone-glow { display: none; }
 @media print { .phone-glow { display: none; } }
 /* phone-delight D1: the Done today ring moves to its new value. D8: an empty list sits in the middle of the free height,
    its drawing larger. D2: the tapped row's title and the task page's title share one name while a phone push or pop runs
@@ -1931,8 +1955,8 @@ html[data-phone-nav] [data-phone-screen="task"] [data-task-title] { view-transit
 html[data-phone-nav]::view-transition-group(phone-task-title) { animation-duration: var(--duration-emphasis); animation-timing-function: var(--ease-spring); z-index: 2; }
 html[data-phone-nav]::view-transition-old(phone-task-title), html[data-phone-nav]::view-transition-new(phone-task-title) { animation-duration: var(--duration-emphasis); height: 100%; object-fit: none; object-position: left top; }
 @media (prefers-reduced-motion: reduce) { [data-glance-ring] { transition: none; } }
-[data-phone-row][aria-current="true"]:dir(rtl) { box-shadow: inset -3px 0 0 var(--ot-accent); }
-[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-s-12 inset-e-0 top-0 z-1 border-t border-soft; }
+[data-phone-row] + [data-phone-row]::before { content: ''; @apply absolute inset-x-0 top-0 z-1 border-t border-soft; }
+[data-phone-row]:last-child { @apply border-b border-soft; }
 [data-phone-list] [data-phone-list-body] > section { @apply mb-5; }
 
 /* The phone UI's screens push and pop (phone-ui-trial D6): the task page comes in from the end edge over the list, which

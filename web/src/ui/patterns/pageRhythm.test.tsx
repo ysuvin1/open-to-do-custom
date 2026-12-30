@@ -22,7 +22,7 @@ describe('PageHeader lead line (page-rhythm D1)', () => {
     stubMedia(1280)
     const r = await render(<PageHeader kind="day" title="Today" meta="Wednesday 21 October · 5 h 15 m planned" actions={<button>Add</button>} help="today" briefing="Three things matter today." />)
     const title = r.container.querySelector('[data-page-title]')!
-    expect(title.className).toContain('text-h3')
+    expect(title.className).toContain('text-h1')
     expect(title.className).not.toContain('text-display')
     const lead = r.container.querySelector('[data-page-lead]')!
     expect(lead.textContent).toBe('Wednesday 21 October · 5 h 15 m planned')
@@ -54,7 +54,7 @@ describe('PageHeader lead line (page-rhythm D1)', () => {
     stubMedia(1280)
     const r = await render(<PageHeader title="Home renovation" meta="2 · owner" actions={<button>Share</button>} help="project" />)
     const row = r.container.querySelector('[data-page-header-row]')!
-    expect(r.container.querySelector('[data-page-title]')!.className).toContain('text-h3')
+    expect(r.container.querySelector('[data-page-title]')!.className).toContain('text-h1')
     expect(row.className).toContain('min-h-page-row')
     expect(row.contains(r.container.querySelector('[data-page-lead]'))).toBe(true)
     expect(row.querySelector('[data-page-actions]')).not.toBeNull()
@@ -105,11 +105,11 @@ describe('two frames (page-rhythm D3)', () => {
     await r.unmount()
   })
 
-  it('the stylesheet lets every page fill the content surface; only a form keeps its fields at 42 rem (precision-shell D3)', async () => {
+  it('the stylesheet lets every page fill the content surface; reading surfaces stay at 35 rem; full workspaces fill (precision-shell D3)', async () => {
     const css = (await import('../../index.css?raw')).default
     expect(css).not.toMatch(/--page-width:\s*60rem/)
     expect(css).not.toMatch(/\.page-frame\[data-page-project\]/)
-    expect(css).toMatch(/\.page-frame\[data-page-body="form"\] > :not\(\[data-page-header\]\) \{ max-width: 42rem; \}/)
+    expect(css).toMatch(/\.page-frame\[data-page-body="form"\] > :not\(\[data-page-header\]\) \{ max-width: 35rem; \}/)
   })
 })
 
@@ -134,10 +134,10 @@ describe('opening the panel moves nothing (list-stays-still D1)', () => {
 })
 
 describe('one page rhythm (page-rhythm-tokens D1–D3)', () => {
-  it('defines the rhythm as spacing tokens: a 16 px gutter, 24 px from 768 px, 8 px above a 40 px header row, 12 px under it', async () => {
+  it('defines the rhythm as spacing tokens: a 20 px gutter on both widths, 8 px above a 40 px header row, 12 px under it', async () => {
     const css = (await import('../../index.css?raw')).default
-    expect(css).toMatch(/--spacing-page-gutter:\s*1rem;/)
-    expect(css).toMatch(/@media \(min-width: 48rem\)\s*\{\s*:root\s*\{\s*--spacing-page-gutter:\s*1\.5rem;\s*\}\s*\}/)
+    expect(css).toMatch(/--spacing-page-gutter:\s*1\.25rem;/)
+    expect(css).toMatch(/@media \(min-width: 48rem\)\s*\{\s*:root\s*\{\s*--spacing-page-gutter:\s*1\.25rem;\s*\}\s*\}/)
     expect(css).toMatch(/--spacing-page-top:\s*0\.5rem;/)
     expect(css).toMatch(/--spacing-page-row:\s*2\.5rem;/)
     expect(css).toMatch(/--spacing-page-gap:\s*0\.75rem;/)

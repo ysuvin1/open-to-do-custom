@@ -10,36 +10,36 @@ data class Curve(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
 /** The web app's static tokens (native-kit D1): lengths in dp, durations in ms. */
 object Tokens {
     object Space {
-        const val PAGE_GUTTER = 16f
+        const val PAGE_GUTTER = 20f
         const val PAGE_TOP = 8f
         const val PAGE_ROW = 40f
         const val PAGE_GAP = 12f
-        const val PAGE_SECTION = 24f
+        const val PAGE_SECTION = 20f
     }
 
     object Radius {
         const val CHIP = 6f
-        const val CONTROL = 7f
-        const val CARD = 8f
+        const val CONTROL = 8f
+        const val CARD = 10f
         const val SURFACE = 10f
-        const val POPOVER = 12f
-        const val PHONE_CARD = 16f
+        const val POPOVER = 10f
+        const val PHONE_CARD = 10f
     }
 
     object Type {
-        val HINT = TypeStep(11.5f, 16f, 500, 0f)
-        val META = TypeStep(12.5f, 18f, 400, 0f)
-        val BODY = TypeStep(13f, 20f, 400, 0f)
+        val HINT = TypeStep(12f, 16f, 400, 0f)
+        val META = TypeStep(13f, 20f, 400, 0f)
+        val BODY = TypeStep(15f, 22f, 400, 0f)
         val PROSE = TypeStep(15f, 24f, 400, 0f)
-        val H3 = TypeStep(14f, 20f, 600, 0f)
-        val TITLE = TypeStep(16f, 24f, 600, -0.005f)
-        val H2 = TypeStep(20f, 28f, 600, -0.01f)
-        val H1 = TypeStep(22f, 28f, 600, -0.015f)
-        val DISPLAY = TypeStep(28f, 34f, 650, -0.025f)
+        val H3 = TypeStep(15f, 22f, 700, 0f)
+        val TITLE = TypeStep(18f, 26f, 700, -0.02f)
+        val H2 = TypeStep(18f, 26f, 700, -0.02f)
+        val H1 = TypeStep(26f, 34f, 700, -0.04f)
+        val DISPLAY = TypeStep(26f, 34f, 700, -0.04f)
     }
 
     object Size {
-        const val ROW = 36f
+        const val ROW = 38f
         const val ROW_TOUCH = 44f
         const val PHONE_ROW = 48f
         const val PHONE_ROW_COMPACT = 44f
@@ -47,52 +47,52 @@ object Tokens {
     }
 
     object Duration {
-        const val UI = 120
-        const val EMPHASIS = 250
-        const val MOMENT = 400
+        const val UI = 150
+        const val EMPHASIS = 150
+        const val MOMENT = 150
     }
 
     object Ease {
-        val CALM = Curve(0.2f, 0.8f, 0.2f, 1f)
-        val SPRING = Curve(0.22f, 1f, 0.36f, 1f)
+        val CALM = Curve(0f, 0f, 0.2f, 1f)
+        val SPRING = Curve(0f, 0f, 0.2f, 1f)
     }
 }
 
 /** The fallback theme (OpenTodo Light and Dark) by role, as ARGB: what a role reads before the web app sends a theme, and when a theme lacks it. */
 object FallbackRoles {
     val LIGHT: Map<String, Long> = mapOf(
-        "canvas" to 0xFFF7F8FAL,
-        "surface" to 0xFFFFFFFFL,
-        "raised" to 0xFFF7F7F7L,
-        "sunken" to 0xFFF4F5F7L,
-        "hover" to 0xFFF8F8F8L,
-        "selected" to 0xFFE7E9ECL,
-        "selectedRow" to 0xFFF1F3F5L,
-        "textStrong" to 0xFF0E1116L,
-        "text" to 0xFF0E1116L,
-        "muted" to 0xFF5C6169L,
-        "faint" to 0xFF63686FL,
-        "border" to 0xFFDEE0E3L,
-        "borderSoft" to 0xFFE1E3E6L,
-        "borderInput" to 0xFF7C8799L,
+        "canvas" to 0xFFFFFFFFL,
+        "surface" to 0xFFFFFFFEL,
+        "raised" to 0xFFF9FAFBL,
+        "sunken" to 0xFFF9FAFBL,
+        "hover" to 0xFFF7F8FAL,
+        "selected" to 0xFFEBEEF2L,
+        "selectedRow" to 0xFFF7F8FAL,
+        "textStrong" to 0xFF111827L,
+        "text" to 0xFF111827L,
+        "muted" to 0xFF4B5563L,
+        "faint" to 0xFF646B78L,
+        "border" to 0xFFE5E7EBL,
+        "borderSoft" to 0xFFE5E7EBL,
+        "borderInput" to 0xFF89909DL,
         "lineStrong" to 0xFFD4D7DBL,
-        "accent" to 0xFF047857L,
-        "accentHover" to 0xFF036146L,
+        "accent" to 0xFF111828L,
+        "accentHover" to 0xFF0C111FL,
         "onAccent" to 0xFFFFFFFFL,
-        "accentText" to 0xFF047857L,
-        "accentSoft" to 0xFFE9F1EDL,
-        "accentSoftText" to 0xFF02573EL,
-        "focus" to 0xFF3F8C6EL,
-        "success" to 0xFF047857L,
+        "accentText" to 0xFF111828L,
+        "accentSoft" to 0xFFF7F7F7L,
+        "accentSoftText" to 0xFF090F1BL,
+        "focus" to 0xFF2563EBL,
+        "success" to 0xFF15803DL,
         "successSoft" to 0xFFECFDF5L,
         "successSoftText" to 0xFF065F46L,
-        "warning" to 0xFF8A5200L,
+        "warning" to 0xFFB45309L,
         "warningSoft" to 0xFFFFFBEBL,
         "warningSoftText" to 0xFF92400EL,
-        "danger" to 0xFFBD2F2AL,
-        "dangerSoft" to 0xFFFEF2F2L,
+        "danger" to 0xFFDC2626L,
+        "dangerSoft" to 0xFFFFF8F8L,
         "dangerSoftText" to 0xFF991B1BL,
-        "info" to 0xFF2860C0L,
+        "info" to 0xFF2563EBL,
         "infoSoft" to 0xFFF0F9FFL,
         "infoSoftText" to 0xFF075985L,
         "p1" to 0xFFDC2626L,
@@ -103,32 +103,32 @@ object FallbackRoles {
         "p3Soft" to 0xFFEFF6FFL,
         "p4" to 0xFF64748BL,
         "p4Soft" to 0xFFF8FAFCL,
-        "scrim" to 0x59020617L,
+        "scrim" to 0x66000000L,
         "highlight" to 0xFFFDE68AL,
         "highlightText" to 0xFF0F172AL,
         "hueRedSolid" to 0xFFDC2626L,
-        "hueRedSoft" to 0xFFFFE4E1L,
+        "hueRedSoft" to 0xFFFFE4E0L,
         "hueRedText" to 0xFF821212L,
         "hueOrangeSolid" to 0xFFEA580CL,
-        "hueOrangeSoft" to 0xFFFFE9E1L,
+        "hueOrangeSoft" to 0xFFFFE9E0L,
         "hueOrangeText" to 0xFF8B3104L,
         "hueYellowSolid" to 0xFFD27100L,
         "hueYellowSoft" to 0xFFFBEBE0L,
         "hueYellowText" to 0xFF7C4000L,
         "hueLimeSolid" to 0xFF4D7C0FL,
-        "hueLimeSoft" to 0xFFE5ECDFL,
+        "hueLimeSoft" to 0xFFE5ECDEL,
         "hueLimeText" to 0xFF2A4705L,
         "hueGreenSolid" to 0xFF059E45L,
-        "hueGreenSoft" to 0xFFE3F2E5L,
+        "hueGreenSoft" to 0xFFE3F2E4L,
         "hueGreenText" to 0xFF025C25L,
         "hueTealSolid" to 0xFF0D9488L,
-        "hueTealSoft" to 0xFFE2F0EEL,
+        "hueTealSoft" to 0xFFE2F0EDL,
         "hueTealText" to 0xFF04564FL,
         "hueCyanSolid" to 0xFF0891B2L,
         "hueCyanSoft" to 0xFFE2F0F4L,
         "hueCyanText" to 0xFF035469L,
         "hueBlueSolid" to 0xFF2563EBL,
-        "hueBlueSoft" to 0xFFDFEBFFL,
+        "hueBlueSoft" to 0xFFDFEBFEL,
         "hueBlueText" to 0xFF11388CL,
         "hueIndigoSolid" to 0xFF4F46E5L,
         "hueIndigoSoft" to 0xFFE2E7FEL,
@@ -137,94 +137,94 @@ object FallbackRoles {
         "hueVioletSoft" to 0xFFEAE6FFL,
         "hueVioletText" to 0xFF471E8DL,
         "huePinkSolid" to 0xFFDB2777L,
-        "huePinkSoft" to 0xFFFFE4EBL,
+        "huePinkSoft" to 0xFFFFE4EAL,
         "huePinkText" to 0xFF821344L,
         "hueSlateSolid" to 0xFF64748BL,
-        "hueSlateSoft" to 0xFFE8EAEEL,
+        "hueSlateSoft" to 0xFFE8EAEDL,
         "hueSlateText" to 0xFF384250L,
     )
 
     val DARK: Map<String, Long> = mapOf(
-        "canvas" to 0xFF080D1DL,
-        "surface" to 0xFF0F1425L,
-        "raised" to 0xFF13192CL,
-        "sunken" to 0xFF0C1122L,
-        "hover" to 0xFF12182AL,
-        "selected" to 0xFF1F263CL,
-        "selectedRow" to 0xFF171E32L,
-        "textStrong" to 0xFFEEF1F7L,
-        "text" to 0xFFEEF1F7L,
-        "muted" to 0xFFA3ABBFL,
-        "faint" to 0xFF8C95AAL,
-        "border" to 0xFF232B42L,
-        "borderSoft" to 0xFF1F2639L,
-        "borderInput" to 0xFF7B808DL,
-        "lineStrong" to 0xFF2C3550L,
-        "accent" to 0xFF047857L,
-        "accentHover" to 0xFF036146L,
-        "onAccent" to 0xFFFFFFFFL,
-        "accentText" to 0xFF41D69AL,
-        "accentSoft" to 0xFF172B35L,
-        "accentSoftText" to 0xFF75DFAEL,
-        "focus" to 0xFF41D69AL,
-        "success" to 0xFF34D399L,
+        "canvas" to 0xFF1B1D24L,
+        "surface" to 0xFF2D2F38L,
+        "raised" to 0xFF2D2F38L,
+        "sunken" to 0xFF252832L,
+        "hover" to 0xFF252832L,
+        "selected" to 0xFF343846L,
+        "selectedRow" to 0xFF272A34L,
+        "textStrong" to 0xFFF1EFE8L,
+        "text" to 0xFFF1EFE8L,
+        "muted" to 0xFFB7BAC4L,
+        "faint" to 0xFFA6AAB6L,
+        "border" to 0xFF3D4250L,
+        "borderSoft" to 0xFF3D4250L,
+        "borderInput" to 0xFF838896L,
+        "lineStrong" to 0xFF4D5261L,
+        "accent" to 0xFFF4D67AL,
+        "accentHover" to 0xFFC8AF63L,
+        "onAccent" to 0xFF1B1D24L,
+        "accentText" to 0xFFF4D67AL,
+        "accentSoft" to 0xFF37383DL,
+        "accentSoftText" to 0xFFF6DF97L,
+        "focus" to 0xFF8DB8FFL,
+        "success" to 0xFF7BCF95L,
         "successSoft" to 0xFF022C22L,
         "successSoftText" to 0xFF6EE7B7L,
-        "warning" to 0xFFE5A54AL,
+        "warning" to 0xFFF0AE55L,
         "warningSoft" to 0xFF451A03L,
         "warningSoftText" to 0xFFFCD34DL,
-        "danger" to 0xFFF0716DL,
+        "danger" to 0xFFFF8A80L,
         "dangerSoft" to 0xFF450A0AL,
         "dangerSoftText" to 0xFFFCA5A5L,
-        "info" to 0xFF6B9EF0L,
+        "info" to 0xFF8DB8FFL,
         "infoSoft" to 0xFF082F49L,
         "infoSoftText" to 0xFF7DD3FCL,
-        "p1" to 0xFFF87171L,
+        "p1" to 0xFFFF8A80L,
         "p1Soft" to 0x66450A0AL,
-        "p2" to 0xFFFB923CL,
+        "p2" to 0xFFF0AE55L,
         "p2Soft" to 0x66431407L,
-        "p3" to 0xFF60A5FAL,
+        "p3" to 0xFF8DB8FFL,
         "p3Soft" to 0x66172554L,
-        "p4" to 0xFF64748BL,
+        "p4" to 0xFF838896L,
         "p4Soft" to 0x661E293BL,
-        "scrim" to 0x8C000000L,
+        "scrim" to 0x66000000L,
         "highlight" to 0xFF854D0EL,
         "highlightText" to 0xFFFEF3C7L,
         "hueRedSolid" to 0xFFF87171L,
-        "hueRedSoft" to 0xFF362330L,
+        "hueRedSoft" to 0xFF473035L,
         "hueRedText" to 0xFFFE9390L,
         "hueOrangeSolid" to 0xFFFB923CL,
-        "hueOrangeSoft" to 0xFF35282BL,
+        "hueOrangeSoft" to 0xFF46352FL,
         "hueOrangeText" to 0xFFFEAB6FL,
         "hueYellowSolid" to 0xFFFBBF24L,
-        "hueYellowSoft" to 0xFF34302BL,
+        "hueYellowSoft" to 0xFF453D2FL,
         "hueYellowText" to 0xFFFCCE6BL,
         "hueLimeSolid" to 0xFFA3E635L,
-        "hueLimeSoft" to 0xFF23362DL,
+        "hueLimeSoft" to 0xFF354431L,
         "hueLimeText" to 0xFFB7ED73L,
         "hueGreenSolid" to 0xFF4ADE80L,
-        "hueGreenSoft" to 0xFF163533L,
+        "hueGreenSoft" to 0xFF2A4238L,
         "hueGreenText" to 0xFF7FE69DL,
         "hueTealSolid" to 0xFF2DD4BFL,
-        "hueTealSoft" to 0xFF14323DL,
+        "hueTealSoft" to 0xFF274042L,
         "hueTealText" to 0xFF72DECDL,
         "hueCyanSolid" to 0xFF22D3EEL,
-        "hueCyanSoft" to 0xFF143244L,
+        "hueCyanSoft" to 0xFF27404BL,
         "hueCyanText" to 0xFF70DDF2L,
         "hueBlueSolid" to 0xFF60A5FAL,
-        "hueBlueSoft" to 0xFF192946L,
+        "hueBlueSoft" to 0xFF2A384DL,
         "hueBlueText" to 0xFF84BAFDL,
         "hueIndigoSolid" to 0xFF818CF8L,
-        "hueIndigoSoft" to 0xFF1F2546L,
+        "hueIndigoSoft" to 0xFF2F334DL,
         "hueIndigoText" to 0xFF9AA6FCL,
         "hueVioletSolid" to 0xFFA78BFAL,
-        "hueVioletSoft" to 0xFF262546L,
+        "hueVioletSoft" to 0xFF36334DL,
         "hueVioletText" to 0xFFB9A5FDL,
         "huePinkSolid" to 0xFFF472B6L,
-        "huePinkSoft" to 0xFF35223BL,
+        "huePinkSoft" to 0xFF463041L,
         "huePinkText" to 0xFFFA93C6L,
         "hueSlateSolid" to 0xFF94A3B8L,
-        "hueSlateSoft" to 0xFF22293BL,
+        "hueSlateSoft" to 0xFF333741L,
         "hueSlateText" to 0xFFABB7C7L,
     )
 }

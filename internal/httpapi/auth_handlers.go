@@ -94,6 +94,9 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		out["encryption"] = s.encryptionStatus(r.Context(), u.ID)
 		out["version"] = s.version
 		out["minClientVersion"] = MinClientVersion
+		if viaCookie && sess != nil && !sess.Restricted() && u.Role == auth.RoleOwner && s.privateFontEnabled() {
+			out["privateFont"] = true
+		}
 		// The instance themes' version (theme-instance-default D3): devices read them again when it grows.
 		out["themes"] = map[string]int64{"version": s.themesVersion(r)}
 		// What a click on a task does for accounts that have not chosen (click-default D2).

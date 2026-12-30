@@ -7,7 +7,7 @@
 // and the title starts 4 px inside the gutter, at the same place on every screen.
 import { use, useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../lib/i18n'
-import { Icon, IconButton, PageActions, type PageHeaderProps } from '../../ui'
+import { Icon, IconButton, PageActions, PaperTitleIcon, paperTitleKindFor, type PageHeaderProps } from '../../ui'
 import { BarProgressContext, openPhoneSearch, useOwnBar } from '../chrome'
 import { Ring } from './TodayGlance'
 import { useRoute } from '../../app/router'
@@ -64,7 +64,8 @@ export function PhonePageHeader({ title, meta, subtitle, leading, actions, barAc
               {search && <IconButton icon="search" label={t('Search')} onClick={openPhoneSearch} aria-haspopup="dialog" className="touch-target" data-bar-search />}
             </>}
         trailing={<PageActions actions={barActions ? actions : barAction} overflow={overflow} menu={menu} help={help} helpInMenu />} />
-      <div className={titleInBody ? 'sr-only' : 'px-1 pb-4 pt-1'} data-phone-head data-day-head={view === 'today' || view === 'upcoming' || undefined}>
+      <div className={titleInBody ? 'sr-only' : 'pb-4 pt-1'} data-phone-head data-day-head={view === 'today' || view === 'upcoming' || undefined}>
+        {!titleInBody && <PaperTitleIcon kind={paperTitleKindFor(view, help)} />}
         <div ref={head} className="flex min-w-0 items-center gap-2">
           {leading}
           {typeof title === 'string'

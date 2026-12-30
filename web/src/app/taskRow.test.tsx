@@ -172,15 +172,15 @@ describe('one row language (rows-v2)', () => {
   it('uses the priority outline for P1 to P3 and keeps P4 neutral', async () => {
     const ring = async (priority: Task['priority']) => {
       const r = await row({ priority })
-      const cls = r.container.querySelector('[data-check-mark]')!.className
+      const cls = r.container.querySelector('[data-check-mark] rect')!.getAttribute('class')
       await r.unmount()
       return cls
     }
-    expect(await ring(1)).toContain('border-p1')
-    expect(await ring(2)).toContain('border-p2')
-    expect(await ring(3)).toContain('border-p3')
-    expect(await ring(4)).toContain('border-input')
-    expect(await ring(4)).not.toContain('border-p4')
+    expect(await ring(1)).toContain('text-p1')
+    expect(await ring(2)).toContain('text-p2')
+    expect(await ring(3)).toContain('text-p3')
+    expect(await ring(4)).toContain('text-paper-muted')
+    expect(await ring(4)).not.toContain('text-p4')
   })
 
   it('One run of text: no item of the line has a pill background; the dots are generated content, not text', () => atNoon(async () => {
@@ -600,11 +600,11 @@ describe('revealed row actions (rows-v2 D7)', () => {
     const css = (await import('../index.css?raw')).default.replace(/\s+/g, ' ')
     expect(css).toContain('li[data-task-id] [data-row-open]:focus-visible, html:root[data-contrast="high"] li[data-task-id] [data-row-open]:focus-visible { outline: none; }')
     expect(css).toContain('li[data-task-id]:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible)) { outline: 2px solid var(--color-focus); outline-offset: -2px; }')
-    // The selected row keeps its fill and bar; the ring is drawn inside the row, around them.
-    expect(css).toContain('.row-selected::before {')
-    expect(css).toContain('li[data-task-id].row-selected:has([data-row-open]:focus-visible:not([data-tap])):not(:has(li [data-row-open]:focus-visible))::before { inset-inline-start: 3px; }')
+    // Paper removes the decorative stripe, keeping selection fill and keyboard ring.
+    expect(css).toContain('.row-selected { background-color: var(--ot-selected-row); }')
+    expect(css).not.toContain('.row-selected::before {')
     const r = await row({})
-    expect(r.container.querySelector('li')!.className).toContain('rounded-control')
+    expect(r.container.querySelector('li')!.className).toContain('border-b')
     await r.unmount()
   })
 
@@ -678,7 +678,7 @@ describe('completion feedback (8.2) and the shared checkbox slot (8.3)', () => {
     expect(li.getAttribute('aria-hidden')).toBe('true')
     expect(li.hasAttribute('inert')).toBe(true)
     // The check mark shows done while the sequence plays.
-    expect(li.querySelector('[data-check-mark] svg')).not.toBeNull()
+    expect(li.querySelector('[data-paper-check="checked"] path')).not.toBeNull()
     // Measured where the browser cannot animate the collapse from auto itself (incremental-list-updates).
     if (!CSS.supports('interpolate-size', 'allow-keywords')) expect(li.style.getPropertyValue('--row-h')).toMatch(/px$/)
     await leave.unmount()

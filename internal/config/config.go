@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"net/url"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,10 +18,12 @@ import (
 
 // Config is the fully resolved runtime configuration.
 type Config struct {
-	Addr        string
-	DataDir     string
-	BaseURL     *url.URL // nil when not configured
-	AllowSignup bool
+	Addr    string
+	DataDir string
+	// PrivateFontDir is optional and mounted read-only, outside the public asset tree.
+	PrivateFontDir string
+	BaseURL        *url.URL // nil when not configured
+	AllowSignup    bool
 	// SetupToken, when set (OPENTODO_SETUP_TOKEN), must accompany the first
 	// registration on a server without accounts (OpenSpec change owner-bootstrap).
 	// It has no effect once an owner exists.
@@ -231,6 +234,10 @@ func Load() (Config, error) {
 		ImportMaxMB: DefaultImportMaxMB,
 
 		TrashRetentionDays: DefaultTrashRetentionDays,
+	}
+	c.PrivateFontDir = strings.TrimSpace(os.Getenv("OPENTODO_PRIVATE_FONT_DIR"))
+	if c.PrivateFontDir != "" && !filepath.IsAbs(c.PrivateFontDir) {
+		return c, fmt.Errorf("OPENTODO_PRIVATE_FONT_DIR must be an absolute path")
 	}
 	if err := c.loadServerVars(); err != nil {
 		return c, err

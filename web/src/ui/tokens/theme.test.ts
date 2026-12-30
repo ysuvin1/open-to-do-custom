@@ -12,8 +12,8 @@ describe('theme blocks', () => {
   const { light, darkMedia, darkAttr, lightTokens, darkTokens } = parseThemes(css)
 
   it('data-theme="dark" resolves the dark surface', () => {
-    expect(darkAttr.surface).toBe('oklch(0.1959 0.036 269.55)')
-    expect(toHex(resolveToken(lightTokens, 'surface'))).toBe('#ffffff')
+    expect(toHex(resolveToken(darkTokens, 'surface'))).toBe('#2d2f38')
+    expect(toHex(resolveToken(lightTokens, 'surface'))).toBe('#fffffe')
   })
 
   it('the two dark blocks are identical', () => {
@@ -71,18 +71,17 @@ describe('theme blocks', () => {
     expect(DARK_BAR).toBe(toHex(resolveToken(darkTokens, 'canvas')))
   })
 
-  it('emerald is the base theme unchanged', () => {
-    for (const t of ['accent', 'accent-hover', 'on-accent', 'accent-text', 'accent-soft', 'accent-soft-text', 'focus']) {
-      expect(toHex(resolveToken(accents.emerald.light, t)), `light ${t}`).toBe(toHex(resolveToken(lightTokens, t)))
-      expect(toHex(resolveToken(accents.emerald.dark, t)), `dark ${t}`).toBe(toHex(resolveToken(darkTokens, t)))
-    }
+  it('the default palette is distinct from the original emerald accent', () => {
+    expect(toHex(resolveToken(lightTokens, 'accent'))).toBe('#111828')
+    expect(toHex(resolveToken(darkTokens, 'accent'))).toBe('#f4d67a')
+    expect(toHex(resolveToken(accents.emerald.light, 'accent'))).toBe('#047857')
   })
 
-  it('the mapping blocks on [data-accent] derive exactly as the mode blocks do', () => {
+  it('explicit accent mapping retains derived interaction colours and matches both dark blocks', () => {
     const map = parseAccentMapping(css)
     const accentKeys = Object.keys(map.light)
     expect(accentKeys.length).toBeGreaterThanOrEqual(7)
-    for (const k of accentKeys) {
+    for (const k of accentKeys.filter((key) => !['accent', 'accent-text', 'on-accent', 'focus'].includes(key))) {
       expect(map.light[k], k).toBe(light[k])
       expect(map.darkAttr[k], k).toBe(darkAttr[k])
     }

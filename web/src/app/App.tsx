@@ -79,7 +79,7 @@ type Phase =
   | { kind: 'anonymous'; status: AuthStatus }
   // `confirmed: false`: opened from the local copy while the first status read is still
   // unanswered (#2296). Sync waits until the answer or a failure confirms the account.
-  | { kind: 'ready'; user: User; confirmed?: false }
+  | { kind: 'ready'; user: User; confirmed?: false; privateFont?: boolean }
   // The owner's policy requires a second factor this account lacks (OpenSpec `mfa-totp`).
   | { kind: 'restricted'; user: User }
 
@@ -235,7 +235,8 @@ function useAccount() {
         // Ask the browser not to evict the local copy (Safari drops unpersisted
         // storage after weeks without a visit); its answer changes nothing else.
         void requestPersistentStorage()
-        setPhase({ kind: status.mfa?.restricted ? 'restricted' : 'ready', user: status.user })
+        if (status.mfa?.restricted) setPhase({ kind: 'restricted', user: status.user })
+        else setPhase({ kind: 'ready', user: status.user, privateFont: status.privateFont === true })
       } else {
         // The session was revoked on purpose and the server proved it with this
         // device's key: the local copy goes (revoked-device-wipe D4).
@@ -287,6 +288,13 @@ export function App() {
   useTextScale() // and its root font size with this device's text size and the system's (#1414)
 
   const { phase, refresh, signInNotice, setSignInNotice, demoExpired, setDemoExpired } = useAccount()
+
+  // No server font requests before a confirmed owner session; logout removes the scope.
+  const privateFont = phase.kind === 'ready' && phase.confirmed !== false && phase.privateFont === true && phase.user.role === 'owner' && !demo && route.view !== 'public'
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-private-font', privateFont)
+    return () => document.documentElement.removeAttribute('data-private-font')
+  }, [privateFont])
 
   // A signed-out visit to a client's /oauth/authorize comes back here with the
   // address to return to (mcp-oauth D5).

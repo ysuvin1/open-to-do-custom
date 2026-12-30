@@ -115,7 +115,7 @@ export function Dialog({ title, onClose, children, footer, trigger, size = 'sm',
       <div ref={panel} role={role} aria-modal="true" aria-labelledby={label ? undefined : titleId} aria-label={label} tabIndex={-1} data-overlay="dialog" data-testid={testId} {...data}
         data-placement={placement === 'center' ? undefined : placement} className={`${CARD[placement]} ${side ? '' : motion === 'fade' ? 'overlay-fade-in' : 'dialog-card'} ${placement === 'palette' || placement === 'bottom' ? '' : WIDTH[size]}`}>
         <div className={`${side ? HEADER_SIDE : placement === 'sheet' || placement === 'bottom' ? HEADER_SHEET : placement === 'palette' ? HEADER_PALETTE : HEADER} ${draggable ? 'touch-none' : ''}`} data-sheet-grip={draggable ? '' : undefined}>
-          {draggable && <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-faint sm:hidden" />}
+          {draggable && <span aria-hidden="true" data-sheet-handle className="absolute left-1/2 top-1.5 h-1 w-9 -translate-x-1/2 rounded-full bg-paper-muted sm:hidden" />}
           <h2 id={titleId} className={`min-w-0 flex-1 py-2 text-body font-semibold ${placement === 'palette' ? 'sm:sr-only' : side ? 'truncate' : ''}`}>{title}</h2>
           {actions}
           <Button variant="ghost" size="sm" className="touch-target my-1 px-2 text-h3 leading-none" onClick={onClose} aria-label={t('Close')} data-overlay-close><Icon name="x" size="md" /></Button>

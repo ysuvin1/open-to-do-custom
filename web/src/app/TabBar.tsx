@@ -104,8 +104,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
   const { tap: tapTab, holds } = useTabActions(onSearch)
   return (
     <>
-    {/* The content fades into the page under the bar, so a row's text does not show through it (phone-calm D8). */}
-    <div aria-hidden data-tab-fade className="pointer-events-none fixed inset-x-0 bottom-0 z-panel h-[calc(var(--tab-bar-h,5rem)+1.5rem)] bg-linear-to-t from-canvas via-canvas/80 to-transparent md:hidden" />
+    {/* PAPER bottom navigation: flat surface, without gradient or elevation. */}
     <nav ref={nav} aria-label={t('Primary destinations')} data-tab-bar
       className={tabBarFrame(withAdd)}>
       {tabs.map((item) => {
@@ -115,7 +114,7 @@ export function TabBar({ route, onSearch, withAdd = false }: { route: Route; onS
         const count = active ? 0 : item.id === 'inbox' ? counts.inbox : item.id === 'today' ? counts.today : 0
         return (
           <button key={item.id} type="button" onClick={onClick} {...hold.props(holds[item.id])} data-tab={item.id} data-focus-key={`tab-${item.id}`} aria-current={active ? 'page' : undefined}
-            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-raised text-accent shadow-2' : 'text-muted'}`}>
+            className={`${TAB_FRAME} text-hint press-selected select-none [-webkit-touch-callout:none] ${TAB_HEIGHT} ${active ? 'bg-selected text-strong' : 'text-muted'}`}>
             <span className="relative flex">
               <Icon name={item.icon} size="md" />
               {/* Open tasks there: one accent dot on the icon, never a filled count (state-fixes); the name says the number. */}

@@ -71,7 +71,7 @@
       }
     } else if (typeof a.accent === 'string' && /^[a-z]+$/.test(a.accent) && a.accent !== 'emerald') root.setAttribute('data-accent', a.accent)
     // A malformed custom cache shows the defaults, bar included.
-    var bar = hex(a.bar) && (a.accent !== 'custom' || custom) ? a.bar : null
+    var bar = a.accent === 'emerald' ? '#ffffff' : hex(a.bar) && (a.accent !== 'custom' || custom) ? a.bar : null
     var theme = function (side) {
       var t = themes[side]
       var name = /^[a-z0-9-]{1,40}$/
@@ -123,7 +123,7 @@
       root.setAttribute('data-ot-theme', shown.id)
     }
     var lightBar = light ? light.bar : bar
-    var darkBar = dark ? dark.bar : '#080d1d'
+    var darkBar = dark ? dark.bar : '#1b1d24'
     var metas = document.querySelectorAll('meta[name="theme-color"]')
     for (var m = 0; m < metas.length; m++) metas[m].parentNode.removeChild(metas[m])
     var add = function (content, media) {
@@ -134,8 +134,8 @@
       document.head.appendChild(el)
     }
     if (a.mode === 'dark') add(darkBar)
-    else if (a.mode === 'light') add(lightBar || '#047857')
-    else if (lightBar || dark) { add(lightBar || '#047857', '(prefers-color-scheme: light)'); add(darkBar, '(prefers-color-scheme: dark)') }
+    else if (a.mode === 'light') add(lightBar || '#ffffff')
+    else if (lightBar || dark) { add(lightBar || '#ffffff', '(prefers-color-scheme: light)'); add(darkBar, '(prefers-color-scheme: dark)') }
   } catch (e) {
     // Blocked storage or bad JSON: the defaults apply.
   }

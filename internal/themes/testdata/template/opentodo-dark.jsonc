@@ -11,42 +11,42 @@
   "kind": "dark", // light or dark.
   "seeds": {
     // Base colours.
-    "canvas": "oklch(0.1635 0.034 269.55)", // The canvas seed.
-    "surface": "oklch(0.1959 0.036 269.55)", // The surface seed.
-    "text": "oklch(0.9576 0.0087 264.52)", // The text seed.
-    "accent": "oklch(0.5081 0.1049 165.61)", // The accent seed.
+    "canvas": "oklch(0.2318 0.0138 272.72)", // The canvas seed.
+    "surface": "oklch(0.3069 0.0164 275.5)", // The surface seed.
+    "text": "oklch(0.9517 0.0096 93.57)", // The text seed.
+    "accent": "oklch(0.8822 0.1168 91.82)", // The accent seed.
     // Status colours.
-    // "success": "#34d399", // The success seed.
-    // "warning": "#e5a54a", // The warning seed.
-    // "danger": "#f0716d", // The danger seed.
-    // "info": "#6b9ef0", // The info seed.
+    // "success": "#7bcf95", // The success seed.
+    // "warning": "#f0ae55", // The warning seed.
+    // "danger": "#ff8a80", // The danger seed.
+    // "info": "#8db8ff", // The info seed.
   },
   "tokens": {
     // Every other colour.
     // — surfaces —
-    // "raised": "#13192c", // raised
-    // "sunken": "#0c1122", // sunken
-    // "pop": "#151b2e", // pop
-    // "hover": "#12182a", // hover
-    // "selected": "#1f263c", // selected
-    // "selected-row": "#171e32", // selected-row
-    // "sidebar": "#080d1d", // sidebar
+    // "raised": "#2d2f38", // raised
+    // "sunken": "#252832", // sunken
+    // "pop": "#2d2f38", // pop
+    // "hover": "#262832", // hover
+    // "selected": "#343846", // selected
+    // "selected-row": "#272a34", // selected-row
+    // "sidebar": "#1b1d24", // sidebar
     // — text —
-    // "text-strong": "#eef1f7", // text-strong
-    // "muted": "#a3abbf", // muted
-    // "faint": "#8c95aa", // faint
+    // "text-strong": "#f1efe8", // text-strong
+    // "muted": "#b7bac4", // muted
+    // "faint": "#a6aab6", // faint
     // — lines —
-    // "border": "#232b42", // border
-    // "border-soft": "#1f2639", // border-soft
-    // "border-input": "#7b808d", // border-input
-    // "line-strong": "#2c3550", // line-strong
+    // "border": "#3e4250", // border
+    // "border-soft": "#3e4250", // border-soft
+    // "border-input": "#848896", // border-input
+    // "line-strong": "#4e5261", // line-strong
     // — accent —
-    // "accent-hover": "#036146", // accent-hover
-    // "on-accent": "#ffffff", // on-accent
-    // "accent-text": "#41d69a", // accent-text
-    // "accent-soft": "#172b35", // accent-soft
-    // "accent-soft-text": "#75dfae", // accent-soft-text
-    // "focus": "#41d69a", // focus
+    // "accent-hover": "#c8af63", // accent-hover
+    // "on-accent": "#1b1d24", // on-accent
+    // "accent-text": "#f4d67a", // accent-text
+    // "accent-soft": "#37383d", // accent-soft
+    // "accent-soft-text": "#f6df97", // accent-soft-text
+    // "focus": "#f4d67a", // focus
     // — status —
     // "success-soft": "#022c22", // success-soft
     // "success-soft-text": "#6ee7b7", // success-soft-text
@@ -57,14 +57,14 @@
     // "info-soft": "#082f49", // info-soft
     // "info-soft-text": "#7dd3fc", // info-soft-text
     // — priorities —
-    // "p1": "#f87171", // p1
-    "p1-soft": "#24101a", // p1-soft
-    // "p2": "#fb923c", // p2
-    "p2-soft": "#241419", // p2-soft
-    // "p3": "#60a5fa", // p3
-    "p3-soft": "#121b38", // p3-soft
-    // "p4": "#64748b", // p4
-    "p4-soft": "#151c2e", // p4-soft
+    // "p1": "#ff8a80", // p1
+    "p1-soft": "#372026", // p1-soft
+    // "p2": "#f0ae55", // p2
+    "p2-soft": "#362424", // p2-soft
+    // "p3": "#8db8ff", // p3
+    "p3-soft": "#242b43", // p3-soft
+    // "p4": "#838896", // p4
+    "p4-soft": "#272d39", // p4-soft
     // — labels —
     // "hue-red": "#f87171", // hue-red
     // "hue-orange": "#fb923c", // hue-orange
@@ -79,18 +79,18 @@
     // "hue-pink": "#f472b6", // hue-pink
     // "hue-slate": "#94a3b8", // hue-slate
     // — other —
-    // "scrim": "oklch(0 0 0 / 0.55)", // scrim
+    // "scrim": "oklch(0 0 0 / 0.4)", // scrim
     // "highlight": "#854d0e", // highlight
     // "highlight-text": "#fef3c7", // highlight-text
-    // "chart-base": "#41d69a", // chart-base
-    // "chart-seq-1": "#202638", // chart-seq-1
-    // "chart-seq-2": "#2a6c5d", // chart-seq-2
-    // "chart-seq-3": "#328e71", // chart-seq-3
-    // "chart-seq-4": "#39af84", // chart-seq-4
-    // "chart-seq-5": "#41d69a", // chart-seq-5
+    // "chart-base": "#f4d67a", // chart-base
+    // "chart-seq-1": "#3e414a", // chart-seq-1
+    // "chart-seq-2": "#887c5c", // chart-seq-2
+    // "chart-seq-3": "#aa9966", // chart-seq-3
+    // "chart-seq-4": "#ccb570", // chart-seq-4
+    // "chart-seq-5": "#f4d67a", // chart-seq-5
   },
-  "bar": "#080d1d", // Bar.
-  // "shape": {"radius":{"chip":6,"control":7,"card":8,"surface":10,"popover":12}}, // Corners.
+  "bar": "#1b1d24", // Bar.
+  // "shape": {"radius":{"chip":6,"control":8,"card":10,"surface":10,"popover":10}}, // Corners.
   // "type": {"family":"inter","list":13}, // Type.
   // "titleWeight": 400, // Weight.
   // "groupTint": 11, // Tint.

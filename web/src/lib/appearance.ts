@@ -187,7 +187,7 @@ export async function moveDestination(row: Partial<UserPrefs> | null | undefined
 
 /** The light-mode bar colour of an accent. */
 export function lightBar(accent: AccentId): string {
-  return ACCENTS.find((a) => a.id === accent)?.bar ?? ACCENTS[0].bar
+  return accent === DEFAULT_ACCENT ? LIGHT_BAR : ACCENTS.find((a) => a.id === accent)?.bar ?? LIGHT_BAR
 }
 
 /** A theme's canvas as `#rrggbb`, or null when its token cannot be read. */

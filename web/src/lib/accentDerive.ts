@@ -16,6 +16,7 @@
 import { deltaE, hexToRgb, labToRgb, labToRgbRaw, lchToLab, ratioOf, rgbToLab, toHex, type Lab, type Rgba } from './colourMath'
 import { GLYPH_PAIRS, PAIRS, type Pair } from '../ui/tokens/pairs'
 import { ACCENT_TOKENS } from '../ui/tokens/accents'
+import reference from './theme/reference.json'
 
 /** The derived values, each `#rrggbb`. */
 export interface DerivedAccent {
@@ -37,24 +38,17 @@ export interface DerivedAccent {
  * The mode tokens the accent pairs are measured on, as declared in index.css
  * (`oklch(L C H)`); accentDerive.test.ts checks them against the stylesheet.
  */
-export const BASE_TOKENS: Record<'light' | 'dark', Record<string, [number, number, number]>> = {
-  light: {
-    canvas: [0.9789, 0.0029, 264.54], surface: [1, 0, 0], raised: [0.9757, 0, 0], pop: [1, 0, 0], 'selected-row': [0.9632, 0.0034, 247.86],
-    'text-strong': [0.1767, 0.0114, 260.64], text: [0.1767, 0.0114, 260.64], muted: [0.491, 0.0142, 259.82], faint: [0.5145, 0.0133, 260.64],
-    danger: [0.5283, 0.1796, 27.4], warning: [0.4921, 0.1095, 66.01], info: [0.5071, 0.162, 260.46], success: [0.5081, 0.1049, 165.61], p1: [0.5771, 0.2152, 27.33],
-  },
-  dark: {
-    canvas: [0.1635, 0.034, 269.55], surface: [0.1959, 0.036, 269.55], raised: [0.2184, 0.038, 269.55], pop: [0.2271, 0.038, 269.55], 'selected-row': [0.2389, 0.04, 269.55],
-    'text-strong': [0.9576, 0.0087, 264.52], text: [0.9576, 0.0087, 264.52], muted: [0.7413, 0.0302, 268.27], faint: [0.6696, 0.0328, 267.07],
-    danger: [0.6986, 0.1576, 23.81], warning: [0.7665, 0.1303, 73.04], info: [0.6988, 0.133, 259.53], success: [0.7729, 0.1535, 163.22], p1: [0.7106, 0.1661, 22.22],
-  },
+const BASE_NAMES = ['canvas', 'surface', 'raised', 'pop', 'selected-row', 'text-strong', 'text', 'muted', 'faint', 'danger', 'warning', 'info', 'success', 'p1'] as const
+function baseSide(mode: 'light' | 'dark'): Record<string, [number, number, number]> {
+  return Object.fromEntries(BASE_NAMES.map((n) => [n, reference[mode][n].slice(0, 3) as [number, number, number]]))
 }
+export const BASE_TOKENS = { light: baseSide('light'), dark: baseSide('dark') }
 
 /** The `--ot-mix-*` ratios of index.css the accent steps use (checked by accentDerive.test.ts). */
-export const MIX = { hover: 0.86, softLight: 0.1, softTextLight: 0.8, focusLight: 0.85, softDark: 0.14, softTextDark: 0.8 }
+export const MIX = { hover: 0.86, softLight: 0.03, softTextLight: 0.8, focusLight: 0.85, softDark: 0.06, softTextDark: 0.8 }
 
 /**
- * The red guard (design D2 step 2): the smallest OKLab ΔE of the built-in Rose
+ * The red guard (design D2 step 2): retain the original minimum OKLab ΔE of the built-in Rose
  * theme from the danger and priority-1 colours of each mode, its light accent in
  * light and its accent text in dark, rounded down. A derived accent must be at
  * least this far from both, in both modes. accentDerive.test.ts recomputes it.

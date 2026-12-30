@@ -56,14 +56,14 @@ export function EmptyState({ title, action, secondary, testId, compact, illustra
   const fine = useFinePointer()
   const Heading = compact ? 'h3' : 'h2'
   const button = action && (
-    <Button size="sm" variant="primary" onClick={action.onClick} data-empty-action>{action.label}</Button>
+    <Button size="md" variant="primary" onClick={action.onClick} data-empty-action>{action.label}</Button>
   )
   return (
     <section aria-labelledby={headingId} data-testid={testId} data-empty-view
-      className={`flex flex-col items-center text-center ${compact ? 'gap-1 px-2 py-2' : 'gap-2 px-4 py-8'}`}>
+      className={`flex flex-col items-start text-start ${compact ? 'gap-1 py-2' : 'gap-2 py-6'}`}>
       {illustration && <div className="mb-1"><Illustration name={illustration} /></div>}
-      {!illustration && icon && <span className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-sunken text-muted"><Icon name={icon} size="md" /></span>}
-      <Heading id={headingId} className="text-body font-medium text-default">{title}</Heading>
+      {!illustration && icon && <span className="mb-1 text-muted" aria-hidden="true"><Icon name={icon} size="md" /></span>}
+      <Heading id={headingId} className="text-body font-bold text-strong">{title}</Heading>
       {body && <p className="max-w-sm text-meta text-muted">{body}</p>}
       {button && (
         <div className={compact ? '' : 'mt-2'}>

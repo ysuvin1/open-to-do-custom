@@ -24,7 +24,7 @@
 // its width allows; the rules are in index.css, "The property column".
 import { plannedMinutes } from '../lib/timeBlocks'
 import { isSample } from '../lib/sampleTasks'
-import { hueFor, Icon, LabelChips, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
+import { hueFor, Icon, LabelChips, PaperCheck, PaperTriangle, ProgressRing, ReadAs, ToneText, Tooltip, TruncatedText, useOverflowing, type HueName, type IconName, type Tone } from '../ui'
 import { slotName, useSlotOf } from '../lib/slots'
 import { useContext, memo, type ReactNode, Suspense, use, useLayoutEffect, useMemo, useRef } from 'react'
 import { lazy } from '../lib/lazy'
@@ -1004,7 +1004,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       style={depth ? { paddingInlineStart: rowIndent(depth) } : undefined}
       data-expanded={showDetails || undefined}
       data-row-layout={detailed ? 'detailed' : undefined} {...(card && edge ? { 'data-hue': edge, 'data-card-edge': '' } : {})}
-      className={`group relative flex items-start gap-2 rounded-control px-2 ${showDetails || (card && cover) ? 'flex-wrap' : ''} ${card ? '' : '@container/row'} ${card && edge ? 'border-s-3 border-s-hue-solid' : ''} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform,box-shadow] duration-(--duration-emphasis) ease-calm ${card ? 'py-2.5 border border-default bg-surface shadow-1 dark:bg-raised' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
+      className={`group relative flex items-start gap-3 px-0 ${showDetails || (card && cover) ? 'flex-wrap' : ''} ${card ? 'rounded-card px-3.5' : '@container/row border-b border-soft min-h-(--size-row)'} ${swipe ? 'touch-pan-y' : ''} transition-[opacity,transform] duration-(--duration-ui) ease-calm ${card ? 'py-3 border border-default bg-surface shadow-none' : 'row-pad'} ${card || dragging || dropIndicator || inline || showDetails ? '' : 'row-offscreen'} ${dropIndicator === 'inside' ? feedback.inside : ''} ${ticked ? 'bg-accent-soft' : selected ? (card ? 'ring-1 ring-accent/50' : 'row-selected') : card ? '' : 'row-hover'} ${lift}`}
     >
       {(dropIndicator === 'before' || dropIndicator === 'after') && (
         // The drop position: a line with a dot at its start (task-list-presentation "Drag feedback").
@@ -1037,9 +1037,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
           disabled={readOnly}
           className={`group/check touch-target press-selected press-inset inline-flex items-center justify-center rounded-full pointer-fine:-m-0.5 pointer-fine:size-6 pointer-coarse:-m-3 ${onTick && !readOnly && (showCheckbox || ticked) ? 'invisible' : ''}`}
         >
-          <span data-check-mark className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors duration-(--duration-ui) ${checked ? 'bg-faint border-input text-on-accent' : `${PRIORITY_RING[task.priority]} group-hover/check:bg-success-soft`}`}>
-            {checked && <Icon name={wontDo ? 'minus' : 'check'} size="xs" />}
-          </span>
+          <PaperCheck checked={checked} wontDo={wontDo} priority={task.priority} />
         </button>
         {onTick && !readOnly && <RowTick name={name} ticked={ticked} showCheckbox={showCheckbox} onTick={onTick} />}
       </span>
@@ -1077,7 +1075,7 @@ function FullRow({ task, contextual = false, project, labels = [], assignee, ass
       {showDetails && (
         // Indented under the title column: past the leading slot, the checkbox and the time column (row-expand D3).
         // The id lives here, so `aria-controls` names an element while the lazy details still load.
-        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[calc(var(--row-lead)+1.75rem)] ${column ? 'md:ps-[calc(var(--row-lead)+2.25rem+var(--row-time-w))]' : ''}`}>
+        <div id={detailsId} role="group" aria-label={t('Details of {title}', { title: name })} className={`min-w-0 basis-full ps-[30px] text-meta text-muted ${column ? 'md:ps-[calc(30px+var(--row-time-w))]' : ''}`}>
           <Suspense fallback={null}>
             <RowDetails task={task} readOnly={readOnly} childrenShown={!!onToggleCollapse && hasChildren && !collapsed} onOpen={() => onOpen()} />
           </Suspense>
@@ -1100,7 +1098,7 @@ export function FoldButton({ collapsed, onToggle, label, attrs }: { collapsed: b
       <button type="button" aria-label={label} aria-expanded={!collapsed} onClick={onToggle} {...attrs}
         className="group/fold absolute top-1/2 flex -translate-y-1/2 items-center justify-center rounded-chip text-faint hover:bg-sunken hover:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus dark:hover:bg-raised end-[calc(0.25rem-var(--row-lead))] h-6 w-5 pointer-coarse:end-[calc(0.75rem-var(--row-lead))] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:justify-end pointer-coarse:hover:bg-transparent pointer-coarse:focus-visible:outline-transparent pointer-coarse:active:animate-none">
         {/* On touch the ring is the glyph's 28 px circle, not the 44 px area's square (its outline turns transparent), 2 px clear of the checkbox. */}
-        <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected pointer-coarse:group-focus-visible/fold:outline-2 pointer-coarse:group-focus-visible/fold:outline-focus"><Icon name="chevron-right" size="xs" className={`transition-transform duration-(--duration-ui) ${collapsed ? '' : 'rotate-90'}`} /></span>
+        <span data-fold-mark className="pointer-events-none flex items-center justify-center rounded-full pointer-coarse:-me-2 pointer-coarse:size-7 pointer-coarse:shrink-0 pointer-coarse:group-active/fold:bg-selected pointer-coarse:group-focus-visible/fold:outline-2 pointer-coarse:group-focus-visible/fold:outline-focus"><PaperTriangle expanded={!collapsed} /></span>
       </button>
     </span>
   )

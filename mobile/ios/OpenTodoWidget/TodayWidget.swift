@@ -434,9 +434,9 @@ struct PriorityCircle: View {
 /// Android widgets' `overdue` pair, readable as small text on the widget (4.5:1), unlike the system red.
 enum PriorityColour {
     static let light: [Int: UInt32] = [1: 0xDC2626, 2: 0xEA580C, 3: 0x2563EB]
-    static let dark: [Int: UInt32] = [1: 0xF87171, 2: 0xFB923C, 3: 0x60A5FA]
-    static let overdueLight: UInt32 = 0xBF3530
-    static let overdueDark: UInt32 = 0xFF7A73
+    static let dark: [Int: UInt32] = [1: 0xFF8A80, 2: 0xF0AE55, 3: 0x8DB8FF]
+    static let overdueLight: UInt32 = 0xDC2626
+    static let overdueDark: UInt32 = 0xFF8A80
 
     static func of(_ priority: Int) -> Color {
         guard let l = light[priority], let d = dark[priority] else { return .secondary }

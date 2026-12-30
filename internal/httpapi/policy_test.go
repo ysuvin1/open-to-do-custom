@@ -261,6 +261,7 @@ func TestSecurityRoutePolicies(t *testing.T) {
 		"POST /api/v1/backups/restore":                        "auth owner session-only fresh demo",
 		"DELETE /api/v1/backups/restore/safety-copies/{name}": "auth owner session-only fresh demo",
 		"GET /api/v1/export/archive":                          "auth owner admin-token fresh demo",
+		"GET /api/v1/private-font/{face}":                     "auth owner session-only demo",
 		// Switches only a person flips.
 		"GET /api/v1/me/agent-access": "auth full-tokens",
 		"PUT /api/v1/me/agent-access": "auth full-tokens demo",

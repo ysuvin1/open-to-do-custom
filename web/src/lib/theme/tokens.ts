@@ -46,7 +46,7 @@ export function cssName(token: string): string {
 /** The five radius steps a theme may set (design D1), in px; today's scale. */
 export const RADIUS_STEPS = ['chip', 'control', 'card', 'surface', 'popover'] as const
 export type RadiusStep = (typeof RADIUS_STEPS)[number]
-export const DEFAULT_RADIUS: Record<RadiusStep, number> = { chip: 6, control: 7, card: 8, surface: 10, popover: 12 }
+export const DEFAULT_RADIUS: Record<RadiusStep, number> = { chip: 6, control: 8, card: 10, surface: 10, popover: 10 }
 
 /** The list text sizes a theme may choose, in px (design-system "Comfortable reading scale"). */
 export const LIST_SIZES = [13, 14, 15] as const

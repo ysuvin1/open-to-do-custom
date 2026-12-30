@@ -44,6 +44,11 @@ android {
         buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
     }
 
+    // Optional local-only font resource directory. No proprietary font is checked in or distributed by CI.
+    System.getenv("OPENTODO_PRIVATE_FONT_RES")?.takeIf { it.isNotBlank() }?.let {
+        sourceSets.getByName("main").res.srcDir(it)
+    }
+
     // The bridge contract's shared fixtures (mobile/contract/fixtures), read by the JVM and the instrumented tests as fixtures/<name>.
     sourceSets.getByName("test").resources.srcDir("../../contract")
     sourceSets.getByName("androidTest").resources.srcDir("../../contract")

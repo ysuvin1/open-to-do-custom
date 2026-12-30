@@ -149,19 +149,19 @@ fun TaskRow(
             Modifier
                 .weight(1f)
                 .heightIn(min = minHeight)
-                .background(if (pressed) kit.color("selected") else kit.color("canvas").copy(alpha = 0f))
+                .background(if (pressed) kit.color("hover") else kit.color("canvas").copy(alpha = 0f))
                 .combinedClickable(interaction, indication = null, onLongClick = onHold, onClick = onOpen)
                 .semantics(mergeDescendants = true) {
                     contentDescription = row.accessibleName
                     if (ticked != null) selected = ticked
                     else customActions = row.actions.map { a -> CustomAccessibilityAction(a.label) { onAction(a.id); true } }
                 }
-                .padding(top = 8.dp, bottom = 8.dp, end = 16.dp),
+                .padding(top = 8.dp, bottom = 8.dp, end = Tokens.Space.PAGE_GUTTER.dp),
             verticalArrangement = Arrangement.Center,
         ) {
             BasicText(
                 row.title,
-                style = kit.text(Tokens.Type.PROSE, RowLook.titleRole(row)).copy(textDecoration = if (row.done && !row.wontDo) TextDecoration.LineThrough else null),
+                style = kit.text(Tokens.Type.BODY, RowLook.titleRole(row)).copy(textDecoration = if (row.done && !row.wontDo) TextDecoration.LineThrough else null),
                 maxLines = if (row.fullTitle) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )

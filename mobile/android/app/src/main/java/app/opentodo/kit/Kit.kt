@@ -17,6 +17,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -88,8 +89,18 @@ private val Inter = FontFamily(
     },
 )
 
-fun fontFamily(typeface: ShellTypeface): FontFamily = when (typeface) {
-    ShellTypeface.INTER -> Inter
+/** Private builds can supply locally licensed/provided faces. The public build keeps the
+ * existing Inter fallback and does not require proprietary resources or a network call. */
+@android.annotation.SuppressLint("DiscouragedApi")
+private fun privateGothic(context: android.content.Context): FontFamily? {
+    val medium = context.resources.getIdentifier("apple_gothic_medium", "font", context.packageName)
+    val bold = context.resources.getIdentifier("apple_gothic_bold", "font", context.packageName)
+    if (medium == 0 || bold == 0) return null
+    return FontFamily(Font(medium, FontWeight.Normal), Font(bold, FontWeight.Bold))
+}
+
+fun fontFamily(typeface: ShellTypeface, privateFace: FontFamily? = null): FontFamily = when (typeface) {
+    ShellTypeface.INTER -> privateFace ?: Inter
     ShellTypeface.SYSTEM -> FontFamily.Default
     ShellTypeface.SERIF -> FontFamily.Serif
     ShellTypeface.MONO -> FontFamily.Monospace
@@ -103,8 +114,10 @@ fun ProvideKit(theme: KitTheme, systemDark: Boolean = isSystemInDarkTheme(), con
         val off = theme.onChange { current = theme.current }
         onDispose(off)
     }
-    val values = remember(current, systemDark) {
-        KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface))
+    val context = LocalContext.current
+    val privateFace = remember(context) { privateGothic(context) }
+    val values = remember(current, systemDark, privateFace) {
+        KitValues(theme.roles(systemDark), theme.isDark(systemDark), theme.radius, theme.density, fontFamily(theme.typeface, privateFace))
     }
     // The app's own text size overrides the system's font scale, like the web app's root font size.
     val system = LocalDensity.current

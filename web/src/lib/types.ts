@@ -1569,6 +1569,8 @@ export interface AuthStatus {
   outgoingEmail?: { enabled: boolean }
   /** A tenant of a hosted service (OpenSpec `multi-tenant-host`): the operator owns server settings; absent when self-hosted. */
   hosted?: boolean
+  /** Optional owner-only font delivery, never announced before sign-in. */
+  privateFont?: boolean
 }
 
 /** Outgoing email settings (owner only); the password is never returned. */

@@ -98,7 +98,7 @@ export interface NativeThemeInput {
 export function nativeTheme({ themes, mode, density, shown, probe, textScale }: NativeThemeInput): ShellTheme {
   const side = (s: Side): ShellRoles => (themes[s] ? rolesFromTokens(themes[s].tokens) : probe(s))
   const t: AppliedTheme | undefined = themes[shown]
-  const radius: ShellRadius = { ...DEFAULT_RADIUS, ...t?.radius, phoneCard: 16 }
+  const radius: ShellRadius = { ...DEFAULT_RADIUS, ...t?.radius, phoneCard: 10 }
   const body: Omit<ShellTheme, 'id'> = {
     light: side('light'),
     dark: side('dark'),

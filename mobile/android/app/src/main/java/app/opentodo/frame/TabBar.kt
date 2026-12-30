@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -28,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.Image
@@ -144,12 +144,12 @@ fun FrameTabBar(
     val barName = stringResource(R.string.frame_tabs)
     val entries = ui.entries()
     Row(modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+        val barShape = RoundedCornerShape(Tokens.Radius.CARD.dp)
         Row(
             Modifier.weight(1f)
-                .shadow(8.dp, CircleShape)
-                .clip(CircleShape)
-                .background(kit.color(if (kit.dark) "raised" else "surface").copy(alpha = 0.9f))
-                .border(1.dp, kit.color("borderSoft"), CircleShape)
+                .clip(barShape)
+                .background(kit.color("surface"))
+                .border(1.dp, kit.color("border"), barShape)
                 .padding(4.dp)
                 .semantics { paneTitle = barName; isTraversalGroup = true }
                 .testTag("frame-tab-bar"),
@@ -177,11 +177,11 @@ private fun Tab(e: FrameEntry, count: Long, minimised: Boolean, reduceMotion: Bo
     val height by animateDpAsState(if (minimised) 40.dp else 56.dp, if (reduceMotion) snap() else tween(Tokens.Duration.UI), label = "tab")
     val label = labelOf(e)
     val name = if (count > 0) "$label, ${pluralStringResource(R.plurals.frame_tasks, count.toInt(), count.toInt())}" else label
+    val tabShape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
     Box(
         modifier.height(height)
-            .then(if (active) Modifier.shadow(2.dp, CircleShape) else Modifier)
-            .clip(CircleShape)
-            .then(if (active) Modifier.background(kit.color("raised")) else Modifier)
+            .clip(tabShape)
+            .then(if (active) Modifier.background(kit.color("selected")) else Modifier)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = kit.ripple,
@@ -193,7 +193,7 @@ private fun Tab(e: FrameEntry, count: Long, minimised: Boolean, reduceMotion: Bo
         contentAlignment = Alignment.Center,
     ) {
         Box {
-            Image(painterResource(e.icon), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "accent" else "muted")))
+            Image(painterResource(e.icon), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color(if (active) "textStrong" else "muted")))
             // Open tasks there: one accent dot on the icon, never a filled count; the name says the number.
             if (count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-2).dp).size(6.dp).clip(CircleShape).background(kit.color("accent")))
         }
@@ -204,17 +204,17 @@ private fun Tab(e: FrameEntry, count: Long, minimised: Boolean, reduceMotion: Bo
 private fun AddButton(onAdd: () -> Unit) {
     val kit = Kit.current
     val label = stringResource(R.string.frame_add_task)
+    val shape = RoundedCornerShape(Tokens.Radius.CONTROL.dp)
     Box(
         Modifier.size(64.dp)
-            .shadow(8.dp, CircleShape)
-            .clip(CircleShape)
+            .clip(shape)
             .background(kit.color("accent"))
             .combinedClickable(interactionSource = remember { MutableInteractionSource() }, indication = kit.ripple, onClick = onAdd)
             .testTag("frame-add")
             .clearAndSetSemantics { contentDescription = label; role = Role.Button },
         contentAlignment = Alignment.Center,
     ) {
-        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(kit.color("onAccent")))
+        Image(painterResource(R.drawable.ic_frame_add), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(kit.color("onAccent")))
     }
 }
 

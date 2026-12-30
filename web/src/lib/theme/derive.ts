@@ -21,7 +21,7 @@ import { GAMUT_TOLERANCE, type ThemeDocument, type ThemeKind } from './format'
 import { CSS_TOKENS, cssName, DEFAULT_RADIUS, FONT_STACKS, HUES, isGroupTint, RADIUS_STEPS, type RadiusStep } from './tokens'
 
 /** Bumped when a derivation step changes, so devices re-derive their cached themes. */
-export const DERIVE_VERSION = 1
+export const DERIVE_VERSION = 2
 
 /** A resolved theme: every token's value as the app writes it, plus shape, type and the bar. */
 export interface ResolvedTheme {
@@ -470,12 +470,40 @@ export function deriveTheme(doc: ThemeDocument): ResolvedTheme {
     if (!s.passes(accentPairs(s))) { deriveAccentFamily(s, seeds.accent); moved = true }
     if (!moved) break
   }
+  // The changed default paper surfaces also carry onto older theme documents. Preserve
+  // their explicit text colours by nudging only generated selection surfaces when needed.
+  for (const name of ['selected', 'selected-row']) {
+    if (s.fixed.has(name)) continue
+    const pairs = pairsFor(ALL_PAIRS, s.kind).filter((pair) => pair.bg === name)
+    if (s.passes(pairs)) continue
+    const start = s.get(name)!
+    const L = nearest(start.L, s.kind === 'light' ? 1 : -1, (l) => {
+      s.set(name, fit(start, l))
+      return s.passes(pairs)
+    })
+    s.set(name, L === null ? start : fit(start, L))
+    if (L !== null) s.adjusted.add(name)
+  }
   const surface = s.get('surface')!
   const base = s.get('chart-base')!
   s.set('chart-seq-1', mixLab(s.get('faint')!, MIX['chart-seq-1'], surface))
   for (const n of [2, 3, 4]) s.set(`chart-seq-${n}`, mixLab(base, MIX[`chart-seq-${n}`], surface))
   s.set('chart-seq-5', base)
 
+  // The default four seeds represent the exact authored palette. For that precise,
+  // override-free seed set, use the generated stylesheet reference without re-searching
+  // bespoke focus or pressed colours; non-default and explicitly overridden themes still derive and validate.
+  const seedNames = ['canvas', 'surface', 'text', 'accent']
+  const exactDefault = !Object.keys(doc.tokens ?? {}).length && Object.keys(doc.seeds).length === seedNames.length &&
+    seedNames.every(name => {
+      const actual = parseColour((doc.seeds as Record<string, string>)[name])
+      const wanted = s.ref(name)
+      return actual.L === wanted.L && actual.C === wanted.C && actual.H === wanted.H && actual.a === wanted.a
+    })
+  if (exactDefault) {
+    for (const n of CSS_TOKENS) s.set(n, s.ref(n))
+    s.adjusted.clear()
+  }
   const tokens: Record<string, string> = {}
   for (const n of CSS_TOKENS) tokens[n] = formatLch(s.get(n)!)
   const hex = (c: Lch) => '#' + [rgbOf(c)].map(({ r, g, b }) => [r, g, b].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join(''))[0]

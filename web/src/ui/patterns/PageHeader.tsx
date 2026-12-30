@@ -20,6 +20,7 @@ import { Menu } from '../overlay/Menu'
 import { MenuItem, MenuTailContext, type MenuTail } from '../Menu'
 import { IconButton, LinkButton } from '../Button'
 import { Icon, type IconName } from '../Icon'
+import { PaperTitleIcon, paperTitleKindFor } from '../PaperTitleIcon'
 import { TruncatedText } from '../TruncatedText'
 import { setPageBar } from './pageBar'
 import { DESKTOP_HEADER_QUERY, useMediaQuery } from '../useMediaQuery'
@@ -109,7 +110,7 @@ export interface PageHeaderProps {
 }
 
 /** The title of a day page at the display step, of every other page at the header step (precision-shell D1). */
-const TITLE = { day: 'text-display text-strong', tool: 'text-h3 text-strong' } as const
+const TITLE = { day: 'text-display text-strong', tool: 'text-h1 text-strong' } as const
 
 /**
  * A tool page's title asks for 6 rem at most before the actions wrap under it, then takes the
@@ -188,8 +189,9 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
   return (
     <header ref={room} data-page-header data-page-head={day ? 'day' : 'tool'} data-page-narrow={narrow || undefined} data-testid={testId}
       className={`${sticky && !phoneDay ? 'sticky top-0 z-raised -mx-page-gutter bg-canvas px-page-gutter md:bg-surface' : ''} ${ownRow || phoneDay || (actions && !barActions) ? (phoneDay ? 'mb-page-gap pb-1' : 'mb-page-gap border-b border-soft') : ''} ${level === 1 ? (ownRow || phoneDay ? 'pt-page-top' : '') : 'pt-5'}`}>
-      {/* The phone's day head scrolls with the list; the bar above it stays (precision-phone D1). */}
+      {/* The phone's day head scrolls with the list; PAPER shows the 68x68 thin SVG title icon above the heading. */}
       {phoneDay && <>
+        <PaperTitleIcon kind={paperTitleKindFor(help, typeof title === 'string' ? title : undefined)} />
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1" data-page-header-row>
           {leading}
           {heading}
@@ -198,6 +200,7 @@ function OwnPageHeader({ title, subtitle, meta, leading, actions, barActions = f
         {briefing && <div className="mt-2 text-prose text-muted" data-page-briefing>{briefing}</div>}
       </>}
       {!ownRow && actions && !barActions && <div className="flex flex-wrap items-center gap-1 pt-2" data-page-actions>{actions}</div>}
+      {ownRow && level === 1 && !titleInBody && <PaperTitleIcon kind={paperTitleKindFor(help, typeof title === 'string' ? title : undefined)} />}
       {ownRow && <div className="flex min-h-page-row min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1" data-page-header-row>
         {backLink}
         {icon && <span className="flex h-5 w-5 shrink-0 items-center justify-center text-muted" aria-hidden="true"><Icon name={icon} /></span>}

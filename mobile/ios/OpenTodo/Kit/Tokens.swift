@@ -16,36 +16,36 @@ struct Curve: Equatable, Sendable {
 /// The web app's static tokens (native-kit D1): lengths in points, durations in ms.
 enum Tokens {
     enum Space {
-        static let pageGutter: Double = 16
+        static let pageGutter: Double = 20
         static let pageTop: Double = 8
         static let pageRow: Double = 40
         static let pageGap: Double = 12
-        static let pageSection: Double = 24
+        static let pageSection: Double = 20
     }
 
     enum Radius {
         static let chip: Double = 6
-        static let control: Double = 7
-        static let card: Double = 8
+        static let control: Double = 8
+        static let card: Double = 10
         static let surface: Double = 10
-        static let popover: Double = 12
-        static let phoneCard: Double = 16
+        static let popover: Double = 10
+        static let phoneCard: Double = 10
     }
 
     enum TypeScale {
-        static let hint = TypeStep(size: 11.5, lineHeight: 16, weight: 500, tracking: 0)
-        static let meta = TypeStep(size: 12.5, lineHeight: 18, weight: 400, tracking: 0)
-        static let body = TypeStep(size: 13, lineHeight: 20, weight: 400, tracking: 0)
+        static let hint = TypeStep(size: 12, lineHeight: 16, weight: 400, tracking: 0)
+        static let meta = TypeStep(size: 13, lineHeight: 20, weight: 400, tracking: 0)
+        static let body = TypeStep(size: 15, lineHeight: 22, weight: 400, tracking: 0)
         static let prose = TypeStep(size: 15, lineHeight: 24, weight: 400, tracking: 0)
-        static let h3 = TypeStep(size: 14, lineHeight: 20, weight: 600, tracking: 0)
-        static let title = TypeStep(size: 16, lineHeight: 24, weight: 600, tracking: -0.005)
-        static let h2 = TypeStep(size: 20, lineHeight: 28, weight: 600, tracking: -0.01)
-        static let h1 = TypeStep(size: 22, lineHeight: 28, weight: 600, tracking: -0.015)
-        static let display = TypeStep(size: 28, lineHeight: 34, weight: 650, tracking: -0.025)
+        static let h3 = TypeStep(size: 15, lineHeight: 22, weight: 700, tracking: 0)
+        static let title = TypeStep(size: 18, lineHeight: 26, weight: 700, tracking: -0.02)
+        static let h2 = TypeStep(size: 18, lineHeight: 26, weight: 700, tracking: -0.02)
+        static let h1 = TypeStep(size: 26, lineHeight: 34, weight: 700, tracking: -0.04)
+        static let display = TypeStep(size: 26, lineHeight: 34, weight: 700, tracking: -0.04)
     }
 
     enum Size {
-        static let row: Double = 36
+        static let row: Double = 38
         static let rowTouch: Double = 44
         static let phoneRow: Double = 48
         static let phoneRowCompact: Double = 44
@@ -53,52 +53,52 @@ enum Tokens {
     }
 
     enum Duration {
-        static let ui: Int = 120
-        static let emphasis: Int = 250
-        static let moment: Int = 400
+        static let ui: Int = 150
+        static let emphasis: Int = 150
+        static let moment: Int = 150
     }
 
     enum Ease {
-        static let calm = Curve(x1: 0.2, y1: 0.8, x2: 0.2, y2: 1)
-        static let spring = Curve(x1: 0.22, y1: 1, x2: 0.36, y2: 1)
+        static let calm = Curve(x1: 0, y1: 0, x2: 0.2, y2: 1)
+        static let spring = Curve(x1: 0, y1: 0, x2: 0.2, y2: 1)
     }
 }
 
 /// The fallback theme (OpenTodo Light and Dark) by role, as RGBA: what a role reads before the web app sends a theme, and when a theme lacks it.
 enum FallbackRoles {
     static let light: [String: UInt32] = [
-        "canvas": 0xF7F8FAFF,
-        "surface": 0xFFFFFFFF,
-        "raised": 0xF7F7F7FF,
-        "sunken": 0xF4F5F7FF,
-        "hover": 0xF8F8F8FF,
-        "selected": 0xE7E9ECFF,
-        "selectedRow": 0xF1F3F5FF,
-        "textStrong": 0x0E1116FF,
-        "text": 0x0E1116FF,
-        "muted": 0x5C6169FF,
-        "faint": 0x63686FFF,
-        "border": 0xDEE0E3FF,
-        "borderSoft": 0xE1E3E6FF,
-        "borderInput": 0x7C8799FF,
+        "canvas": 0xFFFFFFFF,
+        "surface": 0xFFFFFEFF,
+        "raised": 0xF9FAFBFF,
+        "sunken": 0xF9FAFBFF,
+        "hover": 0xF7F8FAFF,
+        "selected": 0xEBEEF2FF,
+        "selectedRow": 0xF7F8FAFF,
+        "textStrong": 0x111827FF,
+        "text": 0x111827FF,
+        "muted": 0x4B5563FF,
+        "faint": 0x646B78FF,
+        "border": 0xE5E7EBFF,
+        "borderSoft": 0xE5E7EBFF,
+        "borderInput": 0x89909DFF,
         "lineStrong": 0xD4D7DBFF,
-        "accent": 0x047857FF,
-        "accentHover": 0x036146FF,
+        "accent": 0x111828FF,
+        "accentHover": 0x0C111FFF,
         "onAccent": 0xFFFFFFFF,
-        "accentText": 0x047857FF,
-        "accentSoft": 0xE9F1EDFF,
-        "accentSoftText": 0x02573EFF,
-        "focus": 0x3F8C6EFF,
-        "success": 0x047857FF,
+        "accentText": 0x111828FF,
+        "accentSoft": 0xF7F7F7FF,
+        "accentSoftText": 0x090F1BFF,
+        "focus": 0x2563EBFF,
+        "success": 0x15803DFF,
         "successSoft": 0xECFDF5FF,
         "successSoftText": 0x065F46FF,
-        "warning": 0x8A5200FF,
+        "warning": 0xB45309FF,
         "warningSoft": 0xFFFBEBFF,
         "warningSoftText": 0x92400EFF,
-        "danger": 0xBD2F2AFF,
-        "dangerSoft": 0xFEF2F2FF,
+        "danger": 0xDC2626FF,
+        "dangerSoft": 0xFFF8F8FF,
         "dangerSoftText": 0x991B1BFF,
-        "info": 0x2860C0FF,
+        "info": 0x2563EBFF,
         "infoSoft": 0xF0F9FFFF,
         "infoSoftText": 0x075985FF,
         "p1": 0xDC2626FF,
@@ -109,32 +109,32 @@ enum FallbackRoles {
         "p3Soft": 0xEFF6FFFF,
         "p4": 0x64748BFF,
         "p4Soft": 0xF8FAFCFF,
-        "scrim": 0x02061759,
+        "scrim": 0x00000066,
         "highlight": 0xFDE68AFF,
         "highlightText": 0x0F172AFF,
         "hueRedSolid": 0xDC2626FF,
-        "hueRedSoft": 0xFFE4E1FF,
+        "hueRedSoft": 0xFFE4E0FF,
         "hueRedText": 0x821212FF,
         "hueOrangeSolid": 0xEA580CFF,
-        "hueOrangeSoft": 0xFFE9E1FF,
+        "hueOrangeSoft": 0xFFE9E0FF,
         "hueOrangeText": 0x8B3104FF,
         "hueYellowSolid": 0xD27100FF,
         "hueYellowSoft": 0xFBEBE0FF,
         "hueYellowText": 0x7C4000FF,
         "hueLimeSolid": 0x4D7C0FFF,
-        "hueLimeSoft": 0xE5ECDFFF,
+        "hueLimeSoft": 0xE5ECDEFF,
         "hueLimeText": 0x2A4705FF,
         "hueGreenSolid": 0x059E45FF,
-        "hueGreenSoft": 0xE3F2E5FF,
+        "hueGreenSoft": 0xE3F2E4FF,
         "hueGreenText": 0x025C25FF,
         "hueTealSolid": 0x0D9488FF,
-        "hueTealSoft": 0xE2F0EEFF,
+        "hueTealSoft": 0xE2F0EDFF,
         "hueTealText": 0x04564FFF,
         "hueCyanSolid": 0x0891B2FF,
         "hueCyanSoft": 0xE2F0F4FF,
         "hueCyanText": 0x035469FF,
         "hueBlueSolid": 0x2563EBFF,
-        "hueBlueSoft": 0xDFEBFFFF,
+        "hueBlueSoft": 0xDFEBFEFF,
         "hueBlueText": 0x11388CFF,
         "hueIndigoSolid": 0x4F46E5FF,
         "hueIndigoSoft": 0xE2E7FEFF,
@@ -143,94 +143,94 @@ enum FallbackRoles {
         "hueVioletSoft": 0xEAE6FFFF,
         "hueVioletText": 0x471E8DFF,
         "huePinkSolid": 0xDB2777FF,
-        "huePinkSoft": 0xFFE4EBFF,
+        "huePinkSoft": 0xFFE4EAFF,
         "huePinkText": 0x821344FF,
         "hueSlateSolid": 0x64748BFF,
-        "hueSlateSoft": 0xE8EAEEFF,
+        "hueSlateSoft": 0xE8EAEDFF,
         "hueSlateText": 0x384250FF,
     ]
 
     static let dark: [String: UInt32] = [
-        "canvas": 0x080D1DFF,
-        "surface": 0x0F1425FF,
-        "raised": 0x13192CFF,
-        "sunken": 0x0C1122FF,
-        "hover": 0x12182AFF,
-        "selected": 0x1F263CFF,
-        "selectedRow": 0x171E32FF,
-        "textStrong": 0xEEF1F7FF,
-        "text": 0xEEF1F7FF,
-        "muted": 0xA3ABBFFF,
-        "faint": 0x8C95AAFF,
-        "border": 0x232B42FF,
-        "borderSoft": 0x1F2639FF,
-        "borderInput": 0x7B808DFF,
-        "lineStrong": 0x2C3550FF,
-        "accent": 0x047857FF,
-        "accentHover": 0x036146FF,
-        "onAccent": 0xFFFFFFFF,
-        "accentText": 0x41D69AFF,
-        "accentSoft": 0x172B35FF,
-        "accentSoftText": 0x75DFAEFF,
-        "focus": 0x41D69AFF,
-        "success": 0x34D399FF,
+        "canvas": 0x1B1D24FF,
+        "surface": 0x2D2F38FF,
+        "raised": 0x2D2F38FF,
+        "sunken": 0x252832FF,
+        "hover": 0x252832FF,
+        "selected": 0x343846FF,
+        "selectedRow": 0x272A34FF,
+        "textStrong": 0xF1EFE8FF,
+        "text": 0xF1EFE8FF,
+        "muted": 0xB7BAC4FF,
+        "faint": 0xA6AAB6FF,
+        "border": 0x3D4250FF,
+        "borderSoft": 0x3D4250FF,
+        "borderInput": 0x838896FF,
+        "lineStrong": 0x4D5261FF,
+        "accent": 0xF4D67AFF,
+        "accentHover": 0xC8AF63FF,
+        "onAccent": 0x1B1D24FF,
+        "accentText": 0xF4D67AFF,
+        "accentSoft": 0x37383DFF,
+        "accentSoftText": 0xF6DF97FF,
+        "focus": 0x8DB8FFFF,
+        "success": 0x7BCF95FF,
         "successSoft": 0x022C22FF,
         "successSoftText": 0x6EE7B7FF,
-        "warning": 0xE5A54AFF,
+        "warning": 0xF0AE55FF,
         "warningSoft": 0x451A03FF,
         "warningSoftText": 0xFCD34DFF,
-        "danger": 0xF0716DFF,
+        "danger": 0xFF8A80FF,
         "dangerSoft": 0x450A0AFF,
         "dangerSoftText": 0xFCA5A5FF,
-        "info": 0x6B9EF0FF,
+        "info": 0x8DB8FFFF,
         "infoSoft": 0x082F49FF,
         "infoSoftText": 0x7DD3FCFF,
-        "p1": 0xF87171FF,
+        "p1": 0xFF8A80FF,
         "p1Soft": 0x450A0A66,
-        "p2": 0xFB923CFF,
+        "p2": 0xF0AE55FF,
         "p2Soft": 0x43140766,
-        "p3": 0x60A5FAFF,
+        "p3": 0x8DB8FFFF,
         "p3Soft": 0x17255466,
-        "p4": 0x64748BFF,
+        "p4": 0x838896FF,
         "p4Soft": 0x1E293B66,
-        "scrim": 0x0000008C,
+        "scrim": 0x00000066,
         "highlight": 0x854D0EFF,
         "highlightText": 0xFEF3C7FF,
         "hueRedSolid": 0xF87171FF,
-        "hueRedSoft": 0x362330FF,
+        "hueRedSoft": 0x473035FF,
         "hueRedText": 0xFE9390FF,
         "hueOrangeSolid": 0xFB923CFF,
-        "hueOrangeSoft": 0x35282BFF,
+        "hueOrangeSoft": 0x46352FFF,
         "hueOrangeText": 0xFEAB6FFF,
         "hueYellowSolid": 0xFBBF24FF,
-        "hueYellowSoft": 0x34302BFF,
+        "hueYellowSoft": 0x453D2FFF,
         "hueYellowText": 0xFCCE6BFF,
         "hueLimeSolid": 0xA3E635FF,
-        "hueLimeSoft": 0x23362DFF,
+        "hueLimeSoft": 0x354431FF,
         "hueLimeText": 0xB7ED73FF,
         "hueGreenSolid": 0x4ADE80FF,
-        "hueGreenSoft": 0x163533FF,
+        "hueGreenSoft": 0x2A4238FF,
         "hueGreenText": 0x7FE69DFF,
         "hueTealSolid": 0x2DD4BFFF,
-        "hueTealSoft": 0x14323DFF,
+        "hueTealSoft": 0x274042FF,
         "hueTealText": 0x72DECDFF,
         "hueCyanSolid": 0x22D3EEFF,
-        "hueCyanSoft": 0x143244FF,
+        "hueCyanSoft": 0x27404BFF,
         "hueCyanText": 0x70DDF2FF,
         "hueBlueSolid": 0x60A5FAFF,
-        "hueBlueSoft": 0x192946FF,
+        "hueBlueSoft": 0x2A384DFF,
         "hueBlueText": 0x84BAFDFF,
         "hueIndigoSolid": 0x818CF8FF,
-        "hueIndigoSoft": 0x1F2546FF,
+        "hueIndigoSoft": 0x2F334DFF,
         "hueIndigoText": 0x9AA6FCFF,
         "hueVioletSolid": 0xA78BFAFF,
-        "hueVioletSoft": 0x262546FF,
+        "hueVioletSoft": 0x36334DFF,
         "hueVioletText": 0xB9A5FDFF,
         "huePinkSolid": 0xF472B6FF,
-        "huePinkSoft": 0x35223BFF,
+        "huePinkSoft": 0x463041FF,
         "huePinkText": 0xFA93C6FF,
         "hueSlateSolid": 0x94A3B8FF,
-        "hueSlateSoft": 0x22293BFF,
+        "hueSlateSoft": 0x333741FF,
         "hueSlateText": 0xABB7C7FF,
     ]
 }

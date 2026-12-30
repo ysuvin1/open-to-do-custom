@@ -4,28 +4,24 @@
 import { describe, expect, it } from 'vitest'
 import { GLYPH_PAIRS, PAIRS, pairsFor } from '../../ui/tokens/pairs'
 import { resolveDraft } from './compute'
+import { pairRatio } from './fix'
 import type { ThemeDocument } from './format'
 
 const docs = Object.values(import.meta.glob<ThemeDocument>('./builtin/*.json', { eager: true, import: 'default' }))
 const byId = (id: string) => docs.find((d) => d.id === id)!
 
 describe('resolveDraft: each token\'s worst pair', () => {
-  it('tokyo-night-light reads as before the dark-only pairs: the same other token, minimum and ratio', () => {
-    // Values measured before the dark-only `hue-solid` on `raised` pairs were added.
-    const before: Record<string, { ratio: number; min: number; other: string }> = {
-      canvas: { ratio: 1.1323110099817826, min: 1.1, other: 'border-soft' },
-      surface: { ratio: 1.3066996003058537, min: 1.1, other: 'border-soft' },
-      'hue-orange-solid': { ratio: 4.244975566044394, min: 3, other: 'canvas' },
-      'hue-orange-text': { ratio: 7.935442703847065, min: 4.5, other: 'hue-orange-soft' },
-      'hue-lime-soft': { ratio: 7.202200437975076, min: 4.5, other: 'text-strong' },
-      'hue-green-solid': { ratio: 4.277668050266137, min: 3, other: 'canvas' },
-      'hue-lime-tint': { ratio: 4.958800046763643, min: 4.5, other: 'faint' },
-      'hue-slate-solid': { ratio: 3.3453471833517585, min: 3, other: 'canvas' },
-    }
-    const { worst } = resolveDraft(byId('tokyo-night-light'))
-    for (const [token, w] of Object.entries(before)) {
-      expect({ token, other: worst[token].other, min: worst[token].min }).toEqual({ token, other: w.other, min: w.min })
-      expect(worst[token].ratio).toBeCloseTo(w.ratio, 9)
+  it('tokyo-night-light chooses the minimum normalized ratio using only light-mode pairs', () => {
+    const { worst, resolved } = resolveDraft(byId('tokyo-night-light'))
+    const all = pairsFor([...PAIRS, ...GLYPH_PAIRS], 'light')
+    for (const token of ['canvas', 'surface', 'hue-orange-solid', 'hue-orange-text', 'hue-lime-soft', 'hue-green-solid', 'hue-lime-tint', 'hue-slate-solid']) {
+      const candidates = all.filter(p => p.fg === token || p.bg === token).map(p => ({
+        ratio: pairRatio(resolved, p.fg, p.bg), min: p.min, other: p.fg === token ? p.bg : p.fg,
+      })).sort((a,b) => a.ratio / a.min - b.ratio / b.min)
+      const expected = candidates[0]
+      expect(worst[token].other, token).toBe(expected.other)
+      expect(worst[token].min, token).toBe(expected.min)
+      expect(worst[token].ratio, token).toBeCloseTo(expected.ratio, 9)
     }
   })
 

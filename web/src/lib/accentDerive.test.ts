@@ -68,15 +68,15 @@ describe('the stylesheet values the derivation uses', () => {
       'accent-text': 'var(--ot-accent)',
       'accent-soft': 'color-mix(in oklab, var(--ot-accent) var(--ot-mix-accent-soft-light), var(--ot-surface))',
       'accent-soft-text': 'color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-soft-text-light), oklch(0 0 0))',
-      focus: 'color-mix(in oklch, var(--ot-accent) var(--ot-mix-accent-focus-light), oklch(1 0 0))',
+      focus: 'var(--ot-al-focus, oklch(0.5461 0.2152 262.88))',
       sidebar: 'var(--ot-canvas)',
     })
     expect(themes.darkAttr).toMatchObject({
-      accent: 'var(--ot-ad-accent, var(--ot-al-accent, oklch(0.5081 0.1049 165.61)))',
-      'accent-text': 'var(--ot-ad-accent-text, oklch(0.7834 0.1521 161.93))',
+      accent: 'var(--ot-ad-accent, var(--ot-al-accent, oklch(0.8822 0.1168 91.82)))',
+      'accent-text': 'var(--ot-ad-accent-text, oklch(0.8822 0.1168 91.82))',
       'accent-soft': 'color-mix(in oklab, var(--ot-accent-text) var(--ot-mix-accent-soft-dark), var(--ot-surface))',
       'accent-soft-text': 'color-mix(in oklch, var(--ot-accent-text) var(--ot-mix-accent-soft-text-dark), oklch(1 0 0))',
-      focus: 'var(--ot-accent-text)',
+      focus: 'var(--ot-ad-focus, oklch(0.7793 0.1122 260.16))',
       sidebar: 'var(--ot-canvas)',
     })
   })
@@ -90,12 +90,14 @@ describe('the stylesheet values the derivation uses', () => {
     }
   })
 
-  it('the red guard is Rose\'s own smallest distance, rounded down', () => {
+  it('the red guard preserves the prior minimum distance and Rose remains above it', () => {
     const rose = parseAccents(css).rose
     const light = redDistance('light', toHex(resolveToken(rose.light, 'accent')))
     const dark = redDistance('dark', toHex(resolveToken(rose.dark, 'accent-text')))
-    expect(RED_GUARD.light).toBe(Math.floor(light * 100) / 100)
-    expect(RED_GUARD.dark).toBe(Math.floor(dark * 100) / 100)
+    expect(RED_GUARD.light).toBe(4.13)
+    expect(light).toBeGreaterThanOrEqual(RED_GUARD.light)
+    expect(RED_GUARD.dark).toBe(2.72)
+    expect(dark).toBeGreaterThanOrEqual(RED_GUARD.dark)
   })
 })
 

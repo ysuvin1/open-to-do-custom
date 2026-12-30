@@ -5,9 +5,8 @@
 // a list it can be indented under its task with a fold, ticked in selection, and
 // lifted by a drag (OpenSpec change phone-lists, design D4).
 import type { HTMLAttributes, PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
-import { Icon, type IconName } from '../../ui'
+import { Icon, PaperCheck, PaperTriangle, type IconName } from '../../ui'
 import { t } from '../../lib/i18n'
-import { PRIORITY_RING } from '../../lib/priority'
 
 /** A fact on the row's second line: a time, a project, a date. */
 export interface PhoneRowFact {
@@ -97,7 +96,7 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
     <li data-drag-id="phone-row" data-phone-row={row.id} data-task-id={row.id} {...attrs} onPointerDown={press}
       data-ticked={ticked || undefined} data-depth={depth || undefined}
       style={depth ? { paddingInlineStart: `${Math.min(depth, MAX_DEPTH) * INDENT_REM}rem` } : undefined}
-      className={`relative flex min-w-0 items-start ${ticked ? 'bg-accent-soft' : 'bg-surface'} ${swipe ? 'touch-pan-y' : ''} ${lifted ? 'z-[2] opacity-70 shadow-3' : ''}`}>
+      className={`relative flex min-w-0 items-start gap-3 ${ticked ? 'bg-accent-soft' : 'bg-canvas'} ${swipe ? 'touch-pan-y' : ''} ${lifted ? 'z-[2] opacity-70 shadow-3' : ''}`}>
       {swipe?.layers}{overlay}
       {mark ? (
         <span aria-hidden data-phone-mark className="flex h-(--phone-row) w-12 shrink-0 items-center justify-center text-faint">{mark}</span>
@@ -112,10 +111,8 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
       ) : (
         <button type="button" aria-pressed={!!row.done} disabled={readOnly} aria-label={row.wontDo ? t("Reopen task, marked Won't do") : row.done ? t('Reopen task') : t('Complete task')}
           onClick={() => onToggle(row.id)} data-phone-check
-          className="press-selected flex h-(--phone-row) w-12 shrink-0 items-center justify-center rounded-full bg-clip-content px-2 py-(--phone-row-pad) focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
-          <span aria-hidden data-check-mark className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${row.done ? 'border-transparent bg-faint text-on-accent' : PRIORITY_RING[row.priority]}`}>
-            {row.done && <Icon name={row.wontDo ? 'minus' : 'check'} size="xs" />}
-          </span>
+          className="press-selected -ms-3 flex h-(--phone-row) w-11 shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
+          <PaperCheck checked={!!row.done} wontDo={row.wontDo} priority={row.priority} />
         </button>
       )}
       {inline ? <div className="flex min-h-(--phone-row) min-w-0 flex-1 items-center py-1 pe-2" data-phone-inline>{inline}</div> : (
@@ -144,8 +141,8 @@ export function PhoneRow({ row, readOnly = false, swipe, onToggle, onOpen, depth
       {end && <span className="flex h-(--phone-row) shrink-0 items-center pe-1" data-phone-end>{end}</span>}
       {fold && !inline && (
         <button type="button" aria-expanded={fold.open} aria-label={fold.open ? t('Collapse subtasks') : t('Expand subtasks')} onClick={fold.onToggle} data-phone-fold-row
-          className="press-selected flex h-(--phone-row) w-11 shrink-0 items-center justify-center rounded-full bg-clip-content px-1.5 py-(--phone-row-pad) text-muted focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
-          <Icon name={fold.open ? 'chevron-down' : 'chevron-right'} size="sm" />
+          className="press-selected flex h-(--phone-row) w-11 shrink-0 items-center justify-center rounded-control text-strong focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-focus">
+          <PaperTriangle expanded={fold.open} />
         </button>
       )}
     </li>
