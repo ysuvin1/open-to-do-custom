@@ -5882,6 +5882,7 @@
                   },
                   "passkeyDomain": "example",
                   "passkeysAvailable": false,
+                  "privateFont": false,
                   "rowClick": {
                     "default": "example"
                   },
@@ -6038,6 +6039,9 @@
                       "type": "string"
                     },
                     "passkeysAvailable": {
+                      "type": "boolean"
+                    },
+                    "privateFont": {
                       "type": "boolean"
                     },
                     "rowClick": {
