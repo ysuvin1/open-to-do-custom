@@ -3,14 +3,14 @@
 // a group as a section with its fold, and the words no part carries. The `today` and `list`
 // views both build from these, so a row reads the same in every native list.
 import { plannedMinutes } from '../../lib/timeBlocks'
-import type { ShellListSection, ShellListSelect, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellTaskIntent } from '../../generated/bridge'
+import type { ShellListSection, ShellListSelect, ShellListWords, ShellRowAction, ShellRowFact, ShellRowView, ShellSwipeAction, ShellSwipeSide, ShellTaskIntent } from '../../generated/bridge'
 import { dateOfPick } from '../../lib/bulk'
 import type { ResolvedDateTime } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { EMPTY_SECTIONS, type ListGroup, type ListRow } from '../../lib/listGroups'
 import { priorityName } from '../../lib/priority'
 import type { Progress } from '../../lib/subtasks'
-import type { Label, Project, RowProperty, Task } from '../../lib/types'
+import type { Label, Membership, Project, RowProperty, Task } from '../../lib/types'
 import { formatMinutes } from '../../lib/duration'
 import { energyChipLabel, energyName, energyOf } from '../../lib/energy'
 import { notesPreview } from '../../lib/notesPreview'
@@ -23,6 +23,9 @@ import { HUES, hueFor } from '../../ui'
 import { factsOf, shownTitle } from '../../phone/rowModel'
 import { groupFold, type FoldContext } from '../task-list/groupFold'
 import { routePath } from '../router'
+import { swipeName, type SwipeChoice } from '../swipeSettings'
+import { canEditTask } from '../../lib/sharing'
+import type { FlowView } from '../../lib/useFlow'
 
 /** Rows a section sends at most; the rest are counted in `more` (native-today-android, risks: large Todays). */
 export const SECTION_PAGE = 200
@@ -45,6 +48,8 @@ export interface RowInput {
   fullTitles?: boolean
   /** The rows carry no write (a project the person only views): open is their one action. */
   readOnly?: boolean
+  memberships?: Map<string, Membership>
+  swipes?: { left: readonly SwipeChoice[]; right: readonly SwipeChoice[] }
   /** The row names its project (not in a project's own list, a label's or the Inbox, as the phone list). */
   showProject?: boolean
   /** A project's list with Include sub-projects on (project-include-subprojects D2): rows of its sub-projects name theirs. */
@@ -57,6 +62,8 @@ export interface RowInput {
   route?: string
   /** The shell lists `row-details` (native-row-details): the rest of Show on rows, the layout and the notes. */
   details?: RowDetails
+  /** Steps waiting in sequence (project-flow-modes D6): their rows are dimmed and say "After <step>", as the web row (#4049). */
+  flow?: FlowView
 }
 
 /** What a shell that lists `row-details` gets beyond the phone row's facts (native-row-details D1). */
@@ -179,6 +186,28 @@ export function rowActions(task: Task, place: RowPlace = {}): ShellRowAction[] {
   return actions
 }
 
+/** The primary stays in its own slot even when the row cannot offer it. */
+function swipeSide(choices: readonly SwipeChoice[], task: Task, menu: ShellRowAction[]): ShellSwipeSide {
+  function action(id: SwipeChoice): ShellSwipeAction | undefined {
+    switch (id) {
+      case 'complete': case 'delete': case 'schedule': case 'move': {
+        const a = menu.find(a => a.id === id)
+        if (!a) return
+        return { id, label: a.label, action: a.task.action, ...(a.task.sheet ? { sheet: a.task.sheet } : {}), ...(a.destructive ? { destructive: true } : {}) }
+      }
+      case 'today': case 'tomorrow': case 'next-week':
+        return task.completed_at ? undefined : { id, label: swipeName(id), action: `swipe-${id}` }
+      case 'duplicate':
+        return { id, label: swipeName(id), action: 'duplicate' }
+      default:
+        return { id, label: swipeName(id), action: 'sheet', sheet: id }
+    }
+  }
+  const primary = choices[0] && action(choices[0])
+  const more = choices.slice(1).map(action).filter(a => a !== undefined)
+  return { ...(primary ? { primary } : {}), more }
+}
+
 export function rowView(r: ListRow, input: RowInput, reorderable = false): ShellRowView {
   const task = r.task
   const project = task.project_id ? input.projectMap.get(task.project_id) : undefined
@@ -199,9 +228,16 @@ export function rowView(r: ListRow, input: RowInput, reorderable = false): Shell
   const notes = detailed ? rowNotes(task, input.hidden) : undefined
   const priority = task.priority >= 1 && task.priority <= 4 ? task.priority : 4
   const title = shownTitle(task)
-  const a11y = [title, ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
+  // A step waiting in sequence (project-flow-modes D6): dimmed, "After <step>" its first fact, as the web row's marker (#4049).
+  const waitsFor = task.completed_at ? null : input.flow?.waitsFor(task.id) ?? null
+  if (waitsFor) shellFacts.unshift({ kind: 'waits', text: t('After {title}', { title: waitsFor }) })
+  const a11y = [title, waitsFor ? t('Waits for the previous step: {title}', { title: waitsFor }) : '', ...facts.map((f) => f.label ?? f.text), ...extra.map((f) => f.label ?? f.text), priority < 4 ? priorityName(priority) : '', task.completed_at ? (task.skipped ? t("Won't do") : t('Completed')) : ''].filter(Boolean).join(', ')
+  const editable = !input.readOnly && !r.contextual && (!input.memberships || canEditTask(task, input.memberships))
+  const actions = editable ? rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }) : []
+  const swipes = editable && input.swipes
   return {
-    id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions: input.readOnly ? [] : rowActions(task, { today: input.today, reorderable: reorderable && !r.contextual, ...(input.route !== undefined ? { route: input.route } : {}) }),
+    id: task.id, title, done: !!task.completed_at, ...(task.completed_at && task.skipped ? { wontDo: true } : {}), ...(waitsFor ? { waiting: true } : {}), priority, facts: [...shellFacts, ...extra.map(({ kind, text }) => ({ kind, text }))], actions,
+    ...(swipes ? { swipeLeft: swipeSide(swipes.left, task, actions), swipeRight: swipeSide(swipes.right, task, actions) } : {}),
     ...(detailed ? { detailed: true } : {}), ...(input.fullTitles ? { fullTitle: true } : {}), ...(notes ? { notes } : {}),
     route: routePath({ view: 'task', id: task.id }), a11y,
     ...(r.depth ? { depth: r.depth } : {}), ...(r.contextual ? { contextual: true } : {}),

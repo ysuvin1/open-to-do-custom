@@ -872,7 +872,9 @@
         },
         "flags": {
           "aisles": "bool",
+          "anytime": "bool",
           "no-aisles": "bool",
+          "no-anytime": "bool",
           "no-reusable": "bool",
           "parent": "string",
           "reusable": "bool"
@@ -3205,6 +3207,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -3212,6 +3215,7 @@
         "workspace_id": "nullable_string"
       },
       "reminders": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -3306,6 +3310,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -4055,6 +4060,7 @@
         "projects[].id": "string",
         "projects[].no_next_action": "boolean",
         "projects[].open_count": "number",
+        "projects[].out_of_anytime": "boolean",
         "projects[].reusable": "boolean",
         "projects[].shared": "boolean",
         "projects[].status": "string",
@@ -4556,6 +4562,7 @@
         "id": "string",
         "name": "string?",
         "no_next_action": "boolean?",
+        "out_of_anytime": "boolean?",
         "parent_id": "string|null?",
         "position": "number?",
         "reusable": "boolean?",
@@ -4939,6 +4946,7 @@
       "name": "string",
       "no_next_action": "bool",
       "notes_doc": "doc",
+      "out_of_anytime": "bool",
       "parent_id": "nullable_string",
       "position": "number",
       "reusable": "bool",
@@ -4964,6 +4972,7 @@
       "undated": "string"
     },
     "reminder": {
+      "at_time": "nullable_clock",
       "created_at": "number",
       "deleted_at": "nullable_number",
       "delivered_at": "nullable_number",
@@ -5058,6 +5067,7 @@
       "habit_amount": "number",
       "habit_anchor": "string",
       "habit_ask": "bool",
+      "habit_ask_note": "bool",
       "habit_color": "string",
       "habit_graduated_at": "nullable_number",
       "habit_mode": "string",
@@ -7217,6 +7227,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },
@@ -8060,6 +8071,7 @@
         "projects[].name": "string",
         "projects[].no_next_action": "bool",
         "projects[].notes_doc": "doc",
+        "projects[].out_of_anytime": "bool",
         "projects[].parent_id": "nullable_string",
         "projects[].position": "number",
         "projects[].reusable": "bool",
@@ -8085,6 +8097,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -8328,6 +8341,7 @@
       "policy": "signed-in",
       "response": {
         "reminders": "array",
+        "reminders[].at_time": "nullable_clock",
         "reminders[].created_at": "number",
         "reminders[].deleted_at": "nullable_number",
         "reminders[].delivered_at": "nullable_number",
@@ -8345,6 +8359,7 @@
     "GET /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -9064,6 +9079,7 @@
         "tasks[].habit_amount": "number",
         "tasks[].habit_anchor": "string",
         "tasks[].habit_ask": "bool",
+        "tasks[].habit_ask_note": "bool",
         "tasks[].habit_color": "string",
         "tasks[].habit_graduated_at": "nullable_number",
         "tasks[].habit_mode": "string",
@@ -9138,6 +9154,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -10451,6 +10468,7 @@
         "name": "string?",
         "no_next_action": "bool?",
         "notes_doc": "doc?",
+        "out_of_anytime": "bool?",
         "parent_id": "nullable_string?",
         "position": "number?",
         "reusable": "bool?",
@@ -10473,6 +10491,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -10549,6 +10568,7 @@
     "PATCH /api/v1/reminders/{id}": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -10562,6 +10582,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -10657,6 +10678,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -10727,6 +10749,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -13429,6 +13452,7 @@
         "name": "string?",
         "no_next_action": "bool?",
         "notes_doc": "doc?",
+        "out_of_anytime": "bool?",
         "parent_id": "nullable_string?",
         "position": "number?",
         "reusable": "bool?",
@@ -13451,6 +13475,7 @@
         "name": "string",
         "no_next_action": "bool",
         "notes_doc": "doc",
+        "out_of_anytime": "bool",
         "parent_id": "nullable_string",
         "position": "number",
         "reusable": "bool",
@@ -13760,6 +13785,7 @@
     "POST /api/v1/reminders": {
       "policy": "signed-in",
       "request": {
+        "at_time": "nullable_clock?",
         "created_at": "number?",
         "deleted_at": "nullable_number?",
         "delivered_at": "nullable_number?",
@@ -13773,6 +13799,7 @@
         "urgent": "bool?"
       },
       "response": {
+        "at_time": "nullable_clock",
         "created_at": "number",
         "deleted_at": "nullable_number",
         "delivered_at": "nullable_number",
@@ -14428,6 +14455,7 @@
         "habit_amount": "number?",
         "habit_anchor": "string?",
         "habit_ask": "bool?",
+        "habit_ask_note": "bool?",
         "habit_color": "string?",
         "habit_graduated_at": "nullable_number?",
         "habit_mode": "string?",
@@ -14498,6 +14526,7 @@
         "habit_amount": "number",
         "habit_anchor": "string",
         "habit_ask": "bool",
+        "habit_ask_note": "bool",
         "habit_color": "string",
         "habit_graduated_at": "nullable_number",
         "habit_mode": "string",
@@ -15272,6 +15301,7 @@
       "response": {
         "allow_people": "boolean",
         "allow_writes": "boolean",
+        "instructions": "string",
         "mcp_enabled": "boolean",
         "owner_allows_writes": "boolean"
       },

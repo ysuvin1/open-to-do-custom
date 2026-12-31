@@ -1,6 +1,9 @@
 package app.opentodo.surfaces
 
 import app.opentodo.contract.ShellListView
+import app.opentodo.contract.ShellSwipeAction
+import app.opentodo.contract.ShellSwipeSide
+import app.opentodo.surfaces.list.RowSwipes
 import app.opentodo.SurfaceChannel
 import app.opentodo.surfaces.list.ListSurface
 import app.opentodo.surfaces.list.Overlay
@@ -29,6 +32,31 @@ class ListModelTest {
         is org.json.JSONArray -> (0 until v.length()).joinToString(",", "[", "]") { canon(v.get(it)).toString() }
         is String -> JSONObject.quote(v)
         else -> v.toString()
+    }
+
+    @Test
+    fun swipesFollowTheRowAndNeverPromoteASecondaryAction() {
+        val row = view("today-seeded.json").sections[1].rows.first()
+        val legacy = RowSwipes(row)
+        assertEquals("complete", legacy.release(70f).single().id)
+        assertEquals("schedule", legacy.release(-70f).single().id)
+        val tomorrow = ShellSwipeAction("tomorrow", "Tomorrow", "swipe-tomorrow")
+        val trash = ShellSwipeAction("delete", "Trash", "delete", destructive = true)
+        val custom = RowSwipes(row.copy(swipeRight = ShellSwipeSide(more = emptyList()), swipeLeft = ShellSwipeSide(tomorrow, listOf(trash))))
+        assertTrue(custom.release(120f).isEmpty())
+        assertTrue(custom.release(-40f).isEmpty())
+        assertEquals(listOf("tomorrow", "delete"), custom.release(-70f).map { it.id })
+        assertEquals("swipe-tomorrow", custom.release(-110f).single().task.action)
+        assertEquals(listOf(row.id), custom.release(-110f).single().task.ids)
+        for (others in listOf(emptyList(), listOf(tomorrow))) {
+            val destructive = RowSwipes(row.copy(swipeLeft = ShellSwipeSide(primary = trash, more = others)))
+            assertTrue(destructive.asks(-60f))
+            assertTrue(destructive.asks(-125f))
+            assertEquals("delete", destructive.release(-125f).first().id)
+        }
+        val noFirst = RowSwipes(row.copy(swipeLeft = ShellSwipeSide(more = listOf(trash))))
+        assertTrue(noFirst.asks(-120f))
+        assertEquals("delete", noFirst.release(-120f).single().id)
     }
 
     @Test
@@ -242,6 +270,22 @@ class ListModelTest {
         // Above its section's heading: nowhere; a section that does not say `across`: the plain reorder.
         assertEquals(null, ListModel.landed(items, call, -1, across))
         assertEquals(null, ListModel.landed(items, call, 2, emptySet()))
+    }
+
+    @Test
+    fun aRowDraggedToTheTopOfARunWithNoHeadingLandsFirst() {
+        // Today: its first part has no heading, and the Overdue card above is not part of the run (#4116).
+        val j = across()
+        val sections = j.getJSONArray("sections")
+        for (i in 0 until sections.length()) sections.getJSONObject(i).takeIf { it.getString("id") == "section:" }?.remove("title")
+        val items = ListModel.items(ShellListView.fromJson(j))
+        val across = setOf("section:", "section:s-later")
+        val call = items.indexOfFirst { it.key == "row:call" }
+        val late = items.indexOfFirst { it.key == "row:late" }
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, call, late - call, across))
+        // The second row dragged to the very top: first, not back where it was.
+        assertEquals("section:" to listOf("late", "call"), ListModel.landed(items, late, call - late, across))
+        assertEquals("section:" to listOf("late", "call"), ListModel.dropped(items, late, ListModel.Aim.Line(call), across))
     }
 
     @Test

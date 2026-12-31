@@ -61,6 +61,7 @@ fun PriorityCircle(
     onAsk: (Check.Ask) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    wontDo: Boolean = false,
 ) {
     val kit = Kit.current
     val view = LocalView.current
@@ -102,7 +103,11 @@ fun PriorityCircle(
                 val rx = CornerRadius(Check.CORNER_RADIUS.dp.toPx(), Check.CORNER_RADIUS.dp.toPx())
                 if (Check.filled(shown)) {
                     drawRoundRect(fill, topLeft = Offset.Zero, size = Size(s, s), cornerRadius = rx)
-                    val path = Path().apply {
+                    // Won't do (wont-do D4): a dash, as on the web row, not the tick (#4069).
+                    val path = if (wontDo && shown == CheckState.DONE) Path().apply {
+                        moveTo(s * 0.32f, s * 0.5f)
+                        lineTo(s * 0.68f, s * 0.5f)
+                    } else Path().apply {
                         // Exact PAPER check path M5 9.3L8 12L13 6.5 in 18x18 coordinates.
                         moveTo(s * (5f / 18f), s * (9.3f / 18f))
                         lineTo(s * (8f / 18f), s * (12f / 18f))
@@ -111,6 +116,9 @@ fun PriorityCircle(
                     drawPath(path, mark, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 } else {
                     val w = Check.RING_WIDTH.dp.toPx()
+                    if (kit.priorityFilled) Check.ringFill(priority)?.let { a ->
+                        drawRoundRect(ring.copy(alpha = a), topLeft = Offset.Zero, size = Size(s, s), cornerRadius = rx)
+                    }
                     drawRoundRect(
                         ring,
                         topLeft = Offset(w / 2f, w / 2f),

@@ -147,7 +147,7 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+P</kbd> | Edit the current project’s note (Esc saves and closes it) |
 | <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> | Set the priority of the selected task, or of the ticked tasks |
 | <kbd>Shift+L</kbd> | Labels of the selected task, or of the ticked tasks (type to find, Enter adds or creates); or drag the task onto a label in the sidebar |
-| <kbd>F2</kbd> | Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the details |
+| <kbd>F2</kbd> | Edit the selected task's title in place (also click its selected title). Enter saves, Esc cancels, Shift+Enter opens the notes |
 | <kbd>e</kbd> | Edit the estimate of the selected task (type 20, 45m, 1h30; Enter) |
 | <kbd>y</kbd> | Start or stop tracking time on the selected task |
 | <kbd>d</kbd> | Set the deadline of the selected task (type fri, 2026-11-06; Enter) |
@@ -347,6 +347,16 @@ On a Mac, use <kbd>⌘</kbd> where this page says <kbd>Ctrl</kbd>, and <kbd>Opti
 | <kbd>Shift+Space</kbd> | Focused habit: on the Habits screen: log the tiny version of the focused habit |
 | <kbd>Enter</kbd> | Focused habit: on the Habits screen: open the focused habit's page |
 | <kbd>Alt+↑</kbd> / <kbd>Alt+↓</kbd> | Focused habit: on the Habits screen: move the focused habit one place up / down within its part of the day |
+
+### People
+
+| Keys | What it does |
+| --- | --- |
+| <kbd>j</kbd> / <kbd>↓</kbd> | In People: the next person |
+| <kbd>k</kbd> / <kbd>↑</kbd> | In People: the previous person |
+| <kbd>Enter</kbd> | Focused person: in People: open the focused person's page |
+| <kbd>c</kbd> | Focused person: in People: you were in touch with the focused person today |
+| <kbd>x</kbd> / <kbd>Space</kbd> | Focused person: in Everyone: tick the focused person (Shift+↑ / ↓ extend, Ctrl+A ticks all, . chooses a circle, e archives, Esc ends) |
 
 ### Routine editor
 

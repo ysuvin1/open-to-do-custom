@@ -10,6 +10,7 @@ import { compatibleRule, firstOccurrence, parseRule } from './recurrence'
 import { relativeFireAt } from './reminderTime'
 import { followerFirings, hasOwnDate, type Root, type TaskReader } from './reminderSource'
 import { defaultReminderChanges } from './defaultReminder'
+import { withCommentCopies } from './commentCopies'
 import { linkChange, withPersonLinks } from './personLinks'
 import { withSectorClears } from './sectorWrites'
 import { planCompletion, seriesRule, skipsInstead } from './recurring'
@@ -574,7 +575,7 @@ export async function mutateMany(changes: Change[], opts: MutateOptions = {}): P
   const device = await deviceFor(opts)
   // Dating a task that holds a time sector clears it in the same batch (time-sectors D2).
   if (!opts.restore) changes = await withSectorClears(changes)
-  changes = await withPersonLinks(changes)
+  changes = await withPersonLinks(await withCommentCopies(changes) as Change[])
   // A task that gets a due date gets the person's default reminder (default-reminders D3).
   if (!opts.restore) changes = [...changes, ...(await defaultReminderChanges(changes))]
   changes = [...changes, ...(await reminderFollowUps(changes))]
@@ -801,9 +802,9 @@ async function reminderFollowUps(changes: Change[]): Promise<Change[]> {
   // switching kind, default-reminders D5) keeps that value.
   const written = new Set(changes.filter((c) => c.entity === 'reminder' && 'fire_at' in c.patch).map((c) => c.entityId))
   const out: Change[] = []
-  for (const { reminder: r, fireAt } of await followerFirings(roots, reader)) {
+  for (const { reminder: r, fireAt, offset } of await followerFirings(roots, reader)) {
     if (written.has(r.id)) continue
-    const p: Record<string, unknown> = { fire_at: fireAt }
+    const p: Record<string, unknown> = { fire_at: fireAt, ...(offset !== undefined ? { offset_minutes: offset } : {}) }
     if (fireAt !== r.fire_at) {
       if (r.delivered_at !== null) p.delivered_at = null
       if (r.dismissed_at !== null) p.dismissed_at = null
@@ -952,6 +953,8 @@ export type NewTaskInput = {
   links?: string[]
   /** Someone of People named with `&name` (people-in-quick-add D2): an "about" link written in the same batch as the task. */
   person_id?: string
+  /** Someone the task waits on, taken from the add bar's suggestions (bottom-bar D4): written with today as the day it started. */
+  waiting_on?: string
   /** Files pasted into quick add (quick-add-files D1): attachments written in the same batch as the task. */
   files?: File[]
   /**
@@ -1005,6 +1008,8 @@ export async function planTask(input: NewTaskInput, position?: number, id = uuid
   // Only captured, mailed or imported tasks carry the field (task-origin).
   if (input.origin) extra.origin = input.origin
   if (input.location) extra.location = input.location
+  // Waiting on someone from the add bar (bottom-bar D4), as waitingOnUndoable writes it; the bar cuts the name to WAITING_NAME_MAX.
+  if (input.waiting_on?.trim()) Object.assign(extra, { waiting_on: input.waiting_on.trim(), waiting_since: logicalToday() })
   if (input.event_link && input.event_at) Object.assign(extra, { event_link: input.event_link, event_at: input.event_at })
   // A task without a project or parent lands in the current workspace's Inbox (workspaces).
   if (!input.project_id && !input.parent_id) Object.assign(extra, await workspaceFields())
@@ -1026,6 +1031,8 @@ export function planReminders(taskId: string, due: Task['due'], phrases: readonl
     const relative = r.kind === 'relative'
     return { entity: 'reminder', entityId: uuid(), patch: {
       task_id: taskId, kind: r.kind, offset_minutes: relative ? r.offsetMinutes : null,
+      // A time of day typed for a dated task stays that time (reminder-keeps-time D1).
+      ...(relative && phrase.kind === 'moment' ? { at_time: phrase.time } : {}),
       fire_at: relative ? relativeFireAt(due, r.offsetMinutes) : dueToInstant({ date: r.date, time: r.time }),
       delivered_at: null, dismissed_at: null, created_at: now.getTime(), deleted_at: null,
     } } satisfies Change

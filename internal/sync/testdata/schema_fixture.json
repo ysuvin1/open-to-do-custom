@@ -250,6 +250,7 @@
       "name",
       "no_next_action",
       "notes_doc",
+      "out_of_anytime",
       "parent_id",
       "position",
       "reusable",
@@ -275,6 +276,7 @@
       "undated"
     ],
     "reminder": [
+      "at_time",
       "created_at",
       "deleted_at",
       "delivered_at",
@@ -369,6 +371,7 @@
       "habit_amount",
       "habit_anchor",
       "habit_ask",
+      "habit_ask_note",
       "habit_color",
       "habit_graduated_at",
       "habit_mode",

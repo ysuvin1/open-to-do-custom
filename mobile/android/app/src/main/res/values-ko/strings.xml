@@ -149,4 +149,15 @@
     <string name="widget_completed_label">완료한 할 일</string>
     <string name="widget_completed_hide">숨기기</string>
     <string name="widget_completed_show">표시</string>
+    <string name="quick_add_preset_title">빠른 추가 프리셋</string>
+    <string name="quick_add_preset_workspace">워크스페이스</string>
+    <string name="quick_add_preset_project">프로젝트</string>
+    <string name="quick_add_preset_labels">라벨</string>
+    <string name="quick_add_preset_priority">우선순위</string>
+    <string name="quick_add_preset_due">예정일</string>
+    <string name="quick_add_preset_current">현재 워크스페이스</string>
+    <string name="quick_add_preset_none">없음</string>
+    <string name="quick_add_preset_default">기본값</string>
+    <string name="quick_add_preset_save">저장</string>
+    <string name="quick_add_preset_unlock">워크스페이스, 프로젝트 또는 라벨을 선택하려면 OpenTodo 잠금을 해제하세요.</string>
 </resources>

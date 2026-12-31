@@ -39,6 +39,7 @@ import { rememberServerVersion } from '../lib/serverVersion'
 import { PanelBoundary } from './PanelBoundary'
 import { UpdateBanner } from './UpdateBanner'
 import { DemoBanner } from './DemoBanner'
+import { DemoWebsiteLink } from './DemoWebsiteLink'
 import { useOauthAuthorizeReturn } from './oauthReturn'
 import { OAuthConsentHost } from './OAuthConsentHost'
 import { clearDeviceData, clearIfDifferentAccount, useSignOut, wipeRevokedDevice } from './signOut'
@@ -79,7 +80,8 @@ type Phase =
   | { kind: 'anonymous'; status: AuthStatus }
   // `confirmed: false`: opened from the local copy while the first status read is still
   // unanswered (#2296). Sync waits until the answer or a failure confirms the account.
-  | { kind: 'ready'; user: User; confirmed?: false; privateFont?: boolean }
+  // `true`: the server answered. Absent: the read failed, so the copy is open as offline.
+  | { kind: 'ready'; user: User; confirmed?: boolean; privateFont?: boolean }
   // The owner's policy requires a second factor this account lacks (OpenSpec `mfa-totp`).
   | { kind: 'restricted'; user: User }
 
@@ -236,7 +238,7 @@ function useAccount() {
         // storage after weeks without a visit); its answer changes nothing else.
         void requestPersistentStorage()
         if (status.mfa?.restricted) setPhase({ kind: 'restricted', user: status.user })
-        else setPhase({ kind: 'ready', user: status.user, privateFont: status.privateFont === true })
+        else setPhase({ kind: 'ready', user: status.user, confirmed: true, privateFont: status.privateFont === true })
       } else {
         // The session was revoked on purpose and the server proved it with this
         // device's key: the local copy goes (revoked-device-wipe D4).
@@ -297,8 +299,9 @@ export function App() {
   }, [privateFont])
 
   // A signed-out visit to a client's /oauth/authorize comes back here with the
-  // address to return to (mcp-oauth D5).
-  useOauthAuthorizeReturn(phase.kind === 'ready')
+  // address to return to (mcp-oauth D5). Followed only once the server says signed in:
+  // from the local copy alone, an expired session would be sent back here in a loop.
+  useOauthAuthorizeReturn(phase.kind === 'ready' && phase.confirmed === true)
 
   // A request refused with mfa_enrolment_required (policy changed while signed
   // in), or a click on the sync status, re-reads the status and shows the gate.
@@ -504,7 +507,10 @@ export function DemoExpiredScreen({ onStarted }: { onStarted: () => void }) {
       <div data-testid="demo-expired" className="max-w-sm">
         <p className="font-medium">{t('Your demo sandbox has expired')}</p>
         <p className="mt-1 text-body text-muted">{t('Sandboxes are deleted after 2 hours of inactivity, a day after they were created, and every night. Its data is gone from the server and from this browser.')}</p>
-        <Button variant="primary" className="mt-4" disabled={busy} onClick={() => void start()}>{busy ? t('Please wait…') : t('Start a new sandbox')}</Button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <Button variant="primary" disabled={busy} onClick={() => void start()}>{busy ? t('Please wait…') : t('Start a new sandbox')}</Button>
+          <DemoWebsiteLink />
+        </div>
         {error && <ErrorText size="body" className="mt-3">{error}</ErrorText>}
       </div>
     </Centered>

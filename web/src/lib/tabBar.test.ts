@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultPlaces, movedPlace, tabBarPlaces, withPlace, type PlaceContext } from './tabBar'
 
-const ctx = (o: Partial<PlaceContext> = {}): PlaceContext => ({ on: () => true, views: new Set(['v1']), projects: new Set(['p1']), ...o })
+const ctx = (o: Partial<PlaceContext> = {}): PlaceContext => ({ on: () => true, people: true, views: new Set(['v1']), projects: new Set(['p1']), ...o })
 
 describe('tabBarPlaces', () => {
   it('is the default bar with nothing stored: Today and Upcoming in the sidebar order, then Notes', () => {
@@ -20,6 +20,11 @@ describe('tabBarPlaces', () => {
     expect(tabBarPlaces({ tab_bar: 'inbox,today,calendar,view:gone' }, ctx())).toEqual(['inbox', 'today', 'calendar', 'upcoming'])
     expect(tabBarPlaces({ tab_bar: 'calendar,today,upcoming,inbox' }, ctx({ on: (f) => f !== 'calendar' }))).toEqual(['notes', 'today', 'upcoming', 'inbox'])
     expect(tabBarPlaces({ tab_bar: 'later,today,today,project:old' }, ctx())).toEqual(['upcoming', 'today', 'notes', 'inbox'])
+  })
+
+  it('shows People while the person has it on', () => {
+    expect(tabBarPlaces({ tab_bar: 'inbox,today,people,projects' }, ctx())).toEqual(['inbox', 'today', 'people', 'projects'])
+    expect(tabBarPlaces({ tab_bar: 'inbox,today,people,projects' }, ctx({ people: false }))).toEqual(['inbox', 'today', 'upcoming', 'projects'])
   })
 
   it('fills a short stored list', () => {

@@ -69,6 +69,11 @@ var Schema = map[string]map[string]Field{
 		// written by those who may change the project's other fields. A flag,
 		// not user text, so not content; additive.
 		"no_next_action": {Kind: kBool, Default: `false`},
+		// The project is kept out of Anytime, its sub-projects too (OpenSpec change
+		// keep-project-out-of-anytime, design D1, D2): shown as "Show in Anytime",
+		// on while false. Shared, and written by those who may change the project's
+		// other fields. A flag, not user text, so not content; additive.
+		"out_of_anytime": {Kind: kBool, Default: `false`},
 		// Every task of the project is billable (billable-tasks D2): read with each
 		// task's own flag, never copied onto tasks or sub-projects. Not content.
 		"billable": {Kind: kBool, Default: `false`},
@@ -240,6 +245,10 @@ var Schema = map[string]map[string]Field{
 		// habit-ask-amount D1: the check button asks how much instead of
 		// adding the step, where a field can open. Not content; additive.
 		"habit_ask": {Kind: kBool, Default: `false`},
+		// habit-note-ask D1: a check-in opens "How did it go?" only on a habit
+		// that asks; false (every habit, old ones too) writes the check-in
+		// alone. Not content; additive.
+		"habit_ask_note": {Kind: kBool, Default: `false`},
 		// An occurrence record logged as the habit's tiny version (habits-home
 		// D5): set in the completion batch, never copied from the series; a
 		// full completion writes false. Not content; additive.
@@ -529,6 +538,13 @@ var Schema = map[string]map[string]Field{
 		// minutes while its task is open; the firings are derived, never
 		// written (internal/push interval.go). Not content.
 		"repeat_minutes": {Kind: kRepeatMinutes, Default: `null`},
+		// A relative reminder typed as a time of day, "HH:MM" (OpenSpec change
+		// reminder-keeps-time, design D1): when its task's due changes, the device
+		// or server that writes the due writes offset_minutes and fire_at again so
+		// the reminder stays at that wall time, the same number of days from the
+		// due. null for an offset ("1 hour before") and on older rows, which keep
+		// following the due as before. Ignored on the other kinds. Not content.
+		"at_time": {Kind: kNullableClock, Default: `null`},
 	},
 	// comment: a threaded markdown comment on a task (OpenSpec change
 	// `comments-and-activity`, design D1). It lives in its task's scope; Apply

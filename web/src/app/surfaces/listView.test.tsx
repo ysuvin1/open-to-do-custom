@@ -14,6 +14,9 @@ import { createProject, createTask, resetDeviceId, updateProject } from '../../l
 import { createSection, saveViewMode, setSectionCollapsed } from '../../lib/sections'
 import { mockFetch, noPublicLinks, render, waitFor } from '../../ui/test-utils'
 import type { ShellListView } from '../../generated/bridge'
+import { defaults, swipeSettings } from '../swipeSettings'
+import { prune } from '../../lib/shellChannel'
+import { validate } from '../../generated/bridgeSchema'
 import { resetPanel } from '../panel'
 import { TaskListView } from '../TaskListView'
 import type { ListRoute } from '../task-list/useListModel'
@@ -80,6 +83,30 @@ async function same(route: ListRoute, expected: string) {
 }
 
 describe('the list view', () => {
+  it('updates custom swipes on the same native list without changing its menu or legacy rows', async () => {
+    await seed()
+    const first = await same({ view: 'inbox' }, 'Sort the mail')
+    const row = () => live!.view!.sections.flatMap(s => s.rows)[0]
+    const before = row()
+    expect(before.swipeLeft).toBeUndefined()
+    try {
+      swipeSettings.set({ left: ['tomorrow', 'labels', 'delete'], right: [] })
+      await waitFor(() => live?.view !== first, 'a new row publication')
+      expect(live?.view?.native).toBe(true)
+      expect(row().swipeLeft?.primary?.id).toBe('tomorrow')
+      expect(row().swipeLeft?.more.map(a => a.id)).toEqual(['labels', 'delete'])
+      expect(row().swipeRight).toEqual({ more: [] })
+      expect(row().actions).toEqual(before.actions)
+      expect(validate('ShellListView', live!.view)).toBeNull()
+      expect(prune('ShellRowView', row(), 3)).toEqual(before)
+      swipeSettings.set(defaults)
+      await waitFor(() => !row().swipeLeft, 'back to defaults')
+      expect(row()).toEqual(before)
+    } finally {
+      swipeSettings.set(defaults)
+    }
+  })
+
   it('holds the rows the web Inbox draws, in its order', async () => {
     await seed()
     const view = await same({ view: 'inbox' }, 'Sort the mail')
@@ -280,5 +307,40 @@ describe('the list view', () => {
     await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
     await waitFor(() => live?.view?.native === false, 'the board')
     expect(live!.view!.sections).toEqual([])
+  })
+
+  it('draws a board as its columns in a shell that draws one (native-board)', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['board-native'] }
+    try {
+      const { work } = await seed()
+      await saveViewMode(work, 'board')
+      await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+      await waitFor(() => live?.view?.board === true, 'the board')
+      const view = live!.view!
+      expect(validate('ShellListView', view)).toBeNull()
+      expect(view.native).toBe(true)
+      expect(view.sections.map((s) => [s.title, s.rows.map((r) => r.title)])).toEqual([['No section', ['Write report']], ['Later', ['Plan offsite']]])
+      expect(view.sections.every((s) => !s.reorderable && !s.across)).toBe(true)
+      expect(view.sections[1].add).toBe('Add a task to Later')
+      expect(view.menu.map((a) => a.id)).toContain('layout:list')
+      expect(view.menu.map((a) => a.id)).not.toContain('layout:board')
+    } finally { delete window.opentodoShell }
+  })
+
+  it('moves a card to another column of the native board as the web board drops it (native-board D3)', async () => {
+    window.opentodoShell = { bridge: 1, platform: 'ios', app: '1.26.0', capabilities: ['board-native', 'list-move'] }
+    try {
+      const { work, later } = await seed()
+      await saveViewMode(work, 'board')
+      await render(<Probe path={`/project/${work}`} />).then((r) => mounted.push(r))
+      await waitFor(() => live?.view?.board === true, 'the board')
+      const view = live!.view!
+      expect(view.sections.map((s) => [s.id, !!s.across])).toEqual([['section:', true], [`section:${later}`, true]])
+      const report = view.sections[0].rows[0]
+      expect(await live!.reorder(report.id, view.sections[1].rows[0].id, undefined, `section:${later}`)).toBeTruthy()
+      // No section empties and leaves the board, as the web board's column does.
+      await waitFor(() => live!.view!.sections.find((s) => s.title === 'Later')!.rows.some((r) => r.title === 'Write report'), 'the move')
+      expect(live!.view!.sections.map((s) => s.title)).toEqual(['Later'])
+    } finally { delete window.opentodoShell }
   })
 })
