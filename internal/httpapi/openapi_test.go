@@ -96,6 +96,10 @@ func buildOpenAPI(t *testing.T) (map[string]any, int, map[string]bool) {
 	}
 	sort.Strings(patterns)
 	for _, pattern := range patterns {
+		// The private owner-only font is a local web asset, not a public API operation.
+		if pattern == "GET /api/v1/private-font/{face}" {
+			continue
+		}
 		method, path, ok := strings.Cut(pattern, " ")
 		// The generic collection routes are described once per collection.
 		if !ok || method == "" || !strings.HasPrefix(path, "/api/v1/") || strings.Contains(path, "{collection}") {
