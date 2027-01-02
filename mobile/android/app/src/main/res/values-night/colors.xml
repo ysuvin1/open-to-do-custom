@@ -10,6 +10,9 @@
     <color name="widget_muted">#FFB7BAC4</color>
     <color name="widget_track">#2EF1EFE8</color>
     <color name="widget_accent">#FFF4D67A</color>
+    <!-- android-next-task-widget: the Done button's words on the accent (WidgetTheme onAccent). -->
+    <color name="widget_on_accent">#FF1B1D24</color>
+    <color name="widget_habit_partial_fill">#668DB8FF</color>
     <color name="overdue">#FFFF8A80</color>
     <color name="site_bar">#FF2D2F38</color>
     <!-- The rows' priority circles: the web app's priority tokens ot-p1 to ot-p3 in web/src/index.css (widget-rows-like-app D3). -->

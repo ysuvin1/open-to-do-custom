@@ -44,7 +44,7 @@ const bar = () => document.querySelector('[data-tab-bar]')
 const tab = (id: string) => document.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)!
 
 describe('the tab bar', () => {
-  it('offers Today, Upcoming and Notes as icons, marks the current view in the accent on a pill and is at least 44 px tall', async () => {
+  it('offers Today, Upcoming and Notes as icons, marks the current view in strong text on a pill and is at least 44 px tall', async () => {
     navigate({ view: 'today' })
     const r = await render(<Shell user={user} onLogout={() => {}} />)
     await waitFor(() => document.querySelectorAll('[data-tab]').length === 3, 'the tab bar')
@@ -55,9 +55,9 @@ describe('the tab bar', () => {
     // The names are for assistive technology only (calm-mobile D2).
     for (const l of document.querySelectorAll('[data-tab-label]')) expect(l.className).toContain('sr-only')
     expect(tab('today').getAttribute('aria-current')).toBe('page')
-    expect(tab('today').className).toContain('text-accent')
-    expect(tab('today').className).toContain('bg-raised')
-    expect(tab('upcoming').className).not.toContain('text-accent')
+    expect(tab('today').className).toContain('text-strong')
+    expect(tab('today').className).toContain('bg-selected')
+    expect(tab('upcoming').className).not.toContain('text-strong')
     expect(tab('upcoming').getAttribute('aria-current')).toBeNull()
     // 56 px, important: the touch rule that makes a button at least 44 px would replace it.
     for (const t of document.querySelectorAll('[data-tab]')) expect(t.className).toContain('min-h-14!')
