@@ -69,11 +69,11 @@ export function PaperTitleIcon({ kind = 'default', className = '' }: { kind?: Pa
           <line x1="12" y1="24" x2="48" y2="24" />
           <line x1="22" y1="9" x2="22" y2="17" />
           <line x1="38" y1="9" x2="38" y2="17" />
-          <circle cx="22" cy="33" r="2" />
-          <circle cx="30" cy="33" r="2" />
-          <circle cx="38" cy="33" r="2" />
-          <circle cx="22" cy="42" r="2" />
-          <circle cx="30" cy="42" r="2" />
+          <circle cx="22" cy="33" r="2" data-paper-ornament="" />
+          <circle cx="30" cy="33" r="2" data-paper-ornament="" />
+          <circle cx="38" cy="33" r="2" data-paper-ornament="" />
+          <circle cx="22" cy="42" r="2" data-paper-ornament="" />
+          <circle cx="30" cy="42" r="2" data-paper-ornament="" />
         </>
       )}
       {kind === 'projects' && (
@@ -94,8 +94,8 @@ export function PaperTitleIcon({ kind = 'default', className = '' }: { kind?: Pa
       {kind === 'habits' && (
         <>
           <circle cx="30" cy="30" r="18" />
-          <circle cx="30" cy="30" r="9" />
-          <polyline points="25,30 28.5,33.5 35.5,26" />
+          <circle cx="30" cy="30" r="9" data-paper-ornament="" />
+          <polyline points="25,30 28.5,33.5 35.5,26" data-paper-ornament="" />
         </>
       )}
       {kind === 'settings' && (

@@ -81,7 +81,7 @@ export function ListGroupHeader({ title, icon, count, countLabel, kind = 'genera
       {icon && <CatalogueIcon name={icon} size="xs" className="text-default" />}
       <span className={`${GROUP_LABEL} ${detail ? 'shrink-0' : ''}`} data-group-label={kind}>{title}</span>
       {/* The count: a plain faint figure in a list (calm-precise-desktop D2); a quiet pill on a board column and the phone's group name (list-alignment D2). */}
-      {count !== undefined && <span className={`ms-0.5 shrink-0 tabular-nums ${bar ? 'text-meta text-faint' : 'inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-selected px-1.5 text-hint text-muted'}`} data-group-count><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
+      {count !== undefined && <span className={`ms-0.5 shrink-0 tabular-nums ${bar ? 'text-meta text-faint' : 'inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-selected px-1.5 text-hint text-muted'}`} data-group-count data-group-count-pill={!bar || undefined}><ReadAs label={countLabel ? countLabel(count) : t('{n, plural, one {# open task} other {# open tasks}}', { n: count })}>{count}</ReadAs></span>}
       {detail && <span className="min-w-0 truncate text-meta text-muted" data-group-detail><span aria-hidden="true" className="text-faint">— </span>{detail}</span>}
     </>
   )

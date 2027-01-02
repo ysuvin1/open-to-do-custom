@@ -3038,3 +3038,34 @@ button.bar-pill:focus-visible { outline: 2px solid var(--ot-focus); }
 .quick-add-panel-veil { position: fixed; inset: 0; z-index: var(--z-index-overlay); background: color-mix(in oklab, var(--ot-text) 6%, transparent); animation: row-fade-in var(--duration-ui) var(--ease-calm) both; }
 .quick-add-panel { position: absolute; top: 4.5rem; inset-inline: 0; margin-inline: auto; width: min(42rem, calc(100% - 2rem)); padding: 0 0 0.25rem; border-radius: var(--radius-popover); background: var(--ot-surface); border: 1px solid var(--ot-border); box-shadow: 0 12px 32px -12px var(--ot-shadow-far); animation: dialog-enter var(--duration-ui) var(--ease-calm) both; }
 .quick-add-panel .quick-add-surface, .quick-add-panel .quick-add-surface:focus-within { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* PAPER dark only: keep page identity, not illustrative counts or status.
+   Custom themes, high contrast and light previews retain their original UI. */
+html:root[data-theme="dark"]:not([data-ot-theme], [data-contrast="high"]) :is([data-paper-title-icon="default"], [data-paper-ornament]):not([data-theme="light"] *) {
+  display: none;
+}
+html:root[data-theme="dark"]:not([data-ot-theme], [data-contrast="high"]) [data-group-count-pill]:not([data-theme="light"] *) {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  min-width: 0;
+  height: auto;
+  font-size: var(--ot-text-meta);
+  line-height: 1.25rem;
+  color: var(--ot-faint);
+}
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"], [data-ot-theme], [data-contrast="high"]) :is([data-paper-title-icon="default"], [data-paper-ornament]):not([data-theme="light"] *) {
+    display: none;
+  }
+  html:root:not([data-theme="light"], [data-ot-theme], [data-contrast="high"]) [data-group-count-pill]:not([data-theme="light"] *) {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    min-width: 0;
+    height: auto;
+    font-size: var(--ot-text-meta);
+    line-height: 1.25rem;
+    color: var(--ot-faint);
+  }
+}
